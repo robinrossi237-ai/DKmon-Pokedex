@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<title>DKmon</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #1b1866 0%, #0a0838 62%);
+    color: rgba(255, 255, 255, 0.7);
+    font: 500 14px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  .box { display: grid; justify-items: center; gap: 26px; }
+  img { width: min(340px, 46vw); animation: float 2.4s ease-in-out infinite; }
+  .bar { width: 220px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .bar span { display: block; width: 40%; height: 100%; border-radius: 4px; background: #ffcb05; animation: slide 1.2s ease-in-out infinite; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  @keyframes float { 50% { transform: translateY(-6px); } }
+</style>
+</head>
+<body>
+  <div class="box">
+    <img src="assets/logo.png" alt="DKmon">
+    <div class="bar"><span></span></div>
+    <p>Chargement du Pokédex…</p>
+  </div>
+</body>
+</html>

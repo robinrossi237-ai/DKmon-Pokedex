@@ -1,0 +1,17 @@
+{
+  "name": "dkmon",
+  "productName": "DKmon",
+  "version": "1.0.0",
+  "description": "DKmon, le Pokédex hors ligne",
+  "author": "DKmon",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "set ELECTRON_RUN_AS_NODE=&& electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.3.4",
+    "electron-builder": "^26.18.0"
+  }
+}

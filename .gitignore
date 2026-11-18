@@ -43,3 +43,5 @@ dist/
 .venv-build/
 desktop/node_modules/
 desktop/release/
+desktop/build/icon.ico
+desktop/assets/

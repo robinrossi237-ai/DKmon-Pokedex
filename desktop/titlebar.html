@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>DKmon</title>
+<style>
+  :root { --navy: #0a0838; --yellow: #ffcb05; --line: rgba(255, 255, 255, 0.08); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    display: flex; align-items: center; gap: 14px;
+    padding: 0 150px 0 12px; /* place pour les boutons Windows à droite */
+    background: var(--navy); color: #fff;
+    font: 600 12.5px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    border-bottom: 1px solid var(--line);
+    -webkit-app-region: drag; user-select: none;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { height: 22px; display: block; }
+  .nav { display: flex; gap: 2px; -webkit-app-region: no-drag; }
+  .nav button {
+    width: 32px; height: 28px; border: 0; border-radius: 7px;
+    background: transparent; color: rgba(255, 255, 255, 0.82); cursor: pointer;
+    display: grid; place-items: center; transition: background .15s, color .15s;
+  }
+  .nav button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: var(--yellow); }
+  .nav button:disabled { opacity: .32; cursor: default; }
+  .nav svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .title {
+    flex: 1; min-width: 0; text-align: center; color: rgba(255, 255, 255, 0.62);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500;
+  }
+  .loading .title::before {
+    content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%;
+    background: var(--yellow); animation: pulse 1s ease-in-out infinite; vertical-align: 1px;
+  }
+  @keyframes pulse { 50% { opacity: .25; } }
+</style>
+</head>
+<body>
+  <div class="brand"><img src="assets/logo.png" alt="DKmon"></div>
+  <div class="nav">
+    <button id="back" title="Précédent (Alt+←)" aria-label="Précédent" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button id="forward" title="Suivant (Alt+→)" aria-label="Suivant" disabled><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button id="reload" title="Actualiser (F5)" aria-label="Actualiser"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+    <button id="home" title="Accueil (Alt+Origine)" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+  </div>
+  <div class="title" id="title">DKmon</div>
+<script>
+  const api = window.dkTitlebar;
+  ['back', 'forward', 'reload', 'home'].forEach((id) => {
+    document.getElementById(id).addEventListener('click', () => api.nav(id));
+  });
+  document.body.addEventListener('dblclick', (event) => {
+    if (!event.target.closest('.nav')) api.toggleMaximize();
+  });
+  api.onState((state) => {
+    document.getElementById('back').disabled = !state.canGoBack;
+    document.getElementById('forward').disabled = !state.canGoForward;
+    const title = (state.title || 'DKmon').replace(/^DKmon\s*[—-]\s*/, '');
+    document.getElementById('title').textContent = title;
+    document.title = state.title || 'DKmon';
+    document.body.classList.toggle('loading', !!state.loading);
+  });
+</script>
+</body>
+</html>

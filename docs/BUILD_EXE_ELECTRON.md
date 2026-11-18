@@ -494,6 +494,8 @@ $env:ELECTRON_CACHE = "D:\build-tmp\electron-cache"
 $env:ELECTRON_BUILDER_CACHE = "D:\build-tmp\electron-builder-cache"
 # 1. Base de départ allégée (HTML brut retiré, doublon pokemon_cache vidé)
 .\.venv-build\Scripts\python.exe scripts\build_seed_db.py
+# 1b. Icône et logo de l'app (non versionnés, générés depuis static/DKmon Logo.png)
+.\.venv-build\Scripts\python.exe scripts\make_desktop_assets.py
 # 2. Serveur Python
 .\.venv-build\Scripts\pyinstaller.exe dkmon-server.spec --noconfirm --clean
 # 3. Installateur Electron
