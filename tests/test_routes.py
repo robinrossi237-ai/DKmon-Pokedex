@@ -1,8 +1,4 @@
-"""Tests de non-régression des pages et de l'API DKmon.
-
-Lancer depuis la racine du projet :   python -m pytest -q
-Nécessite la base PostgreSQL locale (mêmes accès que le site, via .env.local).
-"""
+"""Tests de non-régression des pages et de l'API DKmon sur la base SQLite locale."""
 import pytest
 
 PAGES = [

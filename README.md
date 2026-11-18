@@ -1,7 +1,7 @@
 # DKmon — l'encyclopédie Pokémon
 
 Fan site non officiel : Pokédex complet, personnages, régions, séries, outils de stratégie et mini-jeux.
-Backend **Flask** + **PostgreSQL**, interface HTML/CSS/JS servie par Flask.
+Backend **Flask** + **SQLite** par défaut (PostgreSQL reste disponible en option), interface HTML/CSS/JS servie par Flask.
 Le site fonctionne **100 % hors-ligne** : toutes les données et images sont locales.
 
 ## Structure
@@ -10,7 +10,7 @@ Le site fonctionne **100 % hors-ligne** : toutes les données et images sont loc
 DKmon-Pokedex/
 ├── app.py               # application Flask (routes + API)
 ├── config.py            # chargement de l'environnement (.env.local)
-├── database.py          # accès PostgreSQL
+├── database.py          # accès SQLite / PostgreSQL
 ├── fallback_cache.py
 ├── requirements.txt
 ├── templates/           # pages Jinja
@@ -30,9 +30,11 @@ DKmon-Pokedex/
 python -m venv venv
 venv\Scripts\activate            # Windows  (macOS/Linux : source venv/bin/activate)
 pip install -r requirements.txt
-copy .env.example .env.local     # puis renseigner les accès PostgreSQL
-python scripts/create_local_db.py
 ```
+
+Le mode SQLite ne demande aucune configuration supplémentaire. Pour utiliser PostgreSQL,
+installe aussi `requirements-postgres.txt`, configure les variables `PG*` dans `.env.local`,
+puis lance l'application avec `DKMON_DB=postgres`.
 
 ## Lancer le site
 

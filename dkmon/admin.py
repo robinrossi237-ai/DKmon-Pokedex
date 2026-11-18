@@ -113,13 +113,14 @@ def fetch_character_admin_payload(slug):
                         FROM character_quotes
                         GROUP BY character_id
                     ) quote_counts ON quote_counts.character_id = c.id
-                    LEFT JOIN LATERAL (
-                        SELECT page_title, page_url
+                    LEFT JOIN character_sources source
+                      ON source.id = (
+                        SELECT cs.id
                         FROM character_sources cs
                         WHERE cs.character_id = c.id
-                        ORDER BY cs.updated_at DESC NULLS LAST, cs.id DESC
+                        ORDER BY (cs.updated_at IS NULL), cs.updated_at DESC, cs.id DESC
                         LIMIT 1
-                    ) source ON TRUE
+                    )
                     WHERE c.slug = %s
                     LIMIT 1
                     """,
@@ -508,7 +509,7 @@ def create_character_admin_payload(payload):
                     )
                     VALUES (
                         %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                        '[]'::jsonb, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb, NOW()
+                        '[]', '{}', '{}', '{}', NOW()
                     )
                     RETURNING id
                     """,
@@ -790,13 +791,14 @@ def build_admin_content_dashboard_payload(limit=8):
                         FROM character_teams
                         GROUP BY character_id
                     ) team_counts ON team_counts.character_id = c.id
-                    LEFT JOIN LATERAL (
-                        SELECT page_title, page_url
+                    LEFT JOIN character_sources source
+                      ON source.id = (
+                        SELECT cs.id
                         FROM character_sources cs
                         WHERE cs.character_id = c.id
-                        ORDER BY cs.updated_at DESC NULLS LAST, cs.id DESC
+                        ORDER BY (cs.updated_at IS NULL), cs.updated_at DESC, cs.id DESC
                         LIMIT 1
-                    ) source ON TRUE
+                    )
                     ORDER BY COALESCE(c.display_name, c.name), c.slug
                     """
                 )

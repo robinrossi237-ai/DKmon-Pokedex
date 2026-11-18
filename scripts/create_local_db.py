@@ -1,3 +1,5 @@
+"""PostgreSQL helper; install requirements-postgres.txt and set DKMON_DB=postgres."""
+
 import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))  # racine du projet (config, database, app)

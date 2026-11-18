@@ -1,12 +1,21 @@
+import logging
 import os
 from datetime import datetime, timedelta
-
-from psycopg2.extras import Json, RealDictCursor
-import psycopg2
 
 from config import bootstrap_env, get_region_metadata
 
 bootstrap_env()
+
+DB_ENGINE = os.environ.get("DKMON_DB", "sqlite").lower()
+if DB_ENGINE not in {"sqlite", "postgres"}:
+    raise ValueError(f"Unsupported DKMON_DB engine: {DB_ENGINE}")
+
+if DB_ENGINE == "postgres":
+    from psycopg2.extras import Json
+else:
+
+    def Json(value):
+        return value
 
 TOTAL_POKEMON = int(os.environ.get("TOTAL_POKEMON", "1025"))
 
@@ -15,14 +24,38 @@ def get_database_url():
     return os.environ.get("DATABASE_URL")
 
 
+def get_sqlite_path():
+    return os.environ.get("DKMON_DB_PATH") or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "data", "dkmon.db"
+    )
+
+
 def get_conn():
+    if DB_ENGINE == "sqlite":
+        from db_sqlite import CompatConnection
+
+        return CompatConnection(get_sqlite_path())
+
     database_url = get_database_url()
     if not database_url:
         raise RuntimeError(
             "DATABASE_URL is missing. Set PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE "
             "or define DATABASE_URL directly."
         )
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+
     return psycopg2.connect(database_url, cursor_factory=RealDictCursor)
+
+
+def _log_sql_exception():
+    if os.environ.get("DKMON_DEBUG_SQL", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }:
+        logging.exception("Database operation failed")
 
 
 def _derive_rarity_class(pokemon_data, species_data):
@@ -139,8 +172,7 @@ def _hydrate_pokemon_anime_series_row(row):
 def init_db():
     with get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute(
-                """
+            schema_sql = """
                 CREATE TABLE IF NOT EXISTS regions (
                     id SERIAL PRIMARY KEY,
                     slug VARCHAR(50) UNIQUE NOT NULL,
@@ -249,6 +281,8 @@ def init_db():
                     biography TEXT,
                     image_url TEXT,
                     official_artwork_url TEXT,
+                    image_local_path TEXT,
+                    official_artwork_local_path TEXT,
                     first_appearance TEXT,
                     signature_pokemon_id INTEGER REFERENCES pokemon(pokemon_id),
                     anime BOOLEAN NOT NULL DEFAULT FALSE,
@@ -469,7 +503,29 @@ def init_db():
                 CREATE INDEX IF NOT EXISTS idx_move_cache_name ON move_cache(name);
                 CREATE INDEX IF NOT EXISTS idx_type_cache_name ON type_cache(name);
                 """
-            )
+            if DB_ENGINE == "sqlite":
+                schema_sql = schema_sql.replace(
+                    "SERIAL PRIMARY KEY", "INTEGER PRIMARY KEY AUTOINCREMENT"
+                )
+                schema_sql = schema_sql.replace("JSONB", "TEXT")
+                schema_sql = schema_sql.replace("'[]'::jsonb", "'[]'")
+                schema_sql = schema_sql.replace("'{}'::jsonb", "'{}'")
+                schema_sql = schema_sql.replace(
+                    "ALTER TABLE characters\n"
+                    "                ADD COLUMN IF NOT EXISTS image_local_path TEXT;",
+                    "",
+                )
+                schema_sql = schema_sql.replace(
+                    "ALTER TABLE characters\n"
+                    "                ADD COLUMN IF NOT EXISTS official_artwork_local_path TEXT;",
+                    "",
+                )
+                schema_sql = schema_sql.replace(
+                    "ALTER TABLE pokemon_anime_series\n"
+                    "                ADD COLUMN IF NOT EXISTS image_local_path TEXT;",
+                    "",
+                )
+            cur.execute(schema_sql)
             conn.commit()
 
 
@@ -727,6 +783,7 @@ def pokemon_exists(name_or_id):
                     )
                 return cur.fetchone() is not None
     except Exception:
+        _log_sql_exception()
         return False
 
 
@@ -770,6 +827,7 @@ def get_cached_pokemon(name_or_id):
                 if row:
                     return _hydrate_pokemon_row(row)
     except Exception:
+        _log_sql_exception()
         pass
     return None
 
@@ -789,6 +847,7 @@ def set_cached_pokemon(name, data):
                 )
                 conn.commit()
     except Exception:
+        _log_sql_exception()
         pass
 
 
@@ -813,6 +872,7 @@ def get_cached_species(name):
                 if row:
                     return row["species_data"]
     except Exception:
+        _log_sql_exception()
         pass
     return None
 
@@ -832,6 +892,7 @@ def set_cached_species(name, data):
                 )
                 conn.commit()
     except Exception:
+        _log_sql_exception()
         pass
 
 
@@ -848,6 +909,7 @@ def get_cached_form(name):
                 if row:  # données locales permanentes (mode hors-ligne)
                     return row["data"]
     except Exception:
+        _log_sql_exception()
         pass
     return None
 
@@ -867,6 +929,7 @@ def set_cached_form(name, data):
                 )
                 conn.commit()
     except Exception:
+        _log_sql_exception()
         pass
 
 
@@ -883,6 +946,7 @@ def get_cached_item(name):
                 if row:  # données locales permanentes (mode hors-ligne)
                     return row["data"]
     except Exception:
+        _log_sql_exception()
         pass
     return None
 
@@ -900,6 +964,7 @@ def get_cached_ability(name):
                 if row:  # données locales permanentes (mode hors-ligne)
                     return row["data"]
     except Exception:
+        _log_sql_exception()
         pass
     return None
 
@@ -919,6 +984,7 @@ def set_cached_ability(name, data):
                 )
                 conn.commit()
     except Exception:
+        _log_sql_exception()
         pass
 
 
@@ -935,6 +1001,7 @@ def get_cached_move(name):
                 if row:  # données locales permanentes (mode hors-ligne)
                     return row["data"]
     except Exception:
+        _log_sql_exception()
         pass
     return None
 
@@ -954,6 +1021,7 @@ def set_cached_move(name, data):
                 )
                 conn.commit()
     except Exception:
+        _log_sql_exception()
         pass
 
 
@@ -972,6 +1040,7 @@ def set_cached_item(name, data):
                 )
                 conn.commit()
     except Exception:
+        _log_sql_exception()
         pass
 
 
@@ -988,6 +1057,7 @@ def get_cached_type(name):
                 if row:  # données locales permanentes (mode hors-ligne)
                     return row["data"]
     except Exception:
+        _log_sql_exception()
         pass
     return None
 
@@ -1007,6 +1077,7 @@ def set_cached_type(name, data):
                 )
                 conn.commit()
     except Exception:
+        _log_sql_exception()
         pass
 
 
@@ -1021,6 +1092,7 @@ def get_cached_evolution_chain(chain_id):
                 row = cur.fetchone()
                 return row["data"] if row else None
     except Exception:
+        _log_sql_exception()
         return None
 
 
@@ -1039,6 +1111,7 @@ def set_cached_evolution_chain(chain_id, data):
                 )
                 conn.commit()
     except Exception:
+        _log_sql_exception()
         pass
 
 
@@ -1065,6 +1138,7 @@ def get_basic_pokemon_index():
                     for row in rows
                 ]
     except Exception:
+        _log_sql_exception()
         return []
 
 
@@ -1074,7 +1148,7 @@ def search_pokemon_in_cache(query, limit=10):
             with conn.cursor() as cur:
                 cur.execute(
                     """
-                    SELECT name, display_name, pokemon_id::text AS pokedex_id,
+                    SELECT name, display_name, CAST(pokemon_id AS TEXT) AS pokedex_id,
                            COALESCE(official_artwork_path, default_sprite_path, '') AS sprite
                     FROM pokemon
                     WHERE unaccent(name) ILIKE unaccent(%s) OR unaccent(display_name) ILIKE unaccent(%s)
@@ -1094,13 +1168,14 @@ def search_pokemon_in_cache(query, limit=10):
                            data->'sprites'->'other'->'official-artwork'->>'front_default' AS sprite
                     FROM pokemon_cache
                     WHERE unaccent(name) ILIKE unaccent(%s)
-                    ORDER BY (data->>'id')::int
+                    ORDER BY CAST(data->>'id' AS INTEGER)
                     LIMIT %s
                     """,
                     (f"%{query}%", limit),
                 )
                 return cur.fetchall()
     except Exception:
+        _log_sql_exception()
         return []
 
 
@@ -1171,7 +1246,7 @@ def get_all_cached_pokemon(filters=None, limit=20, offset=0, include_forms=False
                     """
                     SELECT data
                     FROM pokemon_cache
-                    ORDER BY (data->>'id')::int
+                    ORDER BY CAST(data->>'id' AS INTEGER)
                     LIMIT %s OFFSET %s
                     """,
                     (limit, offset),
@@ -1179,6 +1254,7 @@ def get_all_cached_pokemon(filters=None, limit=20, offset=0, include_forms=False
                 rows = cur.fetchall()
                 return [row["data"] for row in rows]
     except Exception:
+        _log_sql_exception()
         return []
 
 
@@ -1195,15 +1271,30 @@ def count_cached_pokemon():
                 row = cur.fetchone()
                 return row["cnt"] if row else 0
     except Exception:
+        _log_sql_exception()
         return 0
 
 
 def get_database_diagnostics():
     diagnostics = {
-        "configured": bool(get_database_url()),
+        "configured": DB_ENGINE == "sqlite" or bool(get_database_url()),
         "ok": False,
         "tables": {},
     }
+
+    if DB_ENGINE == "sqlite":
+        diagnostics["database_path"] = get_sqlite_path()
+        try:
+            with get_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT COUNT(*) AS cnt FROM pokemon")
+                    pokemon_count = cur.fetchone()["cnt"]
+            diagnostics["pokemon_count"] = pokemon_count
+            diagnostics["tables"]["pokemon"] = pokemon_count
+            diagnostics["ok"] = True
+        except Exception as exc:
+            diagnostics["error"] = str(exc)
+        return diagnostics
 
     if not diagnostics["configured"]:
         diagnostics["error"] = "DATABASE_URL missing"
@@ -1259,6 +1350,7 @@ def get_pokemon_anime_series_catalog(limit=None):
                     if row.get("data")
                 ]
     except Exception:
+        _log_sql_exception()
         return []
 
 
@@ -1277,6 +1369,7 @@ def get_pokemon_anime_series_detail(mal_id):
                 row = cur.fetchone()
                 return _hydrate_pokemon_anime_series_row(row) if row and row.get("data") else None
     except Exception:
+        _log_sql_exception()
         return None
 
 
@@ -1366,6 +1459,7 @@ def upsert_pokemon_anime_series(records):
                     written += 1
             conn.commit()
     except Exception:
+        _log_sql_exception()
         return written
 
     return written

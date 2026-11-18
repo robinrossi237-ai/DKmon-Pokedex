@@ -7,6 +7,8 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.environ.setdefault("DKMON_OFFLINE", "1")
+os.environ["DKMON_DB"] = "sqlite"
+os.environ["DKMON_DB_PATH"] = os.path.join(ROOT, "data", "dkmon.db")
 
 
 @pytest.fixture(scope="session")

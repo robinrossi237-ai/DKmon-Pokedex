@@ -4,6 +4,7 @@ import re
 from time import time
 from urllib.parse import quote
 from database import (
+    DB_ENGINE,
     get_conn,
 )
 from .core import (
@@ -22,6 +23,12 @@ from .pokemon import (
     generation_number_from_name,
     get_generation_logo_path,
 )
+
+
+def _placeholders(count):
+    marker = "?" if DB_ENGINE == "sqlite" else "%s"
+    return ", ".join(marker for _ in range(count))
+
 
 CHARACTER_ROLE_SLUG_LABELS_FR = {
     'champion': 'Maitre de Ligue',
@@ -668,8 +675,8 @@ def get_character_filter_options():
                     bucket['total'] += int(row.get('total') or 0)
 
                 cur.execute(
-                    "SELECT COUNT(*) AS total FROM characters c WHERE c.categories::text ILIKE ANY(%s)",
-                    (list(VILLAIN_CATEGORY_KEYWORDS),),
+                    f"SELECT COUNT(*) AS total FROM characters c WHERE {_villain_category_filter_sql()}",
+                    VILLAIN_CATEGORY_KEYWORDS,
                 )
                 villain_total = int((cur.fetchone() or {}).get('total') or 0)
                 if villain_total:
@@ -743,13 +750,19 @@ def build_character_catalog_payload(args):
         params.extend([like, like, like])
 
     if role == 'villain':
-        where_clauses.append("c.categories::text ILIKE ANY(%s)")
-        params.append(list(VILLAIN_CATEGORY_KEYWORDS))
+        where_clauses.append(_villain_category_filter_sql())
+        params.extend(VILLAIN_CATEGORY_KEYWORDS)
     elif role:
         canonical_role_map = get_canonical_role_slug_map()
         if role in canonical_role_map:
-            where_clauses.append("cr.slug = ANY(%s)")
-            params.append(canonical_role_map[role])
+            role_slugs = canonical_role_map[role]
+            if role_slugs:
+                where_clauses.append(
+                    f"cr.slug IN ({_placeholders(len(role_slugs))})"
+                )
+                params.extend(role_slugs)
+            else:
+                where_clauses.append("1 = 0")
         else:
             where_clauses.append("cr.slug = %s")
             params.append(role)
@@ -889,6 +902,16 @@ VILLAIN_CATEGORY_KEYWORDS = (
     '%team_plasma%', '%team_flare%', '%team_skull%', '%team_yell%',
 )
 
+
+def _villain_category_filter_sql():
+    column = "c.categories" if DB_ENGINE == "sqlite" else "c.categories::text"
+    operator = "LIKE" if DB_ENGINE == "sqlite" else "ILIKE"
+    marker = "?" if DB_ENGINE == "sqlite" else "%s"
+    return "(" + " OR ".join(
+        f"{column} {operator} {marker}" for _ in VILLAIN_CATEGORY_KEYWORDS
+    ) + ")"
+
+
 # Couleur signature de chaque equipe vilain (uniformes / logos officiels).
 VILLAIN_TEAM_COLORS = {
     'Team Rocket': '#16171b',
@@ -921,7 +944,7 @@ def get_home_villains(limit=12):
         with get_conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    '''
+                    f'''
                     SELECT
                         c.slug,
                         c.name,
@@ -965,9 +988,9 @@ def get_home_villains(limit=12):
                         FROM character_quotes
                         GROUP BY character_id
                     ) quote_counts ON quote_counts.character_id = c.id
-                    WHERE c.slug = ANY(%s)
+                    WHERE c.slug IN ({_placeholders(len(slugs))})
                     ''',
-                    (slugs,),
+                    slugs,
                 )
                 for row in cur.fetchall():
                     rows_by_slug[row.get('slug')] = row
@@ -1047,13 +1070,14 @@ def fetch_character_detail_payload(slug):
                         FROM character_quotes
                         GROUP BY character_id
                     ) quote_counts ON quote_counts.character_id = c.id
-                    LEFT JOIN LATERAL (
-                        SELECT page_title, page_url
+                    LEFT JOIN character_sources source
+                      ON source.id = (
+                        SELECT cs.id
                         FROM character_sources cs
                         WHERE cs.character_id = c.id
-                        ORDER BY cs.updated_at DESC NULLS LAST, cs.id DESC
+                        ORDER BY (cs.updated_at IS NULL), cs.updated_at DESC, cs.id DESC
                         LIMIT 1
-                    ) source ON TRUE
+                    )
                     WHERE c.slug = %s
                     LIMIT 1
                     """,
