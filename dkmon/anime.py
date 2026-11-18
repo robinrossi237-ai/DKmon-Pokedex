@@ -11,6 +11,7 @@ from database import (
 from .core import (
     ANIME_POSTER_DIR,
     ANIME_POSTER_EXTENSIONS,
+    PACKAGED_ANIME_POSTER_DIR,
     OfflineModeError,
     cache_fetch,
     cache_store,
@@ -57,7 +58,7 @@ def build_anime_poster_web_path(media_type, mal_id, slug, extension):
     media_slug = normalize_lookup_text(media_type or 'series').replace(' ', '-') or 'series'
     safe_slug = normalize_lookup_text(slug or f'pokemon-anime-{mal_id}').replace(' ', '-') or f'pokemon-anime-{mal_id}'
     file_name = f"{int(mal_id)}-{safe_slug}{extension}"
-    web_path = f"/static/images/anime/posters/{quote(media_slug)}/{quote(file_name)}"
+    web_path = f"/user-posters/{quote(media_slug)}/{quote(file_name)}"
     disk_dir = os.path.join(ANIME_POSTER_DIR, media_slug)
     disk_path = os.path.join(disk_dir, file_name)
     return web_path, disk_dir, disk_path
@@ -69,34 +70,39 @@ def find_existing_anime_poster(mal_id, slug, media_type):
 
     media_slug = normalize_lookup_text(media_type or 'series').replace(' ', '-') or 'series'
     safe_slug = normalize_lookup_text(slug or f'pokemon-anime-{mal_id}').replace(' ', '-') or f'pokemon-anime-{mal_id}'
-    disk_dir = os.path.join(ANIME_POSTER_DIR, media_slug)
-    if not os.path.isdir(disk_dir):
-        return ''
-
     slug_prefix = f"{int(mal_id)}-{safe_slug}"
     generic_prefix = f"{int(mal_id)}-"
-    candidates = []
-    for entry in sorted(os.listdir(disk_dir)):
-        full_path = os.path.join(disk_dir, entry)
-        if not os.path.isfile(full_path):
+    poster_roots = (
+        (ANIME_POSTER_DIR, "/user-posters"),
+        (PACKAGED_ANIME_POSTER_DIR, "/static/images/anime/posters"),
+    )
+    for poster_root, web_root in poster_roots:
+        disk_dir = os.path.join(poster_root, media_slug)
+        if not os.path.isdir(disk_dir):
             continue
-        if os.path.splitext(entry)[1].lower() not in ANIME_POSTER_EXTENSIONS:
-            continue
-        if entry.startswith(slug_prefix):
-            candidates.append(entry)
-    if not candidates:
+
+        candidates = []
         for entry in sorted(os.listdir(disk_dir)):
             full_path = os.path.join(disk_dir, entry)
             if not os.path.isfile(full_path):
                 continue
             if os.path.splitext(entry)[1].lower() not in ANIME_POSTER_EXTENSIONS:
                 continue
-            if entry.startswith(generic_prefix):
+            if entry.startswith(slug_prefix):
                 candidates.append(entry)
-    if not candidates:
-        return ''
+        if not candidates:
+            for entry in sorted(os.listdir(disk_dir)):
+                full_path = os.path.join(disk_dir, entry)
+                if not os.path.isfile(full_path):
+                    continue
+                if os.path.splitext(entry)[1].lower() not in ANIME_POSTER_EXTENSIONS:
+                    continue
+                if entry.startswith(generic_prefix):
+                    candidates.append(entry)
+        if candidates:
+            return f"{web_root}/{quote(media_slug)}/{quote(candidates[0])}"
 
-    return f"/static/images/anime/posters/{quote(media_slug)}/{quote(candidates[0])}"
+    return ''
 
 
 def download_anime_poster(image_url, mal_id, slug, media_type):

@@ -1,8 +1,14 @@
 import os
+import sys
 from pathlib import Path
 from urllib.parse import quote
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    PROJECT_ROOT = Path(
+        getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
+    ).resolve()
+else:
+    PROJECT_ROOT = Path(__file__).resolve().parent
 API_SERVER_DIR = PROJECT_ROOT  # ancien nom conservé pour les scripts
 STATIC_DIR = API_SERVER_DIR / "static"
 POKEMON_IMAGE_ROOT = STATIC_DIR / "images" / "pokemon"

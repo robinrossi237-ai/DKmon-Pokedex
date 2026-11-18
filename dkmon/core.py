@@ -3,11 +3,12 @@ import os
 import random
 import re
 import requests
+import sys
 import threading
 import unicodedata
 from datetime import date
 from time import time
-from flask import Flask
+from flask import Flask, abort, request
 from flask_cors import CORS
 from config import bootstrap_env
 from database import (
@@ -21,14 +22,19 @@ try:
 except ImportError:
     from fallback_cache import Cache
 
-# Racine du projet (le package dkmon/ est un sous-dossier)
-APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Racine des ressources de l'application (dossier PyInstaller en mode gelé).
+if getattr(sys, "frozen", False):
+    APP_DIR = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
+else:
+    APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+USER_DATA_DIR = os.environ.get("DKMON_USER_DATA") or APP_DIR
 HERO_IMAGE_DIR = os.path.join(APP_DIR, "static", "images", "Hero")
 HERO_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
 HERO_HOME_IMAGE_DIR = os.path.join(APP_DIR, "static", "images", "Hero-home")
 REGION_HERO_DIR = os.path.join(APP_DIR, "static", "images", "regions", "Hero")
 REGION_HERO_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
-ANIME_POSTER_DIR = os.path.join(APP_DIR, "static", "images", "anime", "posters")
+ANIME_POSTER_DIR = os.path.join(USER_DATA_DIR, "posters")
+PACKAGED_ANIME_POSTER_DIR = os.path.join(APP_DIR, "static", "images", "anime", "posters")
 ANIME_POSTER_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
 GUESS_INTRO_DIR = os.path.join(APP_DIR, "static", "images", "Quel est ce Pokemon")
 GUESS_INTRO_WEB_DIR = "/static/images/Quel%20est%20ce%20Pokemon"
@@ -40,6 +46,19 @@ app = Flask(
     static_url_path="/static",
 )
 CORS(app)
+
+
+@app.before_request
+def block_desktop_admin_routes():
+    desktop_mode = os.environ.get("DKMON_DESKTOP", "").strip().lower()
+    if desktop_mode in {"1", "true", "yes", "on"} and (
+        request.path == "/admin"
+        or request.path.startswith("/admin/")
+        or request.path == "/api/admin"
+        or request.path.startswith("/api/admin/")
+    ):
+        abort(404)
+
 
 app.config['CACHE_TYPE'] = 'SimpleCache'
 app.config['CACHE_DEFAULT_TIMEOUT'] = 3600
@@ -193,6 +212,16 @@ def normalize_lookup_text(value):
 
 def static_web_path_to_disk_path(web_path):
     candidate = str(web_path or '').strip()
+    if candidate.startswith('/user-posters/'):
+        relative = candidate[len('/user-posters/'):].replace('/', os.sep)
+        poster_root = os.path.abspath(ANIME_POSTER_DIR)
+        disk_path = os.path.abspath(os.path.join(poster_root, relative))
+        try:
+            if os.path.commonpath((poster_root, disk_path)) != poster_root:
+                return ''
+        except ValueError:
+            return ''
+        return disk_path
     if not candidate.startswith('/static/'):
         return ''
     relative = candidate[len('/static/'):].replace('/', os.sep)

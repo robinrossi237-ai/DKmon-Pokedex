@@ -44,6 +44,9 @@ python app.py
 
 Le site démarre sur **http://localhost:8080** (port modifiable avec la variable `PORT`).
 
+Pour lancer le serveur WSGI utilisé par l'application de bureau, exécute `python desktop_server.py`.
+Il écoute uniquement sur `127.0.0.1`; `DKMON_USER_DATA` permet de choisir le dossier de données utilisateur.
+
 ## Données
 
 Le site lit uniquement la base locale (mode hors-ligne, `DKMON_OFFLINE=1` par défaut).

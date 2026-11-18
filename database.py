@@ -1,8 +1,9 @@
 import logging
 import os
+import shutil
 from datetime import datetime, timedelta
 
-from config import bootstrap_env, get_region_metadata
+from config import PROJECT_ROOT, bootstrap_env, get_region_metadata
 
 bootstrap_env()
 
@@ -25,8 +26,23 @@ def get_database_url():
 
 
 def get_sqlite_path():
+    user_data_dir = os.environ.get("DKMON_USER_DATA")
+    if user_data_dir:
+        database_path = os.environ.get("DKMON_DB_PATH") or os.path.join(
+            user_data_dir, "dkmon.db"
+        )
+        if not os.path.exists(database_path):
+            seed_path = os.path.join(str(PROJECT_ROOT), "data", "dkmon-seed.db")
+            if not os.path.isfile(seed_path):
+                raise FileNotFoundError(
+                    f"SQLite seed database not found: {seed_path}"
+                )
+            os.makedirs(os.path.dirname(os.path.abspath(database_path)), exist_ok=True)
+            shutil.copy2(seed_path, database_path)
+        return database_path
+
     return os.environ.get("DKMON_DB_PATH") or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "data", "dkmon.db"
+        str(PROJECT_ROOT), "data", "dkmon.db"
     )
 
 

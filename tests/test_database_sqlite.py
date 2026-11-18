@@ -1,3 +1,5 @@
+import sqlite3
+
 from db_sqlite import CompatConnection
 
 
@@ -49,3 +51,32 @@ def test_sqlite_fr_collation_sorts_names_without_case_or_accents(tmp_path):
         "Giovanni (Pocket Monsters)",
         "Zulu",
     ]
+
+
+def test_sqlite_user_database_is_seeded_once(tmp_path, monkeypatch):
+    import database
+
+    app_root = tmp_path / "app"
+    seed_directory = app_root / "data"
+    seed_directory.mkdir(parents=True)
+    seed_path = seed_directory / "dkmon-seed.db"
+    with sqlite3.connect(seed_path) as seed:
+        seed.execute("CREATE TABLE seed_data (value TEXT)")
+        seed.execute("INSERT INTO seed_data VALUES ('seed')")
+
+    user_data = tmp_path / "user-data"
+    monkeypatch.setattr(database, "PROJECT_ROOT", app_root)
+    monkeypatch.setenv("DKMON_USER_DATA", str(user_data))
+    monkeypatch.delenv("DKMON_DB_PATH", raising=False)
+
+    database_path = database.get_sqlite_path()
+    with sqlite3.connect(database_path) as user_database:
+        value = user_database.execute("SELECT value FROM seed_data").fetchone()[0]
+        user_database.execute("CREATE TABLE user_data (value TEXT)")
+
+    assert value == "seed"
+    assert database.get_sqlite_path() == database_path
+    with sqlite3.connect(database_path) as user_database:
+        assert user_database.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'user_data'"
+        ).fetchone()

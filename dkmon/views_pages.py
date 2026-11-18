@@ -1,6 +1,7 @@
 """Routes des pages HTML."""
-from flask import abort, redirect, render_template, request
+from flask import abort, redirect, render_template, request, send_from_directory
 from .core import (
+    ANIME_POSTER_DIR,
     app,
     humanize_resource_name,
 )
@@ -47,6 +48,12 @@ from .home import (
     get_home_hero_images,
     get_random_home_hero_background_image,
 )
+
+
+@app.route('/user-posters/<path:filename>')
+def user_anime_poster(filename):
+    return send_from_directory(ANIME_POSTER_DIR, filename)
+
 
 @app.route('/')
 def index():
