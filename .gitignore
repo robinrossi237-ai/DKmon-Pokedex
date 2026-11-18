@@ -27,6 +27,7 @@ Thumbs.db
 static/images/
 static/audio/
 data/
+posters/
 *.png
 *.jpg
 *.jpeg
