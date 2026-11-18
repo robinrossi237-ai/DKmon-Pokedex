@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon - Regions{% endblock %}
+
+{% block content %}
+{{ ui.page_hero(title="Les <em>régions</em> Pokémon", kicker="Carnet de voyage", text="De Kanto à Paldea : explore chaque région et retrouve ses trois starters.", image="/static/images/Hero/Generation%208.jpeg", art=pokemon_art(6), crumbs=[["Régions", ""]]) }}
+<div class="container py-5">
+
+  <div class="row g-4">
+    {% for region in regions %}
+    <div class="col-md-6 col-lg-4">
+      <div class="region-card" onclick="window.location.href='{{ region.detail_link }}'">
+        <div class="region-header" style="background:linear-gradient(135deg,{{ region.color }}33 0%, {{ region.color }}15 100%);border-bottom:2px solid {{ region.color }}">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <div class="region-name">{{ region.name }}</div>
+              <div class="region-gen">Generation {{ region.generation }}</div>
+            </div>
+            {% if region.generation_logo %}
+            <img src="{{ region.generation_logo }}" alt="{{ region.name }}" class="region-generation-logo" loading="lazy">
+            {% endif %}
+          </div>
+        </div>
+        <div class="region-body">
+          <div class="mb-3">
+            <div class="text-muted" style="font-size:0.72rem;text-transform:uppercase;margin-bottom:6px">Starters</div>
+            <div class="region-starters">
+              {% for starter in region.starters %}
+              <a href="{{ starter.link }}" class="region-starter" onclick="event.stopPropagation()">
+                <img src="{{ starter.image }}" alt="{{ starter.name }}" loading="lazy" onerror="this.src='';this.parentElement.classList.add('is-missing')">
+                <span>{{ starter.name }}</span>
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="region-desc">{{ region.description }}</div>
+
+          <div class="mt-3">
+            <a href="{{ region.detail_link }}" class="btn btn-sm w-100" style="background:{{ region.color }}33;border:1px solid {{ region.color }};color:{{ region.color }};border-radius:10px;font-weight:600" onclick="event.stopPropagation()">
+              <i class="bi bi-globe-americas me-1"></i>Explorer {{ region.name }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

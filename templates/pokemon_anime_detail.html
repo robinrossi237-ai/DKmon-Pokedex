@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}DKmon - {{ anime.display_title if anime else 'Série Pokémon' }}{% endblock %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block extra_head %}
+<link href="/static/css/pokedex-clone.css" rel="stylesheet">
+<link href="/static/css/pokemon-detail.css" rel="stylesheet">
+<link href="/static/css/detail-pages.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+{% set accent = anime.theme.accent if anime and anime.theme else '#e11d48' %}
+<div class="anime-page anime-detail-page pd-scope is-anime" style="--anime-accent:{{ accent }}">
+  {% if anime %}
+
+  <!-- ================= HERO ================= -->
+  <section class="pd-hero xd-hero xa-hero">
+    {% if anime.image %}<div class="xa-hero__bg" data-parallax="0.2" style="background-image:url('{{ anime.image }}')" aria-hidden="true"></div>{% endif %}
+    <div class="pd-hero__glow" aria-hidden="true"></div>
+    <div class="pd-hero__num xd-hero__word" aria-hidden="true">{{ anime.year or 'ANIME' }}</div>
+
+    <div class="dk-container pd-hero__inner">
+      <nav class="dk-crumbs reveal" aria-label="Fil d'Ariane">
+        <a href="/">Accueil</a><i class="bi bi-chevron-right"></i>
+        <a href="/series-pokemon">Séries</a><i class="bi bi-chevron-right"></i>
+        <span>{{ anime.display_title }}</span>
+      </nav>
+
+      <div class="pd-hero__grid xa-hero__grid">
+        <div class="pd-identity">
+          <div class="pd-identity__top reveal" style="--d:.05s">
+            <span class="pd-number">{{ anime.era_label }}</span>
+          </div>
+          <h1 class="pd-name xa-title reveal" style="--d:.1s">{{ anime.display_title }}</h1>
+          <div class="xa-chips reveal" style="--d:.16s">
+            <span class="xr-chip">{{ anime.type_label }}</span>
+            {% if anime.year_span %}<span class="xr-chip">{{ anime.year_span }}</span>{% endif %}
+            <span class="xr-chip">{{ anime.status_label }}</span>
+            {% if anime.score %}<span class="xr-chip is-score"><i class="bi bi-star-fill"></i>{{ anime.score }}</span>{% endif %}
+          </div>
+          {% if anime.theme and anime.theme.highlight %}<p class="pd-genus reveal" style="--d:.2s">{{ anime.theme.highlight }}</p>{% endif %}
+          {% set story = anime.synopsis or anime.background %}
+          {% if story %}
+          <div class="xa-story reveal" style="--d:.24s" data-clamp>
+            <p class="pd-quote">{{ story }}</p>
+            <button type="button" class="xa-more" data-clamp-toggle>Lire la suite <i class="bi bi-chevron-down"></i></button>
+          </div>
+          {% endif %}
+
+          {% set tiles = [('bi-collection-play', 'Épisodes', anime.episodes, ''), ('bi-book', 'Origine', anime.source_label, 'xd-small'), ('bi-people', 'Public', anime.rating_label, 'xd-small'), ('bi-broadcast', 'Diffusion', anime.broadcast, 'xd-small')] | selectattr(2) | list %}
+          {% if tiles %}
+          <div class="pd-quick xa-quick reveal" style="--d:.3s; --n:{{ tiles|length }}">
+            {% for icon, label, value, cls in tiles %}
+            <div class="pd-quick__item"><i class="bi {{ icon }}"></i><div class="qs-label">{{ label }}</div><div class="qs-value {{ cls }}">{{ value }}</div></div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="hx-actions reveal" style="--d:.36s">
+            {% if anime.region_link %}<a href="{{ anime.region_link }}" class="dk-btn">Région liée <i class="bi bi-arrow-right dk-arrow"></i></a>{% endif %}
+            <a href="/series-pokemon" class="dk-btn dk-btn--ghost">Toutes les séries <i class="bi bi-arrow-right dk-arrow"></i></a>
+            {% if anime.source_links and anime.source_links.myanimelist %}<a href="{{ anime.source_links.myanimelist }}" class="dk-link" target="_blank" rel="noopener noreferrer">MyAnimeList <i class="bi bi-arrow-up-right dk-arrow"></i></a>{% endif %}
+          </div>
+        </div>
+
+        <div class="xa-poster-stage reveal reveal--right" style="--d:.2s">
+          <div class="hx-card xa-poster" data-tilt>
+            {% if anime.image %}<img src="{{ anime.image }}" alt="{{ anime.display_title }}" loading="eager" onerror="this.remove()">{% endif %}
+            <span class="xa-poster__meta">
+              {% if anime.theme and anime.theme.region_label %}<span><i class="bi bi-geo-alt-fill"></i>{{ anime.theme.region_label }}</span>{% endif %}
+              {% if anime.season_label and anime.year %}<span>{{ anime.season_label }} {{ anime.year }}</span>{% endif %}
+            </span>
+            <span class="hx-card__foil" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="/series-pokemon" class="pd-step pd-step--prev" title="Toutes les séries"><i class="bi bi-arrow-left"></i><span>Séries</span></a>
+    <a href="/" class="pd-back" title="Accueil" aria-label="Accueil"><i class="bi bi-house"></i></a>
+  </section>
+
+  <!-- ================= FICHE ================= -->
+  <section class="dk-section dk-section--soft">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Fiche rapide</div>
+          <h2>Tout sur <em>la série</em></h2>
+        </div>
+      </div>
+      <div class="xa-info-grid" data-stagger="0.08">
+        <article class="pd-card xa-info">
+          <h3>Titres</h3>
+          <dl class="xa-lines">
+            <div><dt>Principal</dt><dd>{{ anime.title }}</dd></div>
+            {% if anime.title_english %}<div><dt>Anglais</dt><dd>{{ anime.title_english }}</dd></div>{% endif %}
+            {% if anime.title_japanese %}<div><dt>Japonais</dt><dd>{{ anime.title_japanese }}</dd></div>{% endif %}
+          </dl>
+        </article>
+        {% if anime.studios or anime.producers or anime.duration %}
+        <article class="pd-card xa-info">
+          <h3>Production</h3>
+          <dl class="xa-lines">
+            {% if anime.studios %}<div><dt>Studios</dt><dd>{{ anime.studios|join(', ') }}</dd></div>{% endif %}
+            {% if anime.producers %}<div><dt>Production</dt><dd>{{ anime.producers|join(', ') }}</dd></div>{% endif %}
+            {% if anime.duration %}<div><dt>Durée</dt><dd>{{ anime.duration }}</dd></div>{% endif %}
+          </dl>
+        </article>
+        {% endif %}
+        {% if anime.genres or anime.themes or anime.demographics %}
+        <article class="pd-card xa-info">
+          <h3>Tags</h3>
+          <div class="xa-tags">
+            {% for genre in anime.genres %}<span class="xa-tag">{{ genre }}</span>{% endfor %}
+            {% for theme in anime.themes %}<span class="xa-tag is-soft">{{ theme }}</span>{% endfor %}
+            {% for demographic in anime.demographics %}<span class="xa-tag is-dark">{{ demographic }}</span>{% endfor %}
+          </div>
+        </article>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if anime.opening_themes or anime.ending_themes %}
+  <!-- ================= MUSIQUE ================= -->
+  <section class="dk-home-band is-dark">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Bande originale</div>
+          <h2>Thèmes <em>musicaux</em></h2>
+          <p>Génériques d'ouverture et de fin de la série.</p>
+        </div>
+      </div>
+      <div class="xa-music">
+        {% for label, items, icon in [('Openings', anime.opening_themes, 'bi-play-circle'), ('Endings', anime.ending_themes, 'bi-stop-circle')] %}
+        {% if items %}
+        <div class="xa-music__col reveal">
+          <h3><i class="bi {{ icon }}"></i>{{ label }} <span>{{ items|length }}</span></h3>
+          <ol>
+            {% for item in items %}<li><span class="xa-eq" aria-hidden="true"><i></i><i></i><i></i></span><p>{{ item }}</p></li>{% endfor %}
+          </ol>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if anime.episodes_preview %}
+  <!-- ================= ÉPISODES ================= -->
+  <section class="dk-section dk-section--white">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Guide des épisodes</div>
+          <h2>Aperçu des <em>épisodes</em></h2>
+          <p>Les premiers épisodes de la série.</p>
+        </div>
+      </div>
+      <div class="xa-episodes" data-stagger="0.04">
+        {% for episode in anime.episodes_preview %}
+        <article class="xa-episode">
+          <span class="xa-episode__num">{{ '%02d' % (episode.number or 0) }}</span>
+          <div>
+            <h3>{{ episode.title }}</h3>
+            <div class="xa-episode__meta">
+              {% if episode.aired_label %}<span><i class="bi bi-calendar3"></i>{{ episode.aired_label }}</span>{% endif %}
+              {% if episode.score %}<span><i class="bi bi-star-fill"></i>{{ episode.score }}</span>{% endif %}
+              {% if episode.filler %}<span class="is-flag">Filler</span>{% endif %}
+              {% if episode.recap %}<span class="is-flag">Récap</span>{% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if anime.relations or anime.other_series %}
+  <!-- ================= AUTRES SÉRIES ================= -->
+  <section class="dk-section dk-section--soft">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Chronologie</div>
+          <h2>Autres séries <em>Pokémon</em></h2>
+          <p>Pour continuer le voyage dans l'anime.</p>
+        </div>
+        <a href="/series-pokemon" class="dk-link">Toutes les séries <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+      </div>
+
+      {% if anime.relations %}
+      <div class="xa-relations">
+        {% for relation in anime.relations %}
+        <a href="/series-pokemon/{{ relation.mal_id }}" class="xa-relation"><span>{{ relation.relation }}</span><strong>{{ relation.name }}</strong><i class="bi bi-arrow-right"></i></a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if anime.other_series %}
+      <div class="xa-others" data-stagger="0.06">
+        {% for item in anime.other_series %}
+        <a href="{{ item.detail_link }}" class="xa-other" style="--anime-accent:{{ item.theme.accent if item.theme else accent }}">
+          <span class="xa-other__img">{% if item.image %}<img src="{{ item.image }}" alt="{{ item.display_title }}" loading="lazy" onerror="this.remove()">{% endif %}</span>
+          <span class="xa-other__body">
+            <span class="xa-other__era">{{ item.era_label }}{% if item.year_span %} · {{ item.year_span }}{% endif %}</span>
+            <strong>{{ item.display_title }}</strong>
+            <span class="xa-other__meta">{{ item.type_label }}{% if item.episodes %} · {{ item.episodes }} épisodes{% endif %}{% if item.score %} · ★ {{ item.score }}{% endif %}</span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if anime.external_links or anime.streaming_links %}
+  <!-- ================= LIENS ================= -->
+  <section class="dk-section dk-section--white">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Pour aller plus loin</div>
+          <h2>Liens <em>utiles</em></h2>
+        </div>
+      </div>
+      <div class="xa-links">
+        {% for link in (anime.streaming_links or []) %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="xa-link is-stream"><i class="bi bi-play-btn"></i>{{ link.name }}<i class="bi bi-arrow-up-right"></i></a>{% endfor %}
+        {% for link in (anime.external_links or []) %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="xa-link"><i class="bi bi-link-45deg"></i>{{ link.name }}<i class="bi bi-arrow-up-right"></i></a>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% else %}
+  {% import "_ui.html" as ui %}
+  {{ ui.page_hero(title="Série <em>introuvable</em>", kicker="Séries", text="Cette fiche n'est pas disponible dans la base locale.", compact=true, crumbs=[["Séries", "/series-pokemon"]]) }}
+  <section class="dk-section dk-section--soft">
+    <div class="dk-container"><div class="xd-empty"><i class="bi bi-tv"></i>Impossible d'afficher cette série. <a href="/series-pokemon" class="dk-link">Retour aux séries</a></div></div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('[data-clamp-toggle]').forEach((btn) => {
+  const box = btn.closest('[data-clamp]');
+  const p = box && box.querySelector('p');
+  if (!p) return;
+  requestAnimationFrame(() => { if (p.scrollHeight <= p.clientHeight + 4) btn.remove(); });
+  btn.addEventListener('click', () => {
+    const open = box.classList.toggle('is-open');
+    btn.innerHTML = open ? 'Réduire <i class="bi bi-chevron-up"></i>' : 'Lire la suite <i class="bi bi-chevron-down"></i>';
+  });
+});
+</script>
+{% endblock %}

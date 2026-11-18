@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}DKmon — Page introuvable{% endblock %}
+{% block body_class %}has-hero is-404{% endblock %}
+{% block cta %}{% endblock %}
+
+{% block content %}
+<section class="nf">
+  <div class="nf__grid" aria-hidden="true"></div>
+  <div class="nf__digits" aria-hidden="true">
+    <span>4</span>
+    <span class="nf__ball"><span class="dk-pokeball"></span></span>
+    <span>4</span>
+  </div>
+
+  <div class="dk-container nf__inner">
+    <div class="nf__copy">
+      <div class="dk-kicker">Erreur 404</div>
+      <h1>Un Pokémon sauvage <em>a pris la fuite</em>&hellip;</h1>
+      <p>La page que tu cherches n'existe pas, ou elle a été déplacée. Pas de panique : lance une recherche ou repars d'un endroit sûr.</p>
+
+      <div class="nf__search nav-search-shell" data-no-reveal>
+        <button type="button" class="nf__search-btn" data-search-open>
+          <i class="bi bi-search"></i><span>Rechercher un Pokémon, un personnage&hellip;</span><kbd>/</kbd>
+        </button>
+      </div>
+
+      <div class="hx-actions">
+        <a href="/" class="dk-btn" data-magnetic>Retour à l'accueil <i class="bi bi-arrow-right dk-arrow"></i></a>
+        <a href="/pokedex" class="dk-btn dk-btn--ghost">Ouvrir le Pokédex <i class="bi bi-arrow-right dk-arrow"></i></a>
+      </div>
+
+      <div class="nf__links">
+        <span>Ou va voir :</span>
+        <a href="/legendaires">Légendaires</a>
+        <a href="/regions">Régions</a>
+        <a href="/mini-jeux">Mini-jeux</a>
+        <a href="/favoris">Mes favoris</a>
+      </div>
+    </div>
+
+    <div class="nf__mon" aria-hidden="true">
+      <div class="nf__shadow"></div>
+      <img src="{{ pokemon_art(202) }}" alt="" class="nf__img" onerror="this.remove()">
+      <span class="nf__bubble">?!</span>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .nf {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      radial-gradient(circle at 75% 55%, rgba(59, 76, 202, 0.45), transparent 50%),
+      radial-gradient(circle at 15% 20%, rgba(255, 203, 5, 0.12), transparent 40%),
+      var(--navy);
+    color: rgba(255, 255, 255, 0.75);
+    padding: calc(var(--header-h) + 40px) 0 60px;
+  }
+  .nf__grid {
+    position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(circle at 60% 50%, #000, transparent 70%);
+    mask-image: radial-gradient(circle at 60% 50%, #000, transparent 70%);
+  }
+  .nf__digits {
+    position: absolute; z-index: -1;
+    right: -2%; top: 50%; transform: translateY(-50%);
+    display: flex; align-items: center; gap: .04em;
+    font-size: clamp(180px, 34vw, 520px); font-weight: 800; line-height: 1; letter-spacing: -0.06em;
+    color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+  .nf__ball { display: grid; place-items: center; width: .78em; height: .78em; }
+  .nf__ball .dk-pokeball { --s: .7em; opacity: .12; box-shadow: none; animation: dk-spin 14s linear infinite; }
+  .nf__inner { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+  .nf .dk-kicker { color: var(--yellow); }
+  .nf__copy h1 { color: #fff; font-size: clamp(36px, 5.4vw, 68px); letter-spacing: -0.04em; line-height: 1.02; margin: 0 0 18px; }
+  .nf__copy h1 em { font-style: normal; color: var(--yellow); }
+  .nf__copy > p { font-size: 17px; max-width: 520px; margin-bottom: 26px; }
+  .nf__search-btn {
+    width: 100%; max-width: 520px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 18px;
+    border: 0; border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 600; text-align: left;
+    transition: background .3s, box-shadow .3s;
+  }
+  .nf__search-btn:hover { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1.5px var(--yellow); }
+  .nf__search-btn i { color: var(--yellow); font-size: 18px; }
+  .nf__search-btn span { flex: 1; }
+  .nf__search-btn kbd { background: rgba(255,255,255,.12); color: #fff; border-radius: 4px; padding: 2px 8px; font-family: inherit; font-size: 12px; }
+  .nf .hx-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 30px; font-size: 14px; font-weight: 600; }
+  .nf__links span { color: rgba(255,255,255,.45); }
+  .nf__links a { color: #fff; text-decoration: none; border-bottom: 2px solid rgba(255, 203, 5, .5); padding-bottom: 2px; transition: color .3s, border-color .3s; }
+  .nf__links a:hover { color: var(--yellow); border-color: var(--yellow); }
+  .nf__mon { position: relative; display: grid; place-items: center; min-height: 380px; }
+  .nf__img { position: relative; width: min(360px, 90%); filter: drop-shadow(0 40px 40px rgba(0,0,0,.5)); animation: nf-wobble 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+  .nf__shadow { position: absolute; bottom: 8%; width: 46%; height: 26px; border-radius: 50%; background: radial-gradient(rgba(0,0,0,.45), transparent 70%); animation: nf-shadow 3.2s ease-in-out infinite; }
+  .nf__bubble {
+    position: absolute; top: 6%; right: 14%;
+    padding: 10px 16px; border-radius: 18px 18px 18px 4px;
+    background: var(--yellow); color: var(--navy);
+    font-size: 26px; font-weight: 800;
+    box-shadow: 0 14px 30px -10px rgba(0,0,0,.5);
+    animation: nf-pop 3.2s ease-in-out infinite;
+  }
+  @keyframes nf-wobble { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-14px); } }
+  @keyframes nf-shadow { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(.82); opacity: .6; } }
+  @keyframes nf-pop { 0%,100% { transform: scale(1) rotate(-6deg); } 50% { transform: scale(1.12) rotate(4deg); } }
+  @media (max-width: 991px) {
+    .nf__inner { grid-template-columns: 1fr; }
+    .nf__mon { order: -1; min-height: 240px; }
+    .nf__img { width: 220px; }
+  }
+</style>
+{% endblock %}

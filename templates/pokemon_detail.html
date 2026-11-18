@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}DKmon - {{ pokemon_name|capitalize }}{% endblock %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block extra_head %}
+<link href="/static/css/pokedex-clone.css" rel="stylesheet">
+<link href="/static/css/pokemon-detail.css" rel="stylesheet">
+<link href="/static/css/pokemon-tabs.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<!-- Squelette de chargement -->
+<section class="pd-loading" id="detail-loading">
+  <div class="dk-container pd-loading__inner">
+    <div class="pd-loading__art"><div class="dk-pokeball pd-loading__ball"></div></div>
+    <div class="pd-loading__copy">
+      <span class="pd-skel" style="width:90px;height:14px"></span>
+      <span class="pd-skel" style="width:min(420px,80%);height:64px"></span>
+      <span class="pd-skel" style="width:180px;height:26px"></span>
+      <span class="pd-skel" style="width:min(520px,90%);height:16px"></span>
+      <span class="pd-skel" style="width:min(460px,80%);height:16px"></span>
+      <p class="pd-loading__msg">Chargement de la fiche&hellip;</p>
+    </div>
+  </div>
+</section>
+
+<div id="detail-page" class="pd-scope" style="display:none">
+  <!-- ================= HERO ================= -->
+  <section class="pd-hero detail-hero">
+    <div class="hero-bg pd-hero__glow" id="detail-hero-bg"></div>
+    <div class="pd-hero__num" id="pd-hero-num" aria-hidden="true">#0000</div>
+    <div class="pd-hero__rings" aria-hidden="true"><i></i><i></i></div>
+
+    <div class="dk-container pd-hero__inner">
+      <nav class="dk-crumbs" aria-label="Fil d'Ariane">
+        <a href="/">Accueil</a><i class="bi bi-chevron-right"></i>
+        <a href="/pokedex">Pokédex</a><i class="bi bi-chevron-right"></i>
+        <span id="detail-breadcrumb-label">{{ pokemon_name|capitalize }}</span>
+      </nav>
+
+      <div class="pd-hero__grid">
+        <!-- Visuel -->
+        <div class="pd-visual">
+          <div class="pd-visual__halo" aria-hidden="true"></div>
+          <div class="detail-artwork-shell pd-visual__shell" id="pd-artwork-shell">
+            <span class="detail-artwork-mega-emblem" id="detail-mega-emblem" style="display:none" aria-hidden="true">
+              <img src="/static/mega-evolution-emblem.png" alt="">
+            </span>
+            <img id="pokemon-artwork" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="{{ pokemon_name }}" class="detail-artwork pd-visual__img">
+            <div class="pd-sparkles" id="pd-sparkles" aria-hidden="true"></div>
+          </div>
+
+          <div class="detail-toggle-row pd-toggles" id="detail-toggle-row">
+            <button class="shiny-toggle pd-toggle" id="shiny-btn" type="button" style="display:none">Shiny</button>
+            <button class="shiny-toggle pd-toggle" id="sprite-mode-btn" type="button" style="display:none">Sprite</button>
+            <button class="pd-toggle pd-toggle--fav" id="pd-fav-btn" type="button" data-fav-detail style="display:none">
+              <i class="bi bi-heart"></i><span data-fav-label>Ajouter aux favoris</span>
+            </button>
+            <button class="pd-toggle pd-toggle--cry" id="pd-cry-btn" type="button" style="display:none" aria-label="Écouter le cri">
+              <i class="bi bi-volume-up-fill"></i><span>Cri</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Identité -->
+        <div class="pd-identity">
+          <div class="pd-identity__top">
+            <span class="detail-number pd-number" id="detail-number">#0000</span>
+            <div class="detail-generation-spotlight pd-gen" id="detail-generation-spotlight" style="display:none">
+              <img id="detail-generation-logo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" class="detail-generation-logo">
+              <div class="detail-generation-meta" id="detail-generation-meta"></div>
+            </div>
+          </div>
+          <h1 class="detail-name pd-name" id="detail-name">Pokemon</h1>
+          <div class="pd-name-en" id="detail-name-en"></div>
+          <div class="detail-genus pd-genus" id="detail-genus"></div>
+
+          <div class="pd-types" id="detail-types"></div>
+          <div class="pd-badges" id="detail-badges"></div>
+
+          <blockquote class="detail-description pd-quote" id="detail-description"></blockquote>
+
+          <div class="pd-quick" id="detail-quick-stats">
+            <div class="quick-stat-box pd-quick__item" data-quick-accent="height"><i class="bi bi-arrows-vertical"></i><div class="qs-label">Taille</div><div class="qs-value" id="detail-height">-</div></div>
+            <div class="quick-stat-box pd-quick__item" data-quick-accent="weight"><i class="bi bi-box-seam"></i><div class="qs-label">Poids</div><div class="qs-value" id="detail-weight">-</div></div>
+            <div class="quick-stat-box pd-quick__item" data-quick-accent="exp"><i class="bi bi-stars"></i><div class="qs-label">Exp. base</div><div class="qs-value" id="detail-exp">-</div></div>
+            <div class="quick-stat-box pd-quick__item" data-quick-accent="capture"><i class="bi bi-bullseye"></i><div class="qs-label">Capture</div><div class="qs-value" id="detail-capture">-</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation précédent / suivant -->
+    <a href="#" class="pd-step pd-step--prev" id="detail-prev-link" style="display:none" title="Pokémon précédent">
+      <i class="bi bi-arrow-left"></i><span id="pd-prev-label">#0000</span>
+    </a>
+    <a href="#" class="pd-step pd-step--next" id="detail-next-link" style="display:none" title="Pokémon suivant">
+      <span id="pd-next-label">#0000</span><i class="bi bi-arrow-right"></i>
+    </a>
+    <a href="/" class="pd-back" id="detail-back-link" title="Retour" aria-label="Retour"><i class="bi bi-house"></i></a>
+  </section>
+
+  <!-- ================= ONGLETS ================= -->
+  <div class="pd-tabs-wrap">
+    <div class="dk-container">
+      <div class="tabs-custom pd-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="stats" type="button"><i class="bi bi-bar-chart-line"></i>Statistiques</button>
+        <button class="tab-btn" data-tab="capacites" type="button"><i class="bi bi-lightning-charge"></i>Capacités</button>
+        <button class="tab-btn" data-tab="evolution" type="button"><i class="bi bi-diagram-3"></i>Évolution</button>
+        <button class="tab-btn" data-tab="infos" type="button"><i class="bi bi-info-circle"></i>Informations</button>
+        <button class="tab-btn" data-tab="adversaires" type="button"><i class="bi bi-shield-exclamation"></i>Adversaires</button>
+        <span class="pd-tabs__ink" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dk-container pd-body">
+    <div id="tab-stats" class="tab-panel active">
+      <div class="pd-stats-grid">
+        <div class="detail-section pd-card">
+          <h3>Statistiques de base</h3>
+          <div id="stats-list"></div>
+        </div>
+        <div class="detail-section pd-card pd-radar-card">
+          <h3>Profil de combat</h3>
+          <div class="pd-radar" id="pd-radar"></div>
+        </div>
+        <div class="detail-section pd-card pd-abilities">
+          <h3>Talents</h3>
+          <div id="abilities-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CAPACITÉS ================= -->
+    <div id="tab-capacites" class="tab-panel">
+      <div class="mv-summary" id="mv-summary"></div>
+      <div class="mv-toolbar">
+        <div class="mv-search">
+          <i class="bi bi-search"></i>
+          <input id="mv-search" type="search" placeholder="Rechercher une capacité…" autocomplete="off">
+        </div>
+        <div class="mv-filters" id="mv-filters" role="tablist" aria-label="Catégorie">
+          <button type="button" class="is-active" data-cat="">Toutes</button>
+          <button type="button" data-cat="physical"><i class="bi bi-hammer"></i>Physique</button>
+          <button type="button" data-cat="special"><i class="bi bi-stars"></i>Spéciale</button>
+          <button type="button" data-cat="status"><i class="bi bi-shield-shaded"></i>Statut</button>
+        </div>
+        <select id="mv-sort" class="mv-sort" aria-label="Trier">
+          <option value="level">Par niveau</option>
+          <option value="power">Par puissance</option>
+          <option value="accuracy">Par précision</option>
+          <option value="name">Par nom</option>
+        </select>
+      </div>
+      <div class="mv-grid" id="mv-grid"></div>
+      <p class="mv-empty" id="mv-empty" hidden><i class="bi bi-search"></i> Aucune capacité ne correspond.</p>
+
+      <div class="pd-card" id="z-moves-section" style="display:none">
+        <h3>Capacités Z</h3>
+        <p class="special-support-copy">L'attaque surpuissante que ce Pokémon peut déclencher avec un cristal Z.</p>
+        <div class="special-grid" id="z-moves-grid"></div>
+      </div>
+    </div>
+
+    <!-- ================= ÉVOLUTION ================= -->
+    <div id="tab-evolution" class="tab-panel">
+      <div class="pd-card ev-card">
+        <h3>Chaîne d'évolution</h3>
+        <div id="evo-chain" class="ev-tree"><div class="ev-loading"><span class="dk-pokeball"></span></div></div>
+      </div>
+      <div class="pd-card" id="mega-section" style="display:none">
+        <h3>Méga-Évolutions</h3>
+        <p class="special-support-copy" id="mega-support-copy"></p>
+        <div class="special-grid" id="mega-grid"></div>
+      </div>
+      <div class="pd-card" id="alola-section" style="display:none">
+        <h3>Formes d'Alola</h3>
+        <p class="special-support-copy" id="alola-support-copy"></p>
+        <div class="special-grid" id="alola-grid"></div>
+      </div>
+      <div class="pd-card" id="gmax-section" style="display:none">
+        <h3>Gigamax</h3>
+        <p class="special-support-copy" id="gmax-support-copy"></p>
+        <div class="special-grid" id="gmax-grid"></div>
+      </div>
+      <div class="pd-card" id="alternate-forms-section" style="display:none">
+        <h3>Formes alternatives</h3>
+        <p class="special-support-copy" id="alternate-support-copy"></p>
+        <div class="special-grid" id="alternate-forms-grid"></div>
+      </div>
+    </div>
+
+    <!-- ================= INFORMATIONS ================= -->
+    <div id="tab-infos" class="tab-panel">
+      <div class="in-grid">
+        <div class="pd-card in-id">
+          <h3>Carte d'identité</h3>
+          <div class="in-tiles" id="in-tiles"></div>
+        </div>
+        <div class="pd-card in-body">
+          <h3>Morphologie</h3>
+          <div class="in-scale" id="in-scale"></div>
+          <div class="in-flags" id="in-flags"></div>
+        </div>
+      </div>
+      <div class="pd-card">
+        <h3>Efficacité des types en défense</h3>
+        <p class="special-support-copy">Dégâts reçus par ce Pokémon selon le type de l'attaque.</p>
+        <div class="ef-legend" id="ef-legend"></div>
+        <div class="ef-grid" id="effectiveness-wrap"></div>
+      </div>
+      <div class="pd-card">
+        <h3>Sprites</h3>
+        <div class="sp-grid" id="sprite-grid"></div>
+      </div>
+    </div>
+
+    <!-- ================= ADVERSAIRES ================= -->
+    <div id="tab-adversaires" class="tab-panel">
+      <div class="ad-intro" id="ad-intro"></div>
+      <div id="adversary-carousel" class="ad-board"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.body.classList.add('pokemon-detail-clone-page');
+</script>
+<script src="/static/js/pokemon_detail.js"></script>
+<script src="/static/js/pokemon_detail_tabs.js"></script>
+<script src="/static/js/pokemon_detail_ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => loadPokemon('{{ pokemon_name }}'));
+</script>
+{% endblock %}

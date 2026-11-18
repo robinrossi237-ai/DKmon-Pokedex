@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0838">
+  <title>{% block title %}DKmon{% endblock %}</title>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
+      try {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('dk-reduced');
+        var savedTheme = null; try { savedTheme = localStorage.getItem('dk-theme'); } catch (e) {}
+        root.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
+        if (sessionStorage.getItem('dk-visited') || /[?&]nopreload\b/.test(location.search)) root.classList.add('dk-no-preload');
+        if (sessionStorage.getItem('dk-transition')) {
+          root.classList.add('dk-arriving');
+          sessionStorage.removeItem('dk-transition');
+        }
+      } catch (e) { root.classList.add('dk-no-preload'); }
+    })();
+  </script>
+  <link href="/static/vendor/manrope/manrope.css" rel="stylesheet">
+  <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/vendor/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/static/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+  <link href="/static/css/tokens.css" rel="stylesheet">
+  <link href="/static/css/main.css" rel="stylesheet">
+  <link href="/static/css/pokemon-theme.css" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+  <link href="/static/css/dkmon-ui.css" rel="stylesheet">
+  <link href="/static/css/dark.css" rel="stylesheet">
+</head>
+{% set p = request.path %}
+{% set is_ency = p.startswith('/personnage') or p.startswith('/characters') or p in ['/legendaires', '/table-des-types', '/type-chart'] or p.startswith('/regions') %}
+{% set is_univ = p.startswith('/jeux') or p.startswith('/series-pokemon') or p.startswith('/anime-pokemon') %}
+{% set is_tools = p in ['/team-builder', '/comparateur', '/compare'] %}
+{% set is_games = p.startswith('/mini') or p in ['/guess', '/quiz', '/battle'] %}
+<body class="{% block body_class %}{% endblock %}">
+
+<!-- Préchargement (1re visite de la session) -->
+<div class="dk-preloader" id="dk-preloader" aria-hidden="true">
+  <div class="dk-preloader__inner">
+    <div class="dk-preloader__ball"><span></span></div>
+    <div class="dk-preloader__brand">DK<em>mon</em></div>
+    <div class="dk-preloader__bar"><span></span></div>
+    <div class="dk-preloader__tag">Chargement du Pok&eacute;dex&hellip;</div>
+  </div>
+</div>
+
+<!-- Rideau de transition entre pages -->
+<div class="dk-curtain" aria-hidden="true"><span></span><span></span></div>
+
+<!-- Barre de progression de lecture -->
+<div class="dk-progress" aria-hidden="true"><span id="dk-progress-bar"></span></div>
+
+<header class="dk-header" id="dk-header">
+  <div class="dk-container dk-header__inner">
+    <a class="dk-header__logo" href="/" aria-label="DKmon - Accueil">
+      <img src="/static/DKmon%20Logo.png" alt="DKmon">
+    </a>
+
+    <nav class="dk-nav" aria-label="Navigation principale">
+      <div class="dk-nav__item">
+        <a class="dk-nav__link {% if p == '/pokedex' or p.startswith('/pokemon/') %}is-active{% endif %}" href="/pokedex">Pok&eacute;dex</a>
+      </div>
+
+      <div class="dk-nav__item">
+        <button class="dk-nav__link {% if is_ency %}is-active{% endif %}" type="button" aria-haspopup="true">
+          Encyclop&eacute;die <i class="bi bi-chevron-down dk-nav__chev"></i>
+        </button>
+        <div class="dk-dropdown">
+          <a href="/personnages"><i class="fa-solid fa-people-group"></i><span><strong>Personnages</strong><small>Dresseurs, rivaux &amp; champions</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+          <a href="/legendaires"><i class="fa-solid fa-crown"></i><span><strong>L&eacute;gendaires</strong><small>Mythes &amp; cr&eacute;atures uniques</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+          <a href="/regions"><i class="fa-solid fa-earth-europe"></i><span><strong>R&eacute;gions</strong><small>De Kanto &agrave; Paldea</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+          <a href="/table-des-types"><i class="fa-solid fa-table-cells"></i><span><strong>Table des types</strong><small>Forces, faiblesses &amp; calculs</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+        </div>
+      </div>
+
+      <div class="dk-nav__item">
+        <button class="dk-nav__link {% if is_univ %}is-active{% endif %}" type="button" aria-haspopup="true">
+          Univers <i class="bi bi-chevron-down dk-nav__chev"></i>
+        </button>
+        <div class="dk-dropdown">
+          <a href="/jeux"><i class="fa-solid fa-gamepad"></i><span><strong>Jeux vid&eacute;o</strong><small>Toute la saga, console par console</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+          <a href="/series-pokemon"><i class="fa-solid fa-tv"></i><span><strong>S&eacute;ries &amp; films</strong><small>L'anime, saison apr&egrave;s saison</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+        </div>
+      </div>
+
+      <div class="dk-nav__item">
+        <button class="dk-nav__link {% if is_tools %}is-active{% endif %}" type="button" aria-haspopup="true">
+          Outils <i class="bi bi-chevron-down dk-nav__chev"></i>
+        </button>
+        <div class="dk-dropdown">
+          <a href="/team-builder"><i class="fa-solid fa-users"></i><span><strong>Team Builder</strong><small>Compose ton &eacute;quipe de 6</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+          <a href="/comparateur"><i class="fa-solid fa-code-compare"></i><span><strong>Comparateur</strong><small>Stats c&ocirc;te &agrave; c&ocirc;te</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+        </div>
+      </div>
+
+      <div class="dk-nav__item">
+        <button class="dk-nav__link {% if is_games %}is-active{% endif %}" type="button" aria-haspopup="true">
+          Mini-jeux <i class="bi bi-chevron-down dk-nav__chev"></i>
+        </button>
+        <div class="dk-dropdown">
+          <a href="/guess"><i class="fa-solid fa-user-secret"></i><span><strong>Quel est ce Pok&eacute;mon ?</strong><small>Devine la silhouette</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+          <a href="/quiz"><i class="fa-solid fa-brain"></i><span><strong>Pok&eacute;Quiz</strong><small>Teste ta culture Pok&eacute;mon</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+          <a href="/battle"><i class="fa-solid fa-bolt"></i><span><strong>Combat</strong><small>Affronte les boss l&eacute;gendaires</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+          <a href="/mini-jeux"><i class="fa-solid fa-dice"></i><span><strong>Tous les jeux</strong><small>Le hub des mini-jeux</small></span><i class="bi bi-arrow-up-right dk-dropdown__go"></i></a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="dk-header__actions">
+      <button class="dk-icon-btn dk-theme-btn" type="button" data-theme-toggle aria-label="Activer le mode sombre" title="Mode sombre / clair">
+        <i class="bi bi-moon-stars-fill dk-theme-btn__moon"></i><i class="bi bi-sun-fill dk-theme-btn__sun"></i>
+      </button>
+      <button class="dk-icon-btn" type="button" data-search-open aria-label="Rechercher (touche /)">
+        <i class="bi bi-search"></i>
+      </button>
+      <a class="dk-icon-btn dk-fav-link{% if p == '/favoris' %} is-active{% endif %}" href="/favoris" aria-label="Mes favoris" title="Mes favoris">
+        <i class="bi bi-heart"></i><span class="dk-fav-count" data-fav-count hidden>0</span>
+      </a>
+      <a class="dk-btn dk-btn--sm dk-header__cta" href="/mini-jeux">Jouer <i class="bi bi-arrow-right dk-arrow"></i></a>
+      <button class="dk-burger" type="button" id="nav-drawer-toggle" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Tiroir mobile -->
+<aside class="dk-drawer" id="navMenu" aria-label="Menu">
+  <div class="dk-drawer__head">
+    <img src="/static/DKmon%20Logo.png" alt="DKmon" class="dk-drawer__logo">
+    <button type="button" class="dk-drawer__close" id="nav-drawer-close" aria-label="Fermer le menu"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <nav class="dk-drawer__nav">
+    <a href="/" class="{% if p == '/' %}is-active{% endif %}"><span>01</span>Accueil</a>
+    <a href="/pokedex" class="{% if p == '/pokedex' %}is-active{% endif %}"><span>02</span>Pok&eacute;dex</a>
+    <a href="/personnages" class="{% if p.startswith('/personnage') %}is-active{% endif %}"><span>03</span>Personnages</a>
+    <a href="/legendaires" class="{% if p == '/legendaires' %}is-active{% endif %}"><span>04</span>L&eacute;gendaires</a>
+    <a href="/regions" class="{% if p.startswith('/regions') %}is-active{% endif %}"><span>05</span>R&eacute;gions</a>
+    <a href="/jeux" class="{% if p.startswith('/jeux') %}is-active{% endif %}"><span>06</span>Jeux vid&eacute;o</a>
+    <a href="/series-pokemon" class="{% if is_univ and not p.startswith('/jeux') %}is-active{% endif %}"><span>07</span>S&eacute;ries</a>
+    <a href="/team-builder" class="{% if p == '/team-builder' %}is-active{% endif %}"><span>08</span>Team Builder</a>
+    <a href="/comparateur" class="{% if p in ['/comparateur', '/compare'] %}is-active{% endif %}"><span>09</span>Comparateur</a>
+    <a href="/table-des-types" class="{% if p in ['/table-des-types', '/type-chart'] %}is-active{% endif %}"><span>10</span>Types</a>
+    <a href="/mini-jeux" class="{% if is_games %}is-active{% endif %}"><span>11</span>Mini-jeux</a>
+    <a href="/favoris" class="{% if p == '/favoris' %}is-active{% endif %}"><span>12</span>Mes favoris <em class="dk-fav-count" data-fav-count hidden>0</em></a>
+  </nav>
+  <div class="dk-drawer__legendary" id="nav-drawer-legendary" aria-hidden="true">
+    <img id="nav-drawer-legendary-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" loading="lazy">
+  </div>
+  <div class="dk-drawer__foot">
+    <button class="dk-btn dk-btn--block" type="button" data-search-open><i class="bi bi-search"></i> Rechercher</button>
+    <button class="dk-btn dk-btn--ghost dk-btn--block dk-drawer__theme" type="button" data-theme-toggle><i class="bi bi-circle-half"></i> <span data-theme-label>Mode sombre</span></button>
+  </div>
+</aside>
+<div class="dk-drawer-backdrop" data-drawer-close></div>
+
+<!-- Recherche plein écran -->
+<div class="dk-search" id="dk-search" role="dialog" aria-modal="true" aria-label="Recherche" aria-hidden="true">
+  <button class="dk-search__close" type="button" data-search-close aria-label="Fermer la recherche"><i class="bi bi-x-lg"></i></button>
+  <div class="dk-container dk-search__inner">
+    <div class="dk-kicker">Recherche globale</div>
+    <div class="nav-search-shell dk-search__shell">
+      <form class="dk-search__form nav-search-form" action="/pokedex" method="get" id="nav-search-form">
+        <i class="bi bi-search dk-search__icon"></i>
+        <input class="dk-search__input" id="nav-search" name="q" placeholder="Pikachu, Sacha, #150..." autocomplete="off">
+        <button class="dk-btn" type="submit">Go <i class="bi bi-arrow-right dk-arrow"></i></button>
+      </form>
+      <div class="autocomplete-dropdown nav-autocomplete-dropdown dk-search__results" id="nav-autocomplete"></div>
+    </div>
+    <div class="dk-search__hints">
+      <span>Suggestions :</span>
+      <a href="/pokemon/pikachu">Pikachu</a>
+      <a href="/pokemon/rayquaza">Rayquaza</a>
+      <a href="/pokemon/mewtwo">Mewtwo</a>
+      <a href="/pokemon/greninja">Amphinobi</a>
+      <a href="/legendaires">L&eacute;gendaires</a>
+    </div>
+    <p class="dk-search__tip"><kbd>/</kbd> pour ouvrir &middot; <kbd>&Eacute;chap</kbd> pour fermer</p>
+  </div>
+</div>
+
+<main class="site-main">
+{% block content %}{% endblock %}
+</main>
+
+{% block cta %}
+<section class="dk-cta">
+  <div class="dk-cta__ball" aria-hidden="true"></div>
+  <div class="dk-container dk-cta__inner">
+    <div>
+      <div class="dk-kicker">Attrapez-les tous</div>
+      <h2>Pr&ecirc;t &agrave; devenir <em>Ma&icirc;tre Pok&eacute;mon</em>&nbsp;?</h2>
+    </div>
+    <div class="dk-cta__actions">
+      <a href="/pokedex" class="dk-btn">Explorer le Pok&eacute;dex <i class="bi bi-arrow-right dk-arrow"></i></a>
+      <a href="/mini-jeux" class="dk-btn dk-btn--ghost">Lancer un mini-jeu <i class="bi bi-arrow-right dk-arrow"></i></a>
+    </div>
+  </div>
+  <div class="dk-marquee dk-cta__marquee" aria-hidden="true">
+    <div class="dk-marquee__track" style="--speed:60s">
+      {% for rep in range(2) %}
+      <span>Feu</span><i></i><span>Eau</span><i></i><span>Plante</span><i></i><span>&Eacute;lectrik</span><i></i><span>Psy</span><i></i><span>Dragon</span><i></i><span>T&eacute;n&egrave;bres</span><i></i><span>F&eacute;e</span><i></i><span>Glace</span><i></i><span>Combat</span><i></i><span>Spectre</span><i></i><span>Acier</span><i></i>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+<footer class="dk-footer">
+  <div class="dk-container dk-footer__grid">
+    <div class="dk-footer__brand">
+      <a href="/" class="dk-footer__logo"><img src="/static/DKmon%20Logo.png" alt="DKmon"></a>
+      <p>L'encyclop&eacute;die Pok&eacute;mon fran&ccedil;aise&nbsp;: Pok&eacute;dex complet, personnages, r&eacute;gions, outils de strat&eacute;gie et mini-jeux.</p>
+      <div class="dk-footer__api">
+        <span>Donn&eacute;es</span>
+        <a href="/admin/personnages" class="footer-admin-link" title="Console admin personnages">
+          <img src="/static/PokeApi.png" alt="PokeAPI" class="footer-api-logo">
+        </a>
+        <a href="https://pokeapi.co" target="_blank" rel="noopener noreferrer">PokeAPI <i class="bi bi-box-arrow-up-right"></i></a>
+      </div>
+    </div>
+    <div>
+      <h4>Encyclop&eacute;die</h4>
+      <div class="dk-footer__links">
+        <a href="/pokedex"><i class="bi bi-chevron-right"></i>Pok&eacute;dex</a>
+        <a href="/personnages"><i class="bi bi-chevron-right"></i>Personnages</a>
+        <a href="/legendaires"><i class="bi bi-chevron-right"></i>L&eacute;gendaires</a>
+        <a href="/regions"><i class="bi bi-chevron-right"></i>R&eacute;gions</a>
+        <a href="/table-des-types"><i class="bi bi-chevron-right"></i>Table des types</a>
+      </div>
+    </div>
+    <div>
+      <h4>Univers &amp; outils</h4>
+      <div class="dk-footer__links">
+        <a href="/jeux"><i class="bi bi-chevron-right"></i>Jeux vid&eacute;o</a>
+        <a href="/series-pokemon"><i class="bi bi-chevron-right"></i>S&eacute;ries</a>
+        <a href="/team-builder"><i class="bi bi-chevron-right"></i>Team Builder</a>
+        <a href="/comparateur"><i class="bi bi-chevron-right"></i>Comparateur</a>
+      </div>
+    </div>
+    <div>
+      <h4>Mini-jeux</h4>
+      <div class="dk-footer__links">
+        <a href="/guess"><i class="bi bi-chevron-right"></i>Quel est ce Pok&eacute;mon ?</a>
+        <a href="/quiz"><i class="bi bi-chevron-right"></i>Pok&eacute;Quiz</a>
+        <a href="/battle"><i class="bi bi-chevron-right"></i>Combat</a>
+        <a href="/mini-jeux"><i class="bi bi-chevron-right"></i>Tous les jeux</a>
+      </div>
+    </div>
+  </div>
+  <div class="dk-footer__bottom">
+    <div class="dk-container">
+      <span>&copy; <span data-year>2026</span> DKmon &middot; Fan site non officiel</span>
+      <span>Pok&eacute;mon est une marque de Nintendo, Creatures et GAME FREAK.</span>
+    </div>
+  </div>
+  <div class="dk-footer__big" aria-hidden="true">DKMON</div>
+</footer>
+
+<button class="dk-totop" id="dk-totop" type="button" aria-label="Revenir en haut">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="100"></circle></svg>
+  <i class="bi bi-arrow-up"></i>
+</button>
+
+
+<script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/main.js"></script>
+<script src="/static/js/dkmon-ui.js"></script>
+<script src="/static/js/favorites.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

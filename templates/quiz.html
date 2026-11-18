@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon — PokéQuiz{% endblock %}
+
+{% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
+
+{% block content %}
+{{ ui.page_hero(title="Poké<em>Quiz</em>", kicker="Mini-jeu", text="Types, stats, évolutions : choisis une catégorie et teste tes connaissances.", image="/static/images/Hero/Generation%204.jpeg", art=pokemon_art(65), compact=true, crumbs=[["Mini-jeux", "/mini-jeux"], ["PokéQuiz", ""]]) }}
+<section class="dk-section dk-section--soft qz">
+  <div class="dk-container qz-wrap">
+
+    <!-- MENU -->
+    <div id="quiz-menu">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">10 questions</div>
+          <h2>Choisis ta <em>catégorie</em></h2>
+          <p>Réponds vite et bien : chaque bonne réponse rapporte un point.</p>
+        </div>
+        <div class="qz-best"><span>Meilleur score</span><strong id="best-score-display">—</strong><em>/ 10</em></div>
+      </div>
+      <div class="qz-cats" data-stagger="0.08">
+        {% for key, icon, title, text, mon in [
+          ('general', 'bi-bullseye', 'Général', "Un peu de tout, pour s'échauffer.", 25),
+          ('types', 'bi-fire', 'Types', 'Forces, faiblesses et affinités.', 6),
+          ('stats', 'bi-bar-chart-line', 'Stats', 'Qui est le plus rapide, le plus fort ?', 149),
+          ('legendary', 'bi-stars', 'Légendaires', 'Le niveau expert : mythes et raretés.', 150),
+        ] %}
+        <button type="button" class="qz-cat" onclick="startQuiz('{{ key }}')">
+          <img src="{{ pokemon_art(mon) }}" alt="" class="qz-cat__mon" loading="lazy" onerror="this.remove()">
+          <span class="qz-cat__icon"><i class="bi {{ icon }}"></i></span>
+          <strong>{{ title }}</strong>
+          <span class="qz-cat__text">{{ text }}</span>
+          <span class="qz-cat__go">Jouer <i class="bi bi-arrow-right dk-arrow"></i></span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz-game" class="qz-game" style="display:none">
+      <div class="qz-hud">
+        <span class="qz-hud__q">Question <b id="q-current">1</b> / <span id="q-total">10</span></span>
+        <div class="qz-hud__bar"><div id="q-progress" style="width:0%"></div></div>
+        <span class="qz-hud__score">Score <b id="q-score">0</b></span>
+      </div>
+      <div class="qz-stage">
+        <div class="qz-spot" aria-hidden="true"></div>
+        <img id="q-sprite" class="qz-sprite" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" onerror="this.style.opacity='0'">
+        <h3 id="q-text" class="qz-question">Chargement…</h3>
+        <div class="row g-2 qz-options" id="q-options"></div>
+        <div id="q-feedback" class="qz-feedback" style="display:none">
+          <span id="q-feedback-icon"></span>
+          <span id="q-feedback-text"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RÉSULTAT -->
+    <div id="quiz-result" class="qz-result" style="display:none">
+      <div class="qz-result__emoji" id="result-emoji"></div>
+      <div class="dk-kicker">Partie terminée</div>
+      <h2 id="final-score-display" class="qz-result__score"></h2>
+      <p id="final-message"></p>
+      <div class="hx-actions" style="justify-content:center">
+        <button class="dk-btn" type="button" onclick="location.reload()"><i class="bi bi-arrow-counterclockwise"></i>Rejouer</button>
+        <a href="/mini-jeux" class="dk-btn dk-btn--ghost">Autres jeux <i class="bi bi-arrow-right dk-arrow"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/quiz.js"></script>
+<script>
+  try { document.getElementById('best-score-display').textContent = localStorage.getItem('dk_best_quiz') || '—'; } catch (e) {}
+  // Lettres A/B/C/D sur les réponses, ajoutées à chaque nouvelle question
+  (function () {
+    const host = document.getElementById('q-options');
+    if (!host) return;
+    new MutationObserver(function () {
+      host.querySelectorAll('.quiz-option:not([data-letter])').forEach(function (b, i) { b.dataset.letter = 'ABCD'[i] || ''; });
+    }).observe(host, { childList: true });
+  })();
+</script>
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const initCategory = urlParams.get('category');
+  if (initCategory) {
+    document.addEventListener('DOMContentLoaded', () => startQuiz(initCategory));
+  }
+</script>
+{% endblock %}

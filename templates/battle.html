@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block title %}DKmon - Combat{% endblock %}
+
+{% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
+
+{% block content %}
+{{ ui.page_hero(title="Mode <em>Combat</em>", kicker="Mini-jeu", text="Choisis ton Pokémon et affronte une série de boss légendaires.", image="/static/images/Hero/Generation%208.jpeg", art=pokemon_art(384), compact=true, crumbs=[["Mini-jeux", "/mini-jeux"], ["Combat", ""]]) }}
+<div class="container-xl py-5 battle-page">
+
+  <div id="battle-menu">
+    <div class="rounded-card battle-panel">
+      <h2 class="battle-panel-title">Choisis ton Pokemon</h2>
+      <p class="battle-panel-copy">Affronte une serie de boss legendaires.</p>
+
+      <div class="battle-search-shell">
+        <input type="text" id="player-search" class="form-control battle-input" placeholder="Nom de ton Pokemon..." autocomplete="off" data-battle-enter="load">
+        <div id="player-suggestions" class="autocomplete-dropdown"></div>
+      </div>
+
+      <div id="player-preview" class="battle-preview">
+        <p class="battle-preview-hint">Entre le nom de ton Pokemon pour commencer.</p>
+      </div>
+
+      <div class="battle-suggest">
+        <div class="battle-suggest-label">Suggestions rapides</div>
+        <div class="battle-suggest-list">
+          {% for name in ['pikachu','charizard','mewtwo','gengar','lucario','garchomp','dragonite','eevee'] %}
+          <button class="btn btn-dk-outline btn-sm" data-action="quick-select" data-name="{{ name }}">{{ name.capitalize() }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button class="btn btn-dk-red btn-lg fw-800" data-action="start-battle" id="start-battle-btn" disabled>
+        <i class="fa-solid fa-bolt me-1"></i>Combattre
+      </button>
+    </div>
+  </div>
+
+  <div id="battle-arena" hidden>
+    <div class="row g-3 mb-4">
+      <div class="col-6">
+        <div class="rounded-card battle-side">
+          <div class="battle-side-label battle-side-label--player"><i class="fa-solid fa-hand-fist"></i> Ton Pokemon</div>
+          <img id="player-sprite" src="" alt="" class="battle-sprite">
+          <div id="player-name" class="fw-800 text-capitalize mt-1"></div>
+          <div id="player-types" class="mb-2"></div>
+          <div class="battle-hp-row">
+            <span class="battle-hp-label">HP</span>
+            <span id="player-hp-text" class="battle-hp-text"></span>
+          </div>
+          <div class="hp-bar">
+            <div class="hp-fill" id="player-hp-bar" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="rounded-card battle-side battle-side--boss">
+          <div class="battle-side-label battle-side-label--boss">Boss Legendaire</div>
+          <img id="enemy-sprite" src="" alt="" class="battle-sprite battle-sprite--boss">
+          <div id="enemy-name" class="fw-800 text-capitalize mt-1"></div>
+          <div id="enemy-types" class="mb-2"></div>
+          <div class="battle-hp-row">
+            <span class="battle-hp-label">HP</span>
+            <span id="enemy-hp-text" class="battle-hp-text"></span>
+          </div>
+          <div class="hp-bar">
+            <div class="hp-fill" id="enemy-hp-bar" style="width:100%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-card mb-3">
+      <div id="battle-log" class="battle-log">
+        <p class="text-muted text-center py-3">Le combat commence...</p>
+      </div>
+    </div>
+
+    <div id="battle-actions" class="battle-actions">
+      <button class="btn btn-dk-red btn-lg fw-800" data-action="attack" data-mode="normal">
+        <i class="fa-solid fa-hand-fist me-1"></i>Attaque Normale
+      </button>
+      <button class="btn btn-warning fw-800 battle-btn-special" data-action="attack" data-mode="special">
+        <i class="fa-solid fa-bolt me-1"></i>Capacite Speciale
+      </button>
+      <button class="btn btn-dk-outline fw-800" data-action="attack" data-mode="defend">
+        <i class="fa-solid fa-shield-halved me-1"></i>Defense
+      </button>
+    </div>
+
+    <div id="battle-result" class="rounded-card battle-result" hidden>
+      <div id="battle-result-icon" class="battle-result-icon"></div>
+      <h3 class="fw-900 mt-2 mb-1" id="battle-result-title"></h3>
+      <p class="text-muted" id="battle-result-msg"></p>
+      <div class="battle-result-actions">
+        <button class="btn btn-dk-red" data-action="next-enemy">
+          <i class="fa-solid fa-forward me-1"></i>Prochain boss
+        </button>
+        <button class="btn btn-dk-outline" data-action="restart">Recommencer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rounded-card battle-score">
+    <div class="battle-wins" id="battles-won">0</div>
+    <div class="text-muted">Boss legendaires vaincus</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/battle.js"></script>
+{% endblock %}

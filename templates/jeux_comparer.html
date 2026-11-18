@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon - {{ game_a.short_title }} vs {{ game_b.short_title }}{% endblock %}
+{% block extra_head %}
+<link href="/static/css/games.css" rel="stylesheet">
+{% endblock %}
+
+{% macro picker(name, current) -%}
+<select class="gc-select" name="{{ name }}" aria-label="Choisir un jeu">
+  {% for group in groups %}
+  <optgroup label="{{ group.label }}">
+    {% for g in group.games %}<option value="{{ g.slug }}"{% if g.slug == current.slug %} selected{% endif %}>{{ g.short_title }} ({{ g.release_fr }})</option>{% endfor %}
+  </optgroup>
+  {% endfor %}
+</select>
+{%- endmacro %}
+
+{% macro cover(g) -%}
+<a href="{{ g.detail_link }}" class="gc-cover" style="--c:{{ g.accent }}">
+  {% if g.url_cover %}<img src="{{ g.url_cover }}" alt="Jaquette de {{ g.title }}" loading="lazy">
+  {% elif g.mascot_card %}<span class="gc-cover__gen"><img src="{{ g.mascot_card.image }}" alt="" loading="lazy"></span>{% endif %}
+</a>
+<div class="gc-head__title">
+  <span class="gc-head__console">{{ g.console }} · {{ g.release_fr }}</span>
+  <strong>{{ g.short_title }}</strong>
+  <a href="{{ g.detail_link }}" class="dk-link">Voir la fiche <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+</div>
+{%- endmacro %}
+
+{% block content %}
+{{ ui.page_hero(title="Comparer deux <em>jeux</em>", kicker="Jeux vidéo", text="Deux épisodes côte à côte : console, génération, région, mascotte, starters et nouveautés.", image="/static/images/Hero/Generation%205.jpeg", compact=true, crumbs=[["Jeux vidéo", "/jeux"], ["Comparer", ""]]) }}
+
+<section class="dk-section dk-section--soft gc">
+  <div class="dk-container">
+    <form class="gc-pickers" id="gc-form" action="/jeux/comparer" method="get">
+      {{ picker('a', game_a) }}
+      <button type="button" class="gc-swap" id="gc-swap" aria-label="Inverser les deux jeux" title="Inverser"><i class="bi bi-arrow-left-right"></i></button>
+      {{ picker('b', game_b) }}
+      <noscript><button class="dk-btn dk-btn--sm" type="submit">Comparer</button></noscript>
+    </form>
+
+    {% if same_edition %}
+    <p class="gc-note"><i class="bi bi-info-circle-fill"></i> Ce sont deux versions de la même génération : même aventure et même région, mais une mascotte et des Pokémon exclusifs différents.</p>
+    {% endif %}
+
+    <div class="gc-board" style="--ca:{{ game_a.accent }};--cb:{{ game_b.accent }}">
+      <div class="gc-head is-a">{{ cover(game_a) }}</div>
+      <div class="gc-vs" aria-hidden="true"><span>VS</span></div>
+      <div class="gc-head is-b">{{ cover(game_b) }}</div>
+
+      {% for icon, label, va, vb in rows %}
+      {% set same = (va|string) == (vb|string) %}
+      <div class="gc-row{{ ' is-same' if same else ' is-diff' }}">
+        <span class="gc-cell is-a">{{ va or '—' }}</span>
+        <span class="gc-label"><i class="bi {{ icon }}"></i>{{ label }}<em>{{ 'Identique' if same else 'Différent' }}</em></span>
+        <span class="gc-cell is-b">{{ vb or '—' }}</span>
+      </div>
+      {% endfor %}
+
+      <div class="gc-row gc-row--rich{{ ' is-same' if game_a.mascot == game_b.mascot else ' is-diff' }}">
+        <span class="gc-cell is-a">{% if game_a.mascot_card %}<a class="gc-mon" href="{{ game_a.mascot_card.link }}"><img src="{{ game_a.mascot_card.image }}" alt="" loading="lazy"><b>{{ game_a.mascot_card.display_name }}</b></a>{% else %}—{% endif %}</span>
+        <span class="gc-label"><i class="bi bi-stars"></i>Mascotte<em>{{ 'Identique' if game_a.mascot == game_b.mascot else 'Différent' }}</em></span>
+        <span class="gc-cell is-b">{% if game_b.mascot_card %}<a class="gc-mon" href="{{ game_b.mascot_card.link }}"><img src="{{ game_b.mascot_card.image }}" alt="" loading="lazy"><b>{{ game_b.mascot_card.display_name }}</b></a>{% else %}—{% endif %}</span>
+      </div>
+
+      {% set same_starters = game_a.starters == game_b.starters %}
+      <div class="gc-row gc-row--rich{{ ' is-same' if same_starters else ' is-diff' }}">
+        <span class="gc-cell is-a gc-starters">{% for s in game_a.starter_cards %}<a href="{{ s.link }}" title="{{ s.display_name }}"><img src="{{ s.image }}" alt="{{ s.display_name }}" loading="lazy"></a>{% endfor %}</span>
+        <span class="gc-label"><i class="bi bi-egg"></i>Starters<em>{{ 'Identique' if same_starters else 'Différent' }}</em></span>
+        <span class="gc-cell is-b gc-starters">{% for s in game_b.starter_cards %}<a href="{{ s.link }}" title="{{ s.display_name }}"><img src="{{ s.image }}" alt="{{ s.display_name }}" loading="lazy"></a>{% endfor %}</span>
+      </div>
+    </div>
+
+    <!-- Nouveautés -->
+    <div class="gc-mechs">
+      <div class="gc-mechs__col is-a" style="--c:{{ game_a.accent }}">
+        <h3>Seulement dans <em>{{ game_a.short_title }}</em></h3>
+        {% for m in only_a %}<div class="gc-mech"><i class="bi {{ m.icon }}"></i><div><strong>{{ m.title }}</strong><p>{{ m.text }}</p></div></div>{% else %}<p class="gc-empty">Aucune nouveauté propre.</p>{% endfor %}
+      </div>
+      <div class="gc-mechs__col is-shared">
+        <h3>En commun</h3>
+        {% for t in shared_mechanics %}<div class="gc-mech is-shared"><i class="bi bi-check2-circle"></i><div><strong>{{ t }}</strong></div></div>{% else %}<p class="gc-empty">Rien en commun.</p>{% endfor %}
+      </div>
+      <div class="gc-mechs__col is-b" style="--c:{{ game_b.accent }}">
+        <h3>Seulement dans <em>{{ game_b.short_title }}</em></h3>
+        {% for m in only_b %}<div class="gc-mech"><i class="bi {{ m.icon }}"></i><div><strong>{{ m.title }}</strong><p>{{ m.text }}</p></div></div>{% else %}<p class="gc-empty">Aucune nouveauté propre.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  const form = document.getElementById('gc-form');
+  const selects = form.querySelectorAll('.gc-select');
+  const go = () => { location.href = `/jeux/comparer?a=${encodeURIComponent(selects[0].value)}&b=${encodeURIComponent(selects[1].value)}`; };
+  selects.forEach((s) => s.addEventListener('change', go));
+  document.getElementById('gc-swap').addEventListener('click', () => {
+    const a = selects[0].value; selects[0].value = selects[1].value; selects[1].value = a; go();
+  });
+})();
+</script>
+{% endblock %}

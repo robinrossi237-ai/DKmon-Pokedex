@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}DKmon - Personnage{% endblock %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block extra_head %}
+<link href="/static/css/pokedex-clone.css" rel="stylesheet">
+<link href="/static/css/characters.css" rel="stylesheet">
+<link href="/static/css/pokemon-detail.css" rel="stylesheet">
+<link href="/static/css/detail-pages.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="pd-loading" id="character-detail-loading">
+  <div class="dk-container pd-loading__inner">
+    <div class="pd-loading__art"><div class="dk-pokeball pd-loading__ball"></div></div>
+    <div class="pd-loading__copy">
+      <span class="pd-skel" style="width:110px;height:14px"></span>
+      <span class="pd-skel" style="width:min(460px,80%);height:64px"></span>
+      <span class="pd-skel" style="width:200px;height:22px"></span>
+      <span class="pd-skel" style="width:min(520px,90%);height:16px"></span>
+      <span class="pd-skel" style="width:min(460px,80%);height:16px"></span>
+      <p class="pd-loading__msg">Chargement du personnage&hellip;</p>
+    </div>
+  </div>
+</section>
+
+<div id="character-detail-page" class="character-detail-shell pd-scope is-character" style="display:none">
+  <section class="pd-hero xd-hero character-detail-hero">
+    <div class="pd-hero__glow" aria-hidden="true"></div>
+    <div class="pd-hero__num xd-hero__word" data-mirror="character-detail-name" aria-hidden="true"></div>
+    <div class="pd-hero__rings" aria-hidden="true"><i></i><i></i></div>
+
+    <div class="dk-container pd-hero__inner">
+      <nav class="dk-crumbs" aria-label="Fil d'Ariane">
+        <a href="/">Accueil</a><i class="bi bi-chevron-right"></i>
+        <a href="/personnages">Personnages</a><i class="bi bi-chevron-right"></i>
+        <span id="character-breadcrumb-label">{{ character_slug }}</span>
+      </nav>
+
+      <div class="pd-hero__grid">
+        <div class="pd-visual xd-portrait">
+          <div class="pd-visual__halo" aria-hidden="true"></div>
+          <div class="character-portrait-shell xd-portrait__shell">
+            <img id="character-portrait" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="{{ character_slug }}" class="character-portrait xd-portrait__img">
+            <div id="character-portrait-signature" class="character-portrait-signature xd-portrait__sig" style="display:none"></div>
+          </div>
+        </div>
+
+        <div class="pd-identity">
+          <div class="pd-identity__top">
+            <span class="pd-number character-kicker" id="character-role-kicker">Personnage</span>
+            <div class="character-generation-spotlight pd-gen" id="character-generation-spotlight" style="display:none">
+              <img id="character-generation-logo" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" class="character-generation-logo detail-generation-logo">
+            </div>
+          </div>
+          <h1 class="pd-name character-detail-title" id="character-detail-name">Personnage</h1>
+          <div class="pd-genus character-detail-subcopy" id="character-detail-subcopy"></div>
+          <div class="pd-badges character-badge-row" id="character-badges"></div>
+          <p class="pd-quote character-hero-copy" id="character-hero-copy"></p>
+
+          <div class="pd-quick">
+            <div class="pd-quick__item"><i class="bi bi-geo-alt"></i><div class="qs-label">Région</div><div class="qs-value xd-small" id="character-quick-region">-</div></div>
+            <div class="pd-quick__item"><i class="bi bi-house-door"></i><div class="qs-label">Origine</div><div class="qs-value xd-small" id="character-quick-hometown">-</div></div>
+            <div class="pd-quick__item"><i class="bi bi-people"></i><div class="qs-label">Équipes</div><div class="qs-value" id="character-quick-teams">-</div></div>
+            <div class="pd-quick__item"><i class="bi bi-calendar-event"></i><div class="qs-label">1re apparition</div><div class="qs-value xd-small xd-clamp" id="character-quick-first-appearance">-</div></div>
+          </div>
+
+          <div class="xd-spots">
+            <div class="special-card xd-spot" id="character-hero-signature-spotlight" style="display:none"></div>
+            <div class="special-card xd-spot" id="character-hero-source-spotlight"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="/personnages" class="pd-step pd-step--prev" title="Tous les personnages"><i class="bi bi-arrow-left"></i><span>Personnages</span></a>
+    <a href="/" class="pd-back" title="Accueil" aria-label="Accueil"><i class="bi bi-house"></i></a>
+  </section>
+
+  <div class="pd-tabs-wrap">
+    <div class="dk-container">
+      <div class="tabs-custom pd-tabs" role="tablist">
+        <button class="tab-btn active" data-character-tab="overview" type="button"><i class="bi bi-person-badge"></i>Aperçu</button>
+        <button class="tab-btn" data-character-tab="bio" type="button"><i class="bi bi-journal-text"></i>Biographie</button>
+        <button class="tab-btn" data-character-tab="teams" type="button"><i class="bi bi-collection"></i>Équipes</button>
+        <button class="tab-btn" data-character-tab="quotes" type="button"><i class="bi bi-chat-quote"></i>Citations</button>
+        <span class="pd-tabs__ink" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="dk-container pd-body">
+    <div id="character-tab-overview" class="character-tab-panel active">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="detail-section character-block pd-card">
+            <h3>Portrait</h3>
+            <div id="character-overview-copy" class="xd-prose"></div>
+          </div>
+          <div class="detail-section character-block pd-card" id="character-relations-block" style="display:none">
+            <h3>Relations</h3>
+            <div class="character-chip-cloud" id="character-relations"></div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="detail-section character-block pd-card" id="character-signature-block" style="display:none">
+            <h3>Pokémon signature</h3>
+            <div id="character-signature-card"></div>
+          </div>
+          <div class="detail-section character-block pd-card">
+            <h3>Fiche rapide</h3>
+            <div class="character-info-list" id="character-info-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="character-tab-bio" class="character-tab-panel">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="detail-section character-block pd-card">
+            <h3>Biographie</h3>
+            <div class="character-long-copy xd-prose" id="character-biography"></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="detail-section character-block pd-card" id="character-alias-block" style="display:none">
+            <h3>Alias</h3>
+            <div class="character-chip-cloud" id="character-aliases"></div>
+          </div>
+          <div class="detail-section character-block pd-card">
+            <h3>Sources</h3>
+            <div class="character-source-panel" id="character-source-panel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="character-tab-teams" class="character-tab-panel">
+      <div class="detail-section character-block pd-card">
+        <div class="character-team-toolbar">
+          <div>
+            <h3 style="margin-bottom:6px">Équipes Pokémon</h3>
+            <p class="special-support-copy mb-0">Numéro du Pokédex, image, nom et types de chaque Pokémon de l'équipe.</p>
+          </div>
+          <div class="character-team-filter-row" id="character-team-filters"></div>
+        </div>
+        <div id="character-teams-wrap"></div>
+      </div>
+    </div>
+
+    <div id="character-tab-quotes" class="character-tab-panel">
+      <div class="detail-section character-block pd-card">
+        <h3>Citations</h3>
+        <div class="character-quotes-grid xd-quotes" id="character-quotes-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.body.classList.add('pokemon-detail-clone-page');
+</script>
+<script src="/static/js/character_detail.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => loadCharacterDetail('{{ character_slug }}'));
+</script>
+{% endblock %}

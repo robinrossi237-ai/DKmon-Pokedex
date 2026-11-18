@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon - Comparateur{% endblock %}
+{% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
+
+{% block content %}
+{{ ui.page_hero(title="Le <em>face à face</em>", kicker="Comparateur", text="Mets deux Pokémon — ou deux dresseurs — sur le ring et compare leurs forces.", image="/static/images/Hero/Generation%206.jpeg", art=pokemon_art(448), compact=true, crumbs=[["Outils", ""], ["Comparateur", ""]]) }}
+
+{% macro side(key, label, kind, placeholder, icon) -%}
+<div class="cmp-side is-{{ key }}">
+  <div class="cmp-side__label"><span>{{ label }}</span></div>
+  <div class="compare-search-shell cmp-search" {% if kind == 'pokemon' %}data-side="{{ key }}"{% else %}data-trainer-side="{{ key }}"{% endif %}>
+    <i class="bi bi-search cmp-search__icon"></i>
+    <input type="text" class="form-control cmp-search__input" id="{{ 'search-' if kind == 'pokemon' else 'trainer-search-' }}{{ key }}" placeholder="{{ placeholder }}" autocomplete="off">
+    <button class="cmp-search__go" type="button" onclick="{{ 'loadPokemon' if kind == 'pokemon' else 'loadTrainer' }}('{{ key }}')" aria-label="Charger"><i class="bi bi-arrow-right"></i></button>
+    <div class="autocomplete-dropdown compare-autocomplete" id="{{ 'search-' if kind == 'pokemon' else 'trainer-search-' }}{{ key }}-autocomplete"></div>
+  </div>
+  {% if kind == 'pokemon' %}
+  <div id="card-{{ key }}" class="compare-card cmp-card" style="display:none">
+    <div class="cmp-card__stage"><img id="img-{{ key }}" class="compare-img cmp-card__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""></div>
+    <h4 id="name-{{ key }}" class="cmp-card__name"></h4>
+    <div id="types-{{ key }}" class="cmp-card__types"></div>
+    <div id="stats-{{ key }}" class="cmp-card__stats"></div>
+  </div>
+  <div id="placeholder-{{ key }}" class="cmp-empty">
+    <div class="cmp-empty__ball"><span class="dk-pokeball"></span><b>?</b></div>
+    <p>Choisis un Pokémon</p>
+  </div>
+  {% else %}
+  <div id="trainer-card-{{ key }}" class="trainer-compare-card cmp-trainer" style="display:none"></div>
+  <div id="trainer-placeholder-{{ key }}" class="cmp-empty">
+    <div class="cmp-empty__ball is-trainer"><i class="bi {{ icon }}"></i></div>
+    <p>Choisis un dresseur</p>
+  </div>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+<section class="dk-section dk-section--soft cmp">
+  <div class="dk-container">
+    <div class="cmp-modes" role="tablist">
+      <button type="button" class="cmp-mode is-active" data-cmp-mode="pokemon" role="tab" aria-selected="true"><i class="bi bi-lightning-charge"></i>Pokémon</button>
+      <button type="button" class="cmp-mode" data-cmp-mode="trainers" role="tab" aria-selected="false"><i class="bi bi-person-badge"></i>Dresseurs</button>
+      <span class="cmp-modes__ink" aria-hidden="true"></span>
+    </div>
+
+    <!-- ========== MODE POKÉMON ========== -->
+    <div class="cmp-panel is-active" data-cmp-panel="pokemon">
+      <div class="cmp-arena">
+        {{ side('a', 'Combattant 1', 'pokemon', 'Nom ou numéro…', '') }}
+        <div class="cmp-vs" aria-hidden="true"><span>VS</span></div>
+        {{ side('b', 'Combattant 2', 'pokemon', 'Nom ou numéro…', '') }}
+      </div>
+
+      <div id="compare-section" class="cmp-result" style="display:none">
+        <div class="dk-head" style="margin-bottom:24px">
+          <div>
+            <div class="dk-kicker">Résultat</div>
+            <h2>Stats <em>face à face</em></h2>
+          </div>
+        </div>
+        <div class="cmp-result__card">
+          <div id="compare-bars" class="cmp-bars"></div>
+          <div id="winner-suggestion" class="cmp-winner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== MODE DRESSEURS ========== -->
+    <div class="cmp-panel" data-cmp-panel="trainers">
+      <div class="cmp-arena">
+        {{ side('a', 'Dresseur 1', 'trainer', 'Nom du dresseur…', 'bi-person') }}
+        <div class="cmp-vs" aria-hidden="true"><span>VS</span></div>
+        {{ side('b', 'Dresseur 2', 'trainer', 'Nom du dresseur…', 'bi-person') }}
+      </div>
+
+      <div id="trainer-compare-section" class="cmp-result" style="display:none">
+        <div class="dk-head" style="margin-bottom:24px">
+          <div>
+            <div class="dk-kicker">Lecture rapide</div>
+            <h2>Le duel des <em>dresseurs</em></h2>
+          </div>
+        </div>
+        <div class="cmp-result__card">
+          <div id="trainer-compare-summary" class="trainer-compare-summary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+window.TYPE_COLORS_COMPARE = {{ type_colors | tojson }};
+window.FR_TYPE_NAMES_COMPARE = {{ fr_types | tojson }};
+
+// Sélecteur de mode Pokémon / Dresseurs
+(function () {
+  const modes = document.querySelectorAll('[data-cmp-mode]');
+  const ink = document.querySelector('.cmp-modes__ink');
+  const sync = () => {
+    const active = document.querySelector('.cmp-mode.is-active');
+    if (active && ink) { ink.style.width = active.offsetWidth + 'px'; ink.style.transform = `translateX(${active.offsetLeft}px)`; }
+  };
+  const show = (mode) => {
+    modes.forEach((b) => { const on = b.dataset.cmpMode === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
+    document.querySelectorAll('[data-cmp-panel]').forEach((p) => p.classList.toggle('is-active', p.dataset.cmpPanel === mode));
+    sync();
+    try { history.replaceState(null, '', mode === 'trainers' ? '#dresseurs' : location.pathname + location.search); } catch (e) {}
+  };
+  modes.forEach((b) => b.addEventListener('click', () => show(b.dataset.cmpMode)));
+  window.addEventListener('resize', sync);
+  const q = new URLSearchParams(location.search);
+  show(location.hash === '#dresseurs' || q.get('trainer_a') || q.get('trainer_b') ? 'trainers' : 'pokemon');
+})();
+</script>
+<script src="/static/js/comparateur.js"></script>
+{% endblock %}

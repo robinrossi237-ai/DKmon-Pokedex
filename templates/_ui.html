@@ -1,0 +1,29 @@
+{# Composants UI partagés DKmon #}
+
+{% macro page_hero(title, kicker='', text='', image='', crumbs=[], art='', compact=false, stats=[]) -%}
+<section class="dk-page-hero{% if compact %} dk-page-hero--compact{% endif %}">
+  {% if image %}<div class="dk-page-hero__bg" data-parallax="0.25" style="background-image:url('{{ image }}')"></div>{% endif %}
+  {% if art %}<img class="dk-page-hero__art" src="{{ art }}" alt="" aria-hidden="true" loading="eager" onerror="this.remove()">{% endif %}
+  <div class="dk-container dk-page-hero__content">
+    <nav class="dk-crumbs reveal" aria-label="Fil d'Ariane">
+      <a href="/">Accueil</a>
+      {% for label, href in crumbs %}
+      <i class="bi bi-chevron-right"></i>
+      {% if href %}<a href="{{ href }}">{{ label }}</a>{% else %}<span>{{ label }}</span>{% endif %}
+      {% endfor %}
+    </nav>
+    {% if kicker %}<div class="dk-kicker reveal" style="--d:.08s">{{ kicker }}</div>{% endif %}
+    <h1 class="reveal" style="--d:.16s">{{ title | safe }}</h1>
+    {% if text %}<p class="reveal" style="--d:.24s">{{ text | safe }}</p>{% endif %}
+    {% if stats or caller is defined %}
+    <div class="dk-page-hero__extra reveal" style="--d:.32s">
+      {% for value, label in stats %}
+      <span class="dk-page-hero__stat"><strong>{{ value }}</strong>{{ label }}</span>
+      {% endfor %}
+      {% if caller is defined %}{{ caller() }}{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="dk-page-hero__squares" aria-hidden="true"><i></i><i></i></div>
+</section>
+{%- endmacro %}

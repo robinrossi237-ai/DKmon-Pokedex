@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon — Mini-Jeux{% endblock %}
+{% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
+
+{% block content %}
+{% call ui.page_hero(title="Mini-jeux <em>Pokémon</em>", kicker="À toi de jouer", text="Un défi chaque jour, trois jeux, des séries à entretenir et des badges à collectionner.", image="/static/images/Hero/Generation%207.jpeg", art=pokemon_art(94), crumbs=[["Mini-jeux", ""]]) %}
+<span class="dk-page-hero__stat"><strong id="hero-streak">0</strong>jour(s) de série</span>
+<span class="dk-page-hero__stat"><strong id="hero-badges">0</strong>badge(s)</span>
+{% endcall %}
+
+<!-- ================= DÉFI DU JOUR ================= -->
+<section class="dk-home-band is-dark dc" id="daily">
+  <div class="dk-container dc-grid">
+    <div class="dc-stage">
+      <div class="dc-stage__halo" aria-hidden="true"></div>
+      <img id="dc-img" class="dc-img is-hidden" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Pokémon mystère du jour" draggable="false">
+      <span class="dc-qmark" id="dc-qmark" aria-hidden="true">?</span>
+    </div>
+    <div class="dc-panel">
+      <div class="dk-kicker">Défi du jour · <span id="dc-date"></span></div>
+      <h2>Quel est ce <em>Pokémon</em> ?</h2>
+      <p class="dc-intro">La même silhouette pour tout le monde, chaque jour. <span id="dc-tries-left">4 essais</span> — chaque erreur débloque un indice.</p>
+
+      <div class="dc-attempts" id="dc-attempts" aria-label="Essais"></div>
+      <div class="dc-hints" id="dc-hints"></div>
+
+      <form class="dc-form" id="dc-form" autocomplete="off">
+        <div class="dc-input">
+          <i class="bi bi-search"></i>
+          <input id="dc-guess" type="text" placeholder="Nom du Pokémon…" aria-label="Ta réponse" required>
+          <div class="autocomplete-dropdown" id="dc-auto"></div>
+        </div>
+        <button class="dk-btn" type="submit" id="dc-submit">Valider <i class="bi bi-arrow-right dk-arrow"></i></button>
+      </form>
+
+      <div class="dc-result" id="dc-result" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JEUX ================= -->
+<section class="dk-section dk-section--soft">
+  <div class="dk-container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Les jeux</div>
+        <h2>Choisis ton <em>défi</em></h2>
+      </div>
+    </div>
+    <div class="row g-4 mini-hub" data-stagger="0.08">
+      <div class="col-md-6 col-lg-3">
+        <a href="/guess" class="game-card h-100">
+          <div class="game-icon">🕵️</div>
+          <div class="game-title">Quel est ce Pokémon ?</div>
+          <div class="game-desc mb-3">Identifie la silhouette mystère grâce à des indices progressifs. Plus c'est rapide, plus le score est élevé !</div>
+          <span class="badge bg-success">Facile → Difficile</span>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="/quiz" class="game-card h-100">
+          <div class="game-icon">🧠</div>
+          <div class="game-title">PokéQuiz</div>
+          <div class="game-desc mb-3">Types, stats, évolutions : plusieurs catégories, dont un quiz spécial Légendaires.</div>
+          <span class="badge bg-primary">10 questions</span>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="/battle" class="game-card h-100">
+          <div class="game-icon">⚡</div>
+          <div class="game-title">Combat</div>
+          <div class="game-desc mb-3">Affronte des boss légendaires en combat tour par tour avec un vrai calcul de dégâts.</div>
+          <span class="badge bg-danger">Mode Boss</span>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="/quiz?category=legendary" class="game-card h-100">
+          <div class="game-icon">🌟</div>
+          <div class="game-title">Quiz Légendaires</div>
+          <div class="game-desc mb-3">Questions exclusives sur les Pokémon légendaires et mythiques. Le plus difficile des quiz !</div>
+          <span class="badge" style="background:#c026d3">Ultra Rare</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROGRESSION ================= -->
+<section class="dk-section dk-section--white">
+  <div class="dk-container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Ta progression</div>
+        <h2>Séries &amp; <em>badges</em></h2>
+        <p>Tout est enregistré dans ce navigateur, sans compte.</p>
+      </div>
+    </div>
+    <div class="pg-stats" id="pg-stats"></div>
+    <div class="pg-badges" id="pg-badges"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/progress.js"></script>
+{% endblock %}

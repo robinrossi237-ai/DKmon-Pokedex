@@ -1,0 +1,182 @@
+/* =====================================================================
+   DKmon — mode sombre (html[data-theme="dark"])
+   Chargé en dernier. Redéfinit les variables de couleur, puis les surfaces
+   blanches codées en dur dans les anciennes feuilles de style.
+   ===================================================================== */
+
+/* Bouton soleil / lune */
+.dk-theme-btn { position: relative; overflow: hidden; }
+.dk-theme-btn i { position: absolute; transition: transform 0.5s var(--ease), opacity 0.3s; }
+.dk-theme-btn__sun { transform: translateY(140%) rotate(90deg); opacity: 0; }
+[data-theme="dark"] .dk-theme-btn__moon { transform: translateY(-140%) rotate(-90deg); opacity: 0; }
+[data-theme="dark"] .dk-theme-btn__sun { transform: none; opacity: 1; color: var(--yellow); }
+.dk-drawer__theme { margin-top: 10px; }
+
+/* Transition douce au changement de thème (seulement pendant le basculement) */
+html.dk-theme-anim, html.dk-theme-anim *, html.dk-theme-anim *::before, html.dk-theme-anim *::after {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease !important;
+}
+
+/* ---------- Variables ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0c2b;
+  --bg-soft: #08071f;
+  --surface: #141238;
+  --surface-2: #1b1945;
+  --ink: #eef0ff;
+  --text: #b9bdd9;
+  --muted: #8a8fb3;
+  --line: #2a2858;
+  --shadow: 0 24px 50px -22px rgba(0, 0, 0, 0.8);
+  --shadow-sm: 0 8px 22px -12px rgba(0, 0, 0, 0.7);
+  --dk-light: var(--bg-soft);
+  --dk-border: var(--line);
+  --pk-bg: var(--bg-soft);
+  --pk-card: var(--surface);
+  --pk-card-hover: var(--surface-2);
+  --pk-section: var(--surface-2);
+  --pk-border: var(--line);
+  --pk-text: var(--ink);
+  --pk-text-soft: var(--text);
+  --pk-text-muted: var(--muted);
+}
+
+/* ---------- Base ---------- */
+[data-theme="dark"] body,
+[data-theme="dark"] body.pokedex-clone-page,
+[data-theme="dark"] body.pokemon-detail-clone-page { background: var(--bg-soft); color: var(--text); }
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] h4, [data-theme="dark"] h5, [data-theme="dark"] h6 { color: var(--ink); }
+[data-theme="dark"] a { color: #a5b4fc; }
+[data-theme="dark"] .text-muted { color: var(--muted) !important; }
+[data-theme="dark"] .dk-head h2 em, [data-theme="dark"] .hx-copy h2 em { color: #a5b4fc; }
+[data-theme="dark"] .dk-kicker, [data-theme="dark"] .character-page-kicker { color: #a5b4fc; }
+[data-theme="dark"] .dk-link { color: var(--ink); }
+[data-theme="dark"] .dk-link .dk-arrow { color: var(--yellow); }
+[data-theme="dark"] ::-webkit-scrollbar-track { background: var(--bg-soft); }
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #34316b; border-color: var(--bg-soft); }
+
+/* ---------- Header, menus, recherche ---------- */
+[data-theme="dark"] .dk-header { background: rgba(13, 12, 43, 0.94); box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8); }
+[data-theme="dark"] .dk-nav__link { color: var(--ink); }
+[data-theme="dark"] .dk-nav__link:hover, [data-theme="dark"] .dk-nav__link.is-active { color: var(--yellow); }
+[data-theme="dark"] .dk-icon-btn { background: var(--surface-2); color: var(--ink); }
+[data-theme="dark"] .dk-dropdown { background: var(--surface); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--line); }
+[data-theme="dark"] .dk-dropdown a:hover { background: var(--surface-2); }
+[data-theme="dark"] .dk-dropdown a > i:first-child { background: var(--surface-2); color: #a5b4fc; }
+[data-theme="dark"] .autocomplete-dropdown { background: var(--surface); border-color: var(--line); }
+[data-theme="dark"] .autocomplete-item { border-bottom-color: var(--line); }
+[data-theme="dark"] .autocomplete-item:hover { background: var(--surface-2); }
+[data-theme="dark"] .autocomplete-item img { background: var(--surface-2); }
+
+/* ---------- Sections & surfaces ---------- */
+[data-theme="dark"] .dk-section--white, [data-theme="dark"] .is-white,
+[data-theme="dark"] .bg-white, [data-theme="dark"] .home-editorial-band,
+[data-theme="dark"] .hx-legend, [data-theme="dark"] .dk-marquee--types { background: var(--bg) !important; }
+[data-theme="dark"] .dk-section--soft, [data-theme="dark"] .hx-master,
+[data-theme="dark"] .home-editorial-band + .home-editorial-band { background: var(--bg-soft) !important; }
+[data-theme="dark"] .dk-marquee--types { border-color: var(--line); }
+[data-theme="dark"] .hx-alola { background: linear-gradient(165deg, #2a1838 0%, #2c1a33 45%, #241632 100%); }
+[data-theme="dark"] .hx-alola__wave path { fill: var(--bg); }
+[data-theme="dark"] .hx-polaroid { background: #f4f1ea; }
+
+/* Toutes les cartes / panneaux blancs */
+[data-theme="dark"] :is(.rounded-card, .card-bg, .filter-bar, .detail-section, .pd-card, .search-section,
+  .dk-feature, .game-card, .region-card, .pokemon-card, .tb-panel, .tb-toolbar, .tb-slot.team-slot,
+  .cmp-side, .cmp-result__card, .cmp-modes, .qz-cat, .qz-result, .pg-badge, .gc-board, .gc-mechs__col,
+  .gc-select, .gm-rail, .mv-sum, .mv-card, .ev-node, .fm-card, .ad-card, .xa-other, .xa-relation,
+  .xr-starter, .tc-wrap, .gm-search input, .px-adv__field input, .xa-info, .fav-empty, .daily-card,
+  .home-editorial-figure, .legendary-slide-card, .character-card, .anime-series-card, .home-anime-card,
+  .modal-content, .dk-hero__search-form, .battle-page .battle-result, .xd-spot) {
+  background-color: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--text);
+}
+[data-theme="dark"] :is(.pd-card, .rounded-card, .card-bg, .dk-feature, .mv-card, .ev-node, .fm-card, .ad-card,
+  .gc-board, .gc-mechs__col, .pg-badge, .qz-cat, .cmp-side, .tb-panel, .tb-toolbar, .xa-other, .gm-rail, .mv-sum) {
+  box-shadow: inset 0 0 0 1px var(--line) !important;
+}
+[data-theme="dark"] .dk-feature:hover, [data-theme="dark"] .game-card:hover, [data-theme="dark"] .qz-cat:hover { background-color: var(--surface) !important; }
+[data-theme="dark"] .pokemon-card:hover { background: var(--surface-2) !important; }
+[data-theme="dark"] .pokemon-card .pokemon-name, [data-theme="dark"] .legendary-card-name,
+[data-theme="dark"] .game-card .game-title, [data-theme="dark"] .ev-node__name, [data-theme="dark"] .ad-card strong,
+[data-theme="dark"] .fm-card strong, [data-theme="dark"] .mv-card__main h4, [data-theme="dark"] .xr-starter__name,
+[data-theme="dark"] .cmp-card__name, [data-theme="dark"] .qz-cat strong, [data-theme="dark"] .pg-badge.is-on strong,
+[data-theme="dark"] .gc-head__title strong, [data-theme="dark"] .gc-cell, [data-theme="dark"] .gc-mech strong,
+[data-theme="dark"] .xa-other__body strong, [data-theme="dark"] .gm-rail__item strong { color: var(--ink) !important; }
+[data-theme="dark"] .game-card .game-desc, [data-theme="dark"] .pokemon-card .pokemon-name-en { color: var(--muted) !important; }
+
+/* Surfaces secondaires (fonds gris clair) */
+[data-theme="dark"] :is(.in-tile, .in-scale__facts div, .in-flag, .ef-cell.is-neutral, .mv-filters button, .mv-sort,
+  .mv-search input, .mv-bar, .in-meter, .gc-label, .gc-mech i, .ev-col__label, .pg-stat, .tb-tool, .tb-radios span,
+  .cmp-search, .xa-episode, .xa-link, .xa-tag.is-soft, .xr-chip, .ad-section h4 span, .dk-icon-btn, .gm-rail__item:hover,
+  .gc-cover__gen, .tb-tips li span, .xr-mech__mons a, .sp-tile__frame, .fm-card__chips em, .mv-cat.is-status) {
+  background-color: var(--surface-2) !important;
+}
+[data-theme="dark"] .in-tile > i.bi { background: var(--surface); }
+[data-theme="dark"] .gc-row > * { border-top-color: var(--line); }
+[data-theme="dark"] .gc-vs { background: var(--surface-2); }
+[data-theme="dark"] .gc-vs span, [data-theme="dark"] .cmp-vs span, [data-theme="dark"] .gd-versions__vs { box-shadow: 0 0 0 8px var(--surface); }
+[data-theme="dark"] .gc-head { background: linear-gradient(180deg, color-mix(in srgb, var(--c, var(--ca)) 22%, var(--surface)), var(--surface)); }
+[data-theme="dark"] .gc-note { background: rgba(255, 203, 5, 0.12); color: var(--ink); }
+[data-theme="dark"] .mv-card__lvl { background: color-mix(in srgb, var(--mt) 22%, var(--surface)); color: var(--ink); }
+[data-theme="dark"] .mv-cat.is-physical { background: rgba(234, 88, 12, 0.18); color: #fdba74; }
+[data-theme="dark"] .mv-cat.is-special { background: rgba(124, 58, 237, 0.2); color: #c4b5fd; }
+[data-theme="dark"] .mv-toolbar { background: rgba(20, 18, 56, 0.92); box-shadow: inset 0 0 0 1px var(--line); }
+[data-theme="dark"] .ad-card.is-x4 { background: linear-gradient(180deg, rgba(225, 29, 72, 0.18), var(--surface) 45%) !important; }
+[data-theme="dark"] .ad-card__threat { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+[data-theme="dark"] .ad-card__how { background: color-mix(in srgb, var(--tc) 22%, var(--surface)); color: var(--ink); }
+[data-theme="dark"] .ef-group.is-x4 { background: rgba(225, 29, 72, 0.18); }
+[data-theme="dark"] .ef-group.is-weak { background: rgba(225, 29, 72, 0.1); }
+[data-theme="dark"] .ef-group.is-resist { background: rgba(16, 185, 129, 0.12); }
+[data-theme="dark"] .ef-group.is-immune { background: var(--surface-2); }
+[data-theme="dark"] .ef-cell.is-weak { background: rgba(244, 63, 94, 0.3); } [data-theme="dark"] .ef-cell.is-weak b { color: #fecdd3; }
+[data-theme="dark"] .ef-cell.is-resist { background: rgba(16, 185, 129, 0.25); } [data-theme="dark"] .ef-cell.is-resist b { color: #a7f3d0; }
+[data-theme="dark"] .ef-cell.is-immune { background: #000; }
+[data-theme="dark"] .in-scale__stage { background: repeating-linear-gradient(0deg, transparent 0 45px, rgba(255, 255, 255, 0.04) 45px 46px), linear-gradient(180deg, var(--surface-2), var(--surface)); border-bottom-color: var(--yellow); }
+[data-theme="dark"] .in-scale__fig.is-human svg { fill: #c7cbe8; }
+[data-theme="dark"] .sp-tile__frame { background: radial-gradient(circle, color-mix(in srgb, var(--t1) 22%, transparent), transparent 70%), repeating-conic-gradient(#1b1945 0 25%, #221f52 0 50%) 0 0 / 18px 18px !important; }
+[data-theme="dark"] .pg-badge__icon { background: var(--surface-2); color: #4a4780; }
+[data-theme="dark"] .xr-starter:not(:hover) { background: var(--surface) !important; }
+[data-theme="dark"] .xr-timeline li span { background: var(--surface); color: var(--ink); }
+[data-theme="dark"] .xr-timeline li p { color: var(--ink); }
+[data-theme="dark"] .gm-proj__stage { background: var(--bg-soft); }
+
+/* Fiche Pokémon : onglets */
+[data-theme="dark"] .pd-tabs-wrap { background: rgba(13, 12, 43, 0.94); border-bottom-color: var(--line); }
+[data-theme="dark"] .pd-tabs .tab-btn.active, [data-theme="dark"] .pd-tabs .tab-btn:hover { color: var(--ink) !important; }
+[data-theme="dark"] .stat-bar, [data-theme="dark"] .stat-bar-bg { background: var(--surface-2) !important; }
+[data-theme="dark"] .pd-radar__ring, [data-theme="dark"] .pd-radar__axis { stroke: var(--line); }
+[data-theme="dark"] .pd-radar__val { fill: var(--ink); }
+[data-theme="dark"] .pd-radar__facts span { background: var(--surface-2); color: var(--text); }
+[data-theme="dark"] .moves-table thead th { background: var(--surface-2) !important; }
+
+/* ---------- Formulaires ---------- */
+[data-theme="dark"] :is(.form-control, .form-select, .search-box input, .filter-btn, select, textarea, input[type="text"], input[type="search"]) {
+  background-color: var(--surface-2);
+  color: var(--ink);
+  border-color: var(--line);
+}
+[data-theme="dark"] :is(.form-control, .search-box input, input)::placeholder { color: var(--muted); }
+[data-theme="dark"] .filter-btn:hover { border-color: #a5b4fc !important; color: var(--ink) !important; }
+[data-theme="dark"] .input-group-text { background: var(--surface-2) !important; border-color: var(--line); color: var(--muted); }
+[data-theme="dark"] .btn-close { filter: invert(1); }
+[data-theme="dark"] .btn-dk-outline { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+
+/* Tableaux (table des types…) */
+[data-theme="dark"] .table { --bs-table-bg: transparent; --bs-table-color: var(--text); color: var(--text); }
+[data-theme="dark"] .type-chart-enhanced > tbody > tr > td.eff-1 { background: var(--surface-2) !important; }
+[data-theme="dark"] .type-chart-side-head { background: var(--surface-2) !important; color: var(--muted) !important; }
+
+/* Pied de page & CTA : déjà sombres, on les fond un peu plus */
+[data-theme="dark"] footer.dk-footer { background: #030215; }
+[data-theme="dark"] .dk-cta { background: #07061c; }
+
+/* Accueil : Pokémon du jour */
+html[data-theme="dark"] .daily-free-stat strong,
+html[data-theme="dark"] .daily-showcase-name,
+html[data-theme="dark"] .daily-lore-name { color: var(--ink); }
+html[data-theme="dark"] .daily-lore-quote { color: var(--text); }
+html[data-theme="dark"] .daily-free-stat-label,
+html[data-theme="dark"] .daily-lore-kicker { color: var(--muted); }

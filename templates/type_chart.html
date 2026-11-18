@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon - Table des types{% endblock %}
+
+{% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
+
+{% block content %}
+{{ ui.page_hero(title="Table des <em>types</em>", kicker="Encyclopédie", text="Lignes = type attaquant, colonnes = type défenseur. Chaque ligne montre aussi un Pokémon tiré au hasard pour ce type.", image="/static/images/Hero/Generation%205.jpeg", art=pokemon_art(493), compact=true, crumbs=[["Table des types", ""]]) }}
+<div class="container-fluid py-5 px-3 px-md-5">
+
+  <div class="tc-calc">
+    <div class="tc-calc__head"><i class="bi bi-calculator"></i>Calculateur de dégâts</div>
+    <div>
+      <label for="calc-atk">Type attaquant</label>
+      <select class="form-select" id="calc-atk">
+        {% for type_name in types %}<option value="{{ type_name }}">{{ fr_types.get(type_name, type_name.capitalize()) }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="tc-calc__vs" aria-hidden="true">VS</div>
+    <div>
+      <label for="calc-def">Type défenseur</label>
+      <select class="form-select" id="calc-def">
+        {% for type_name in types %}<option value="{{ type_name }}">{{ fr_types.get(type_name, type_name.capitalize()) }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="dk-btn" type="button" onclick="calcDamage()">Calculer <i class="bi bi-arrow-right dk-arrow"></i></button>
+    <div id="calc-result" style="display:none"></div>
+  </div>
+
+  <div class="tc-wrap">
+    <div class="table-responsive">
+      <table class="type-chart-table table table-bordered mb-0 type-chart-enhanced" style="min-width:940px">
+        <thead>
+          <tr>
+            <th class="text-muted type-chart-side-head">ATK &darr; / DEF &rarr;</th>
+            {% for def_type in types %}
+            <th class="type-chart-column-head" style="writing-mode:vertical-rl;text-orientation:mixed;background:{{ type_colors.get(def_type,'#888') }};font-size:0.62rem;padding:6px 2px;color:#fff;min-width:36px">
+              {{ fr_types.get(def_type, def_type.capitalize())[:3] }}
+            </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for atk_type in types %}
+          {% set showcase = type_showcase.get(atk_type) %}
+          <tr>
+            <td class="type-chart-atk-cell" style="background:{{ type_colors.get(atk_type,'#888') }}">
+              <div class="type-chart-atk-copy">{{ fr_types.get(atk_type, atk_type.capitalize()) }}</div>
+              {% if showcase %}
+              <a href="/pokemon/{{ showcase.name }}" class="type-chart-showcase-link" title="{{ showcase.display_name or showcase.name }}">
+                <img
+                  src="{{ showcase.artwork_url or showcase.sprite_url or showcase.sprite or '' }}"
+                  alt="{{ showcase.display_name or showcase.name }}"
+                  class="type-chart-showcase-image"
+                  loading="lazy"
+                  onerror="this.parentElement.remove()"
+                >
+              </a>
+              {% endif %}
+            </td>
+            {% for def_type in types %}
+            {% set mult = effectiveness.get(atk_type,{}).get(def_type, 1) %}
+            <td class="{% if mult == 2 %}eff-2{% elif mult == 4 %}eff-4{% elif mult == 0.5 %}eff-0-5{% elif mult == 0 %}eff-0{% elif mult == 0.25 %}eff-0-25{% else %}eff-1{% endif %}"
+                title="{{ fr_types.get(atk_type, atk_type.capitalize()) }} -> {{ fr_types.get(def_type, def_type.capitalize()) }}: x{{ mult }}">
+              {% if mult == 0 %}&#10005;{% elif mult == 0.5 %}&frac12;{% elif mult == 2 %}2{% elif mult == 0.25 %}&frac14;{% elif mult == 4 %}4{% else %}&nbsp;{% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 mt-3 p-2">
+      <span class="d-flex align-items-center gap-2"><span style="width:20px;height:20px;background:#4CAF50;border-radius:4px;display:inline-block"></span><small>x2 Super efficace</small></span>
+      <span class="d-flex align-items-center gap-2"><span style="width:20px;height:20px;background:#f44336;border-radius:4px;display:inline-block"></span><small>x0.5 Peu efficace</small></span>
+      <span class="d-flex align-items-center gap-2"><span style="width:20px;height:20px;background:#1e293b;border-radius:4px;display:inline-block"></span><small>x0 Aucun effet</small></span>
+      <span class="d-flex align-items-center gap-2"><span style="width:20px;height:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;display:inline-block"></span><small>x1 Normal</small></span>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Survol : met en évidence la ligne (attaquant) et la colonne (défenseur)
+(function () {
+  const table = document.querySelector('.type-chart-enhanced');
+  if (!table) return;
+  const clear = () => { table.classList.remove('is-hovering'); table.querySelectorAll('.is-cross, .is-target').forEach((el) => el.classList.remove('is-cross', 'is-target')); };
+  table.addEventListener('mouseover', (e) => {
+    const td = e.target.closest('td');
+    if (!td || td.classList.contains('type-chart-atk-cell')) return;
+    clear();
+    const row = td.parentElement;
+    const col = Array.prototype.indexOf.call(row.children, td);
+    table.classList.add('is-hovering');
+    row.querySelectorAll('td').forEach((c) => c.classList.add('is-cross'));
+    table.querySelectorAll('tr').forEach((r) => { const c = r.children[col]; if (c) c.classList.add('is-cross'); });
+    td.classList.add('is-target');
+  });
+  table.addEventListener('mouseleave', clear);
+})();
+</script>
+<script>
+const EFF = {{ effectiveness | tojson }};
+const FR_TYPES = {{ fr_types | tojson }};
+
+function calcDamage() {
+  const atk = document.getElementById('calc-atk').value;
+  const def = document.getElementById('calc-def').value;
+  const mult = (EFF[atk] || {})[def] ?? 1;
+  const res = document.getElementById('calc-result');
+  res.style.display = 'block';
+
+  let msg;
+  let cls;
+
+  if (mult === 0) {
+    msg = `<strong>${FR_TYPES[atk] || atk}</strong> n'a aucun effet sur <strong>${FR_TYPES[def] || def}</strong>. (x0)`;
+    cls = 'text-muted';
+  } else if (mult === 0.5) {
+    msg = `<strong>${FR_TYPES[atk] || atk}</strong> est peu efficace contre <strong>${FR_TYPES[def] || def}</strong>. (x0.5)`;
+    cls = 'text-danger';
+  } else if (mult === 2) {
+    msg = `<strong>${FR_TYPES[atk] || atk}</strong> est super efficace contre <strong>${FR_TYPES[def] || def}</strong>. (x2)`;
+    cls = 'text-success';
+  } else {
+    msg = `<strong>${FR_TYPES[atk] || atk}</strong> inflige des degats normaux a <strong>${FR_TYPES[def] || def}</strong>. (x1)`;
+    cls = 'text-dark';
+  }
+
+  res.innerHTML = `<div class="p-3 rounded card-bg ${cls}" style="font-size:1rem">${msg}</div>`;
+}
+</script>
+{% endblock %}

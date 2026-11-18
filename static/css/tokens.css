@@ -1,0 +1,84 @@
+/* =====================================================================
+   DKmon - Design tokens (source unique des variables de thème)
+   Chargé AVANT main.css et pokedex-clone.css.
+   Palette "Nuit / Électrique" : bleu nuit profond + jaune Pokémon.
+   Les anciens noms (--dk-red, --pk-*) restent disponibles comme alias.
+   ===================================================================== */
+:root {
+  /* --- Nouvelle identité --- */
+  --navy: #0a0838;
+  --navy-2: #13105a;
+  --navy-3: #1d1876;
+  --navy-deep: #05031f;
+  --yellow: #ffcb05;
+  --yellow-2: #ffd93d;
+  --yellow-ink: #1a1400;
+  --ink: #141831;
+  --text: #4a5068;
+  --muted: #8a90a3;
+  --line: #e4e5ec;
+  --bg: #ffffff;
+  --bg-soft: #f4f5f9;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 20px 50px -20px rgba(10, 8, 56, 0.35);
+  --shadow-sm: 0 6px 20px -10px rgba(10, 8, 56, 0.25);
+  --header-h: 84px;
+  --container: 1280px;
+
+  /* --- Marque --- */
+  --dk-primary: var(--navy);
+  --dk-primary-dark: var(--navy-3);
+  --dk-accent: var(--yellow);
+  --dk-secondary: #3b4cca;
+
+  /* --- Neutres --- */
+  --dk-light: var(--bg-soft);
+  --dk-white: #ffffff;
+  --dk-border: var(--line);
+
+  /* --- Ombres --- */
+  --dk-shadow: 0 2px 12px rgba(10, 8, 56, 0.06);
+  --dk-shadow-hover: var(--shadow);
+
+  /* --- Raretés --- */
+  --legendary-gold: #ffcb05;
+  --legendary-glow: rgba(255, 203, 5, 0.38);
+  --mythical-purple: #c026d3;
+  --mythical-glow: rgba(192, 38, 211, 0.38);
+
+  /* --- Alias hérités (marque) --- */
+  --dk-red: var(--dk-primary);
+  --dk-red-dark: var(--dk-primary-dark);
+  --dk-yellow: var(--dk-accent);
+  --dk-blue: var(--dk-secondary);
+
+  /* --- Palette Pokédex --- */
+  --pk-bg: var(--bg-soft);
+  --pk-card: #ffffff;
+  --pk-card-hover: #ffffff;
+  --pk-section: #eceef5;
+  --pk-border: var(--line);
+  --pk-text: var(--ink);
+  --pk-text-soft: var(--text);
+  --pk-text-muted: var(--muted);
+  --pk-accent: #3b4cca;
+  --pk-accent-soft: rgba(59, 76, 202, 0.1);
+
+  /* --- Ombres Pokédex --- */
+  --pk-shadow-sm: 0 1px 4px rgba(10, 8, 56, 0.06);
+  --pk-shadow: 0 4px 16px rgba(10, 8, 56, 0.08);
+  --pk-shadow-lg: var(--shadow);
+
+  /* --- Rayons --- */
+  --pk-radius: var(--radius-lg);
+  --pk-radius-sm: var(--radius);
+  --dk-radius: var(--radius-lg);
+  --dk-radius-sm: var(--radius);
+}
+
+@media (max-width: 1080px) {
+  :root { --header-h: 72px; }
+}

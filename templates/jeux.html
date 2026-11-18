@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon - Jeux vidéo Pokémon{% endblock %}
+{% block extra_head %}
+<link href="/static/css/games.css" rel="stylesheet">
+{% endblock %}
+
+{% macro cover(game) -%}
+<span class="gm-cover" style="--c1:{{ game.accent }};--c2:{{ game.accent2 }}">
+  {% if game.url_cover %}
+  <img src="{{ game.url_cover }}" alt="Jaquette de {{ game.title }}" loading="lazy" class="gm-cover__img">
+  {% else %}
+  <span class="gm-cover__gen" aria-hidden="true">
+    {% for v in game.versions %}{% if v.mascot_image %}<img src="{{ v.mascot_image }}" alt="" loading="lazy">{% endif %}{% endfor %}
+    <b>{{ game.short_title }}</b>
+  </span>
+  {% endif %}
+</span>
+{%- endmacro %}
+
+{% block content %}
+{% call ui.page_hero(title="Les jeux <em>Pokémon</em>", kicker="Univers", text="Toute la série principale, de la Game Boy à la Nintendo Switch : versions, starters, régions et nouveautés de chaque épisode.", image="/static/images/Hero/Generation%207%20v2.jpeg", art=pokemon_art(1007), crumbs=[["Univers", ""], ["Jeux vidéo", ""]]) %}
+<span class="dk-page-hero__stat"><strong>{{ stats.games }}</strong>jeux</span>
+<span class="dk-page-hero__stat"><strong>{{ stats.consoles }}</strong>consoles</span>
+<span class="dk-page-hero__stat"><strong>{{ stats.years }}</strong>ans d'histoire</span>
+{% endcall %}
+
+<section class="dk-section dk-section--soft gm">
+  <div class="dk-container">
+
+    <!-- Frise des consoles (sert aussi de filtre) -->
+    <div class="gm-rail" role="tablist" aria-label="Filtrer par console">
+      <button type="button" class="gm-rail__item is-active" data-console="" role="tab" aria-selected="true">
+        <span class="gm-rail__dot" style="--c:var(--navy)"></span>
+        <strong>Toutes</strong>
+        <small>{{ stats.games }} jeux</small>
+      </button>
+      {% for group in groups %}
+      <button type="button" class="gm-rail__item" data-console="{{ group.key }}" role="tab" aria-selected="false" style="--c:{{ group.color }}">
+        <span class="gm-rail__dot"></span>
+        <strong>{{ group.label }}</strong>
+        <small>{{ group.era }} · {{ group.games|length }}</small>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="gm-tools">
+      <div class="search-box gm-search">
+        <span class="search-icon"><i class="bi bi-search"></i></span>
+        <input type="search" id="gm-search" placeholder="Rechercher un jeu, une région, une version…" autocomplete="off">
+      </div>
+      <div class="gm-tools__right">
+        <a href="/jeux/comparer" class="dk-link gm-compare-link"><i class="bi bi-arrow-left-right"></i> Comparer deux jeux</a>
+        <p class="gm-count" id="gm-count">{{ stats.games }} jeux</p>
+      </div>
+    </div>
+
+    {% for group in groups %}
+    <div class="gm-group" data-group="{{ group.key }}" style="--c:{{ group.color }}">
+      <div class="gm-group__head">
+        <span class="gm-group__badge">{{ group.label }}</span>
+        <span class="gm-group__era">{{ group.era }}</span>
+        <span class="gm-group__line" aria-hidden="true"></span>
+      </div>
+      <div class="gm-projects" data-stagger="0.07">
+        {% for game in group.games %}
+        <a href="{{ game.detail_link }}" class="gm-proj" data-search="{{ (game.title ~ ' ' ~ game.title_en ~ ' ' ~ game.region ~ ' ' ~ game.generation ~ ' ' ~ (game.siblings|map(attribute='title')|join(' ')))|lower }}" style="--c1:{{ game.accent }};--c2:{{ game.accent2 }}">
+          {% if game.url_cover %}
+          <span class="gm-proj__stage"><img class="gm-proj__img" src="{{ game.url_cover }}" alt="Jaquette de {{ game.title }}" loading="lazy"></span>
+          {% else %}
+          <span class="gm-proj__gen" aria-hidden="true">
+            {% for v in game.versions %}{% if v.mascot_image %}<img src="{{ v.mascot_image }}" alt="" loading="lazy">{% endif %}{% endfor %}
+          </span>
+          {% endif %}
+          <span class="gm-proj__bar" aria-hidden="true">{% for v in game.versions %}<i style="background:{{ v.color }}"></i>{% endfor %}</span>
+          <span class="gm-proj__go" aria-hidden="true"><i class="bi bi-arrow-down-right"></i></span>
+          <div class="gm-proj__body">
+            <span class="gm-proj__cat">{{ game.console }}</span>
+            <h3>{{ game.short_title }}</h3>
+            <div class="gm-proj__meta"><span>{{ game.generation }}</span><span>·</span><span>{{ game.region }}</span><span>·</span><span>{{ game.release_fr }}</span></div>
+            <div class="gm-proj__more"><div>
+              <p>{{ game.summary }}</p>
+              {% if game.siblings %}<span class="gm-proj__versions"><span class="gm-proj__sis">{{ 'Version sœur' if game.siblings|length == 1 else 'Versions sœurs' }}</span>{% for sib in game.siblings %}<span><i style="background:{{ sib.accent }}"></i>{{ sib.title }}</span>{% endfor %}</span>{% endif %}
+            </div></div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="xd-empty gm-empty" id="gm-empty" hidden><i class="bi bi-controller"></i>Aucun jeu ne correspond à ta recherche.</div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  const rail = document.querySelectorAll('.gm-rail__item');
+  const groups = document.querySelectorAll('.gm-group');
+  const search = document.getElementById('gm-search');
+  const count = document.getElementById('gm-count');
+  const empty = document.getElementById('gm-empty');
+  let consoleKey = '';
+
+  const apply = () => {
+    const q = (search.value || '').trim().toLowerCase();
+    let shown = 0;
+    groups.forEach((group) => {
+      let groupShown = 0;
+      group.querySelectorAll('.gm-proj').forEach((card) => {
+        const ok = (!consoleKey || group.dataset.group === consoleKey) && (!q || card.dataset.search.includes(q));
+        card.hidden = !ok;
+        if (ok) groupShown += 1;
+      });
+      group.hidden = groupShown === 0;
+      shown += groupShown;
+    });
+    count.textContent = shown + (shown > 1 ? ' jeux' : ' jeu');
+    empty.hidden = shown !== 0;
+  };
+
+  rail.forEach((btn) => btn.addEventListener('click', () => {
+    consoleKey = btn.dataset.console;
+    rail.forEach((b) => { const on = b === btn; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
+    apply();
+    try { history.replaceState(null, '', consoleKey ? '#' + consoleKey : location.pathname); } catch (e) {}
+  }));
+  search.addEventListener('input', apply);
+
+  const initial = location.hash.slice(1);
+  const preset = initial && document.querySelector('.gm-rail__item[data-console="' + initial + '"]');
+  if (preset) preset.click(); else apply();
+})();
+</script>
+{% endblock %}

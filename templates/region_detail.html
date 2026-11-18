@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}DKmon - {{ region.name }}{% endblock %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block extra_head %}
+<link href="/static/css/pokedex-clone.css" rel="stylesheet">
+<link href="/static/css/characters.css" rel="stylesheet">
+<link href="/static/css/pokemon-detail.css" rel="stylesheet">
+<link href="/static/css/detail-pages.css" rel="stylesheet">
+<link href="/static/css/games.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="region-detail-page pd-scope is-region" style="--region-accent:{{ region.color }}">
+
+  <!-- ================= HERO ================= -->
+  <section class="pd-hero xd-hero xr-hero">
+    {% if region.hero_image %}<div class="xr-hero__bg" data-parallax="0.2" style="background-image:url('{{ region.hero_image }}')" aria-hidden="true"></div>{% endif %}
+    <div class="pd-hero__glow" aria-hidden="true"></div>
+    <div class="pd-hero__num xd-hero__word" aria-hidden="true">{{ region.name|upper }}</div>
+
+    <div class="dk-container pd-hero__inner">
+      <nav class="dk-crumbs reveal" aria-label="Fil d'Ariane">
+        <a href="/">Accueil</a><i class="bi bi-chevron-right"></i>
+        <a href="/regions">Régions</a><i class="bi bi-chevron-right"></i>
+        <span>{{ region.name }}</span>
+      </nav>
+
+      <div class="pd-hero__grid xr-hero__grid">
+        <div class="pd-identity">
+          <div class="pd-identity__top reveal" style="--d:.05s">
+            <span class="pd-number">Génération {{ region.generation }}</span>
+          </div>
+          <h1 class="pd-name reveal" style="--d:.1s">{{ region.name }}</h1>
+          <p class="pd-genus xr-headline reveal" style="--d:.16s">{{ region.headline }}</p>
+          <p class="pd-quote reveal" style="--d:.22s">{{ region.summary }}</p>
+
+          {% if region.games %}
+          <div class="xr-games reveal" style="--d:.28s">
+            <span class="xr-games__label"><i class="bi bi-controller"></i>Jeux</span>
+            {% for game in region.games %}<span class="xr-chip">{{ game }}</span>{% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="hx-actions reveal" style="--d:.34s">
+            <a href="{{ region.pokedex_link }}" class="dk-btn" data-magnetic>Pokédex de {{ region.name }} <i class="bi bi-arrow-right dk-arrow"></i></a>
+            <a href="{{ region.characters_link }}" class="dk-btn dk-btn--ghost">Personnages <i class="bi bi-arrow-right dk-arrow"></i></a>
+          </div>
+        </div>
+
+        <a href="{{ region.pokedex_link }}" class="xr-map reveal reveal--right" style="--d:.2s" aria-label="Pokédex de {{ region.name }}">
+          {% if region.hero_image %}
+          <img src="{{ region.hero_image }}" alt="Carte de {{ region.name }}" class="xr-map__img" loading="eager">
+          {% else %}
+          <span class="xr-map__fallback">{{ region.name }}</span>
+          {% endif %}
+          {% if region.generation_logo %}<img src="{{ region.generation_logo }}" alt="Génération {{ region.generation }}" class="xr-map__logo" loading="lazy" onerror="this.remove()">{% endif %}
+          <span class="xr-map__pin" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+        </a>
+      </div>
+    </div>
+
+    <a href="/regions" class="pd-step pd-step--prev" title="Toutes les régions"><i class="bi bi-arrow-left"></i><span>Régions</span></a>
+    <a href="/" class="pd-back" title="Accueil" aria-label="Accueil"><i class="bi bi-house"></i></a>
+  </section>
+
+  <!-- ================= CHIFFRES ================= -->
+  <section class="dk-stats">
+    <div class="dk-container dk-stats__grid">
+      <div class="dk-stat reveal"><div class="dk-stat__value" data-count="{{ region.generation }}">0</div><div class="dk-stat__label">Génération</div></div>
+      <div class="dk-stat reveal" style="--d:.08s"><div class="dk-stat__value" data-count="{{ (region.starters or [])|length }}">0</div><div class="dk-stat__label">Starters</div></div>
+      <div class="dk-stat reveal" style="--d:.16s"><div class="dk-stat__value" data-count="{{ (region.characters or [])|length }}">0</div><div class="dk-stat__label">Figures répertoriées</div></div>
+      <div class="dk-stat reveal" style="--d:.24s"><div class="dk-stat__value" data-count="{{ (region.games or [])|length }}">0</div><div class="dk-stat__label">Jeux associés</div></div>
+    </div>
+  </section>
+
+  <!-- ================= STARTERS ================= -->
+  <section class="dk-section dk-section--white">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Le choix du professeur</div>
+          <h2>Les starters de <em>{{ region.name }}</em></h2>
+          <p>Le trio de départ qui donne le ton de la région.</p>
+        </div>
+      </div>
+      <div class="xr-starters" data-stagger="0.12">
+        {% for starter in region.starters %}
+        <a href="{{ starter.link }}" class="xr-starter">
+          <span class="xr-starter__num">{{ '%02d' % loop.index }}</span>
+          <span class="xr-starter__halo" aria-hidden="true"></span>
+          <img src="{{ starter.image }}" alt="{{ starter.name }}" loading="lazy" onerror="this.style.opacity='.15'">
+          <span class="xr-starter__name">{{ starter.name }}</span>
+          <span class="xr-starter__go">Voir la fiche <i class="bi bi-arrow-right dk-arrow"></i></span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if region.history_notes %}
+  <!-- ================= REPÈRES ================= -->
+  <section class="dk-section dk-section--soft">
+    <div class="dk-container dk-split" style="align-items:start">
+      <div class="dk-head" style="margin:0">
+        <div>
+          <div class="dk-kicker">Carnet de voyage</div>
+          <h2>Les repères de <em>{{ region.name }}</em></h2>
+          <p>Ce qu'il faut retenir de la région, en quelques étapes.</p>
+        </div>
+      </div>
+      <ol class="xr-timeline">
+        {% for note in region.history_notes %}
+        <li class="reveal" style="--d:{{ loop.index0 * 0.08 }}s"><span>{{ '%02d' % loop.index }}</span><p>{{ note }}</p></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ================= FIGURES ================= -->
+  <section class="dk-home-band is-dark">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Dresseurs &amp; figures</div>
+          <h2>Les figures de <em>{{ region.name }}</em></h2>
+          <p>Champions, rivaux et personnages majeurs reliés à la région.</p>
+        </div>
+        <a href="{{ region.characters_link }}" class="dk-btn dk-btn--ghost dk-btn--sm">Voir les personnages <i class="bi bi-arrow-right dk-arrow"></i></a>
+      </div>
+
+      {% if region.characters %}
+      <div class="legendary-carousel-shell">
+        <div class="legendary-carousel region-character-carousel xr-people">
+          {% for character in region.characters %}
+          <a href="/personnage/{{ character.slug }}" class="xr-person" style="--character-accent:{{ (character.theme or {}).accent_color or '#4f46e5' }}">
+            <span class="xr-person__art"><img src="{{ character.image or '' }}" alt="{{ character.display_name }}" loading="lazy" onerror="this.style.opacity='.15'"></span>
+            <span class="xr-person__role">{{ character.role }}</span>
+            <span class="xr-person__name">{{ character.display_name }}</span>
+            {% if character.signature_pokemon %}<span class="xr-person__sig"><i class="bi bi-lightning-charge-fill"></i>{{ character.signature_pokemon.display_name }}</span>{% endif %}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="xd-empty"><i class="bi bi-people"></i>Aucun personnage rattaché à cette région pour le moment.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ================= POKÉMON MARQUANTS ================= -->
+  <section class="dk-section dk-section--white">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Identité de la région</div>
+          <h2>Les Pokémon <em>marquants</em></h2>
+          <p>Une sélection de Pokémon qui incarnent {{ region.name }}.</p>
+        </div>
+        <a href="{{ region.pokedex_link }}" class="dk-link">Tout le Pokédex régional <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+      </div>
+
+      {% if region.featured_pokemon %}
+      <div class="legendary-carousel-shell">
+        <div class="legendary-carousel region-featured-carousel">
+          {% for pokemon in region.featured_pokemon %}
+          <a href="{{ pokemon.link }}" class="legendary-slide-card region-featured-card" data-primary-type="{{ (pokemon.types[0] if pokemon.types else 'normal') }}">
+            <span class="pokemon-number">#{{ "%04d"|format(pokemon.id or 0) }}</span>
+            <div class="legendary-card-image-wrap">
+              <img src="{{ pokemon.image or '' }}" class="legendary-card-image" alt="{{ pokemon.display_name }}" loading="lazy" onerror="this.style.opacity='.15'">
+            </div>
+            <div class="legendary-card-name">{{ pokemon.display_name }}</div>
+            <div class="legendary-card-types">
+              {% for type_name in pokemon.types %}<span class="type-badge type-{{ type_name }}">{{ fr_types.get(type_name, type_name) }}</span>{% endfor %}
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="xd-empty"><i class="bi bi-stars"></i>Aucun Pokémon marquant n'est encore disponible pour cette région.</div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if region_games %}
+  <!-- ================= JEUX DE LA RÉGION ================= -->
+  <section class="dk-section dk-section--white">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Jeux vidéo</div>
+          <h2>Les jeux à <em>{{ region.name }}</em></h2>
+          <p>Les épisodes qui se déroulent dans cette région.</p>
+        </div>
+        <a href="/jeux" class="dk-link">Tous les jeux <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+      </div>
+      <div class="gd-others" data-stagger="0.06">
+        {% for g in region_games %}
+        <a href="{{ g.detail_link }}" class="xa-other gd-other" style="--anime-accent:{{ g.accent }}">
+          <span class="xa-other__img gd-other__img" style="--c1:{{ g.accent }};--c2:{{ g.accent2 }}">{% if g.url_cover %}<img src="{{ g.url_cover }}" alt="" loading="lazy">{% else %}<b>{{ g.release_fr }}</b>{% endif %}</span>
+          <span class="xa-other__body">
+            <span class="xa-other__era">{{ g.console }} · {{ g.release_fr }}</span>
+            <strong>{{ g.short_title }}</strong>
+            <span class="xa-other__meta">{{ g.versions|map(attribute='name')|join(' · ') }}</span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if region.mechanics %}
+  <!-- ================= SIGNATURES ================= -->
+  <section class="dk-section dk-section--soft">
+    <div class="dk-container">
+      <div class="dk-head">
+        <div>
+          <div class="dk-kicker">Mécaniques &amp; thèmes</div>
+          <h2>Ce qui marque <em>{{ region.name }}</em></h2>
+          <p>Les mécanismes et signatures qui donnent à la région sa personnalité.</p>
+        </div>
+      </div>
+      <div class="dk-feature-grid" data-stagger="0.08">
+        {% for mechanic in region.mechanics %}
+        <article class="dk-feature xr-mech">
+          <span class="dk-feature__num">{{ '%02d' % loop.index }}</span>
+          <div class="dk-feature__icon">
+            {% if mechanic.emblem %}<img src="{{ mechanic.emblem }}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'bi bi-stars'}))">{% else %}<i class="bi bi-stars"></i>{% endif %}
+          </div>
+          {% if mechanic.eyebrow %}<div class="xr-mech__eyebrow">{{ mechanic.eyebrow }}</div>{% endif %}
+          <h3>{{ mechanic.title }}</h3>
+          <p>{{ mechanic.description }}</p>
+          {% if mechanic.pokemon %}
+          <div class="xr-mech__mons">
+            {% for pokemon in mechanic.pokemon %}
+            <a href="{{ pokemon.link }}" title="{{ pokemon.display_name }}"><img src="{{ pokemon.image or '' }}" alt="{{ pokemon.display_name }}" loading="lazy" onerror="this.style.opacity='.15'"></a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

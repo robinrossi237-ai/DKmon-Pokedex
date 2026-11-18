@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+
+{% block title %}DKmon - Pokedex{% endblock %}
+
+{% block extra_head %}
+<link href="/static/css/pokedex-clone.css" rel="stylesheet">
+<link href="/static/css/tools.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+{{ ui.page_hero(title="Le <em>Pokédex</em> national", kicker="Encyclopédie", text="Toutes les générations, formes Méga, Gigamax et régionales. Filtre, trie, explore.", image="/static/images/Hero/Generation%205.jpeg", art=pokemon_art(1), crumbs=[["Pokédex", ""]]) }}
+<section class="search-section">
+  <div class="container-xl">
+    <div class="row align-items-center mb-3">
+      <div class="col-md-7 col-lg-8 mb-2 mb-md-0">
+        <div class="search-box">
+          <span class="search-icon"><i class="bi bi-search"></i></span>
+          <input id="search-input" type="text" placeholder="Rechercher un Pokemon (nom, numero)..." autocomplete="off">
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-4">
+        <div class="d-flex gap-2 align-items-center">
+          <select id="sort-select" class="filter-btn flex-grow-1" style="appearance:none;-webkit-appearance:none;cursor:pointer">
+            <option value="id">Trier par Numero</option>
+            <option value="name">Trier par Nom</option>
+            <option value="total">Trier par Total</option>
+            <option value="hp">Trier par PV</option>
+            <option value="attack">Trier par Attaque</option>
+            <option value="defense">Trier par Defense</option>
+            <option value="speed">Trier par Vitesse</option>
+          </select>
+          <select id="perpage-select" class="filter-btn" style="appearance:none;-webkit-appearance:none;cursor:pointer">
+            <option value="24">24/page</option>
+            <option value="48">48/page</option>
+            <option value="96">96/page</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <div style="font-size:.72rem;color:var(--pk-text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;font-weight:700">Types</div>
+      <div class="d-flex gap-2 flex-wrap">
+        {% for type_obj in type_filters %}
+        <button
+          class="type-badge type-{{ type_obj.name }}"
+          data-type-btn
+          data-type-name="{{ type_obj.name }}"
+          onclick="setTypeFilter('{{ type_obj.name }}')"
+          style="cursor:pointer;border:none;transition:all .15s ease;opacity:.85"
+          onmouseover="this.style.opacity='1';this.style.transform='scale(1.07)'"
+          onmouseout="this.style.opacity='.85';this.style.transform='scale(1)'"
+        >
+          {{ type_obj.label }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <div style="font-size:.72rem;color:var(--pk-text-muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700">Filtres :</div>
+
+      <button class="filter-btn" data-special-btn data-special-name="legendary" onclick="setSpecial('legendary')">Legendaires</button>
+      <button class="filter-btn" data-special-btn data-special-name="mythical" onclick="setSpecial('mythical')">Mythiques</button>
+      <button class="filter-btn" data-special-btn data-special-name="mega" onclick="setSpecial('mega')">Mega</button>
+      <button class="filter-btn" data-special-btn data-special-name="gmax" onclick="setSpecial('gmax')">Gigamax</button>
+      <button class="filter-btn" data-special-btn data-special-name="alola" onclick="setSpecial('alola')">Alola</button>
+      <button class="filter-btn" data-special-btn data-special-name="forms" onclick="setSpecial('forms')">Toutes formes</button>
+      <button class="filter-btn" data-special-btn data-special-name="alternate" onclick="setSpecial('alternate')">Alternatives</button>
+
+      <div style="width:1px;height:18px;background:var(--pk-border)"></div>
+
+      {% for region in region_filters %}
+      <button class="filter-btn" data-filter="genFilter" data-value="{{ region.generation }}" onclick="setFilter('genFilter', {{ region.generation }})">{{ region.name }}</button>
+      {% endfor %}
+      <button class="filter-btn active" data-filter="genFilter" data-value="0" onclick="setFilter('genFilter', 0)">Toutes</button>
+    </div>
+
+    <div class="px-adv" id="px-adv">
+      <span class="px-adv__label"><i class="bi bi-funnel"></i>Recherche avancée</span>
+      <label class="px-adv__field">
+        <i class="bi bi-lightning-charge"></i>
+        <input id="adv-move" list="adv-move-list" placeholder="Qui apprend… (ex. Séisme)" autocomplete="off" aria-label="Filtrer par capacité">
+        <button type="button" class="px-adv__clear" data-clear="adv-move" aria-label="Effacer la capacité" hidden><i class="bi bi-x-lg"></i></button>
+      </label>
+      <label class="px-adv__field">
+        <i class="bi bi-magic"></i>
+        <input id="adv-ability" list="adv-ability-list" placeholder="Qui a le talent… (ex. Lévitation)" autocomplete="off" aria-label="Filtrer par talent">
+        <button type="button" class="px-adv__clear" data-clear="adv-ability" aria-label="Effacer le talent" hidden><i class="bi bi-x-lg"></i></button>
+      </label>
+      <datalist id="adv-move-list"></datalist>
+      <datalist id="adv-ability-list"></datalist>
+    </div>
+
+    <div class="pokedex-assistant-wrap">
+      <img
+        src="/static/Motismadex.png"
+        alt="Motismadex"
+        class="pokedex-assistant-image"
+        loading="lazy"
+        onerror="this.parentElement.remove()"
+      >
+    </div>
+  </div>
+</section>
+
+<div class="container-xl">
+  <div class="d-flex align-items-center justify-content-between py-3">
+    <div style="font-size:.83rem;color:var(--pk-text-muted)">
+      <span id="count-label">{{ initial_payload.total }} Pokemon</span>
+    </div>
+  </div>
+
+  <div class="pokemon-grid" id="pokemon-grid">
+    {% for pokemon in initial_payload.results %}
+    {% set primary_type = (pokemon.types[0] if pokemon.types else 'normal') %}
+    <a class="pokemon-card {% if pokemon.is_mega %}is-mega-card{% endif %} {% if pokemon.is_special_form %}is-special-form-card{% endif %}" href="/pokemon/{{ pokemon.name }}" style="--card-color:{{ type_colors.get(primary_type, '#ff6b35') }}">
+      {% if pokemon.is_mega %}
+      <span class="mega-card-emblem" aria-hidden="true">
+        <img src="/static/mega-evolution-emblem.png" alt="">
+      </span>
+      {% endif %}
+      <div class="pokemon-number">#{{ '%04d'|format(pokemon.id) }}</div>
+      <div style="margin-bottom:4px">
+        {% if pokemon.is_legendary %}<span class="badge-legendary">Legendaire</span>{% endif %}
+        {% if pokemon.is_mythical %}<span class="badge-mythical">Mythique</span>{% endif %}
+        {% if pokemon.is_mega %}<span class="badge-mega">Mega</span>{% endif %}
+        {% if pokemon.is_gmax %}<span class="badge-gmax">Gigamax</span>{% endif %}
+        {% if pokemon.is_alola %}<span class="badge-alola">Alola</span>{% endif %}
+        {% if pokemon.is_alternate_form %}<span class="badge-form">Forme</span>{% endif %}
+      </div>
+      <div class="pokemon-image-wrap">
+        <img class="pokemon-image" src="{{ pokemon.artwork_url or pokemon.sprite_url or pokemon.sprite or '' }}" alt="{{ pokemon.display_name or pokemon.name }}"
+             loading="lazy" onerror="this.style.opacity='.2'">
+      </div>
+      <div class="pokemon-name">{{ pokemon.display_name or pokemon.name }}</div>
+      <div class="pokemon-name-en">{{ pokemon.name_en or pokemon.name }}</div>
+      <div>
+        {% for type_name in pokemon.types %}
+        <span class="type-badge type-{{ type_name }}">{{ fr_types.get(type_name, type_name) }}</span>
+        {% endfor %}
+      </div>
+      <div class="mini-stat mt-2">
+        <small style="color:var(--pk-text-muted);font-size:.7rem">Total</small>
+        <div class="flex-grow-1 ms-2">
+          <div class="stat-bar">
+            <div class="stat-bar-fill total" style="width:{{ [100, ((pokemon.total or 0) / 255 * 100)|round|int]|min }}%"></div>
+          </div>
+        </div>
+        <small style="font-weight:700;font-size:.75rem">{{ pokemon.total or 0 }}</small>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="pagination-wrap" id="pagination"></div>
+
+  <div class="pokedex-source-note">
+    <span>Donnees depuis</span>
+    <a href="https://pokeapi.co" target="_blank" class="footer-api-link">
+      <img src="/static/PokeApi.png" alt="PokeAPI" class="footer-api-logo">
+      <span>PokeAPI</span>
+    </a>
+    <span>- Pokemon et tous les noms sont des marques deposees de Nintendo/Game Freak.</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.body.classList.add('pokedex-clone-page');
+window.__POKEDEX_INITIAL_PAYLOAD__ = {{ initial_payload|tojson }};
+</script>
+<script src="/static/js/pokedex.js"></script>
+{% endblock %}

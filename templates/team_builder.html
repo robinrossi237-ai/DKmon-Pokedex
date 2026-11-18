@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon — Team Builder{% endblock %}
+
+{% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
+
+{% block content %}
+{% call ui.page_hero(title="Team <em>Builder</em>", kicker="Outils", text="Compose ton équipe de six Pokémon et analyse sa couverture de types.", image="/static/images/Hero/Generation%206.jpeg", art=pokemon_art(149), compact=true, crumbs=[["Outils", ""], ["Team Builder", ""]]) %}
+<span class="dk-page-hero__stat"><strong id="team-count">0 / 6</strong>Pokémon</span>
+{% endcall %}
+<section class="dk-section dk-section--soft tb">
+  <div class="dk-container tb-grid">
+    <div class="tb-main">
+      <div class="dk-head" style="margin-bottom:22px">
+        <div>
+          <div class="dk-kicker">Ton équipe</div>
+          <h2>Six places, <em>une stratégie</em></h2>
+          <p>Clique sur une Pokéball pour y placer un Pokémon.</p>
+        </div>
+      </div>
+
+      <div id="team-warnings" class="tb-warnings"></div>
+
+      <div class="tb-slots" id="team-slots-row">
+        {% for i in range(6) %}
+        <div class="tb-slot-wrap">
+          <div class="team-slot tb-slot" id="slot-{{ i }}" onclick="openSlotSearch({{ i }})" role="button" tabindex="0" aria-label="Emplacement {{ i+1 }}">
+            <div class="text-muted" style="font-size:2rem">+</div>
+            <div class="text-muted fw-600" style="font-size:.85rem">Slot {{ i+1 }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="tb-toolbar">
+        <button class="dk-btn" type="button" onclick="analyzeTeam()" data-magnetic><i class="bi bi-graph-up-arrow"></i>Analyser l'équipe</button>
+        <button class="tb-tool" type="button" onclick="generateRandom()"><i class="bi bi-shuffle"></i>Aléatoire</button>
+        <button class="tb-tool" type="button" onclick="clearTeam()"><i class="bi bi-trash3"></i>Vider</button>
+        <span class="tb-toolbar__sep" aria-hidden="true"></span>
+        <button class="tb-tool" type="button" onclick="exportTeam()"><i class="bi bi-download"></i>Exporter</button>
+        <button class="tb-tool" type="button" onclick="importTeam()"><i class="bi bi-upload"></i>Importer</button>
+        <span class="tb-toolbar__sep" aria-hidden="true"></span>
+        <button class="tb-tool is-share" type="button" id="tb-share-link"><i class="bi bi-link-45deg"></i>Partager le lien</button>
+        <button class="tb-tool is-share" type="button" id="tb-share-showdown"><i class="bi bi-clipboard-data"></i>Showdown</button>
+        <button class="tb-tool is-share" type="button" id="tb-share-image"><i class="bi bi-image"></i>Image</button>
+      </div>
+
+      <div class="tb-panel tb-showdown" id="tb-showdown" hidden>
+        <h3><i class="bi bi-clipboard-data"></i>Export Pokémon Showdown</h3>
+        <p class="tb-showdown__help">Copie ce texte puis colle-le dans <strong>Pokémon Showdown</strong> → Teambuilder → <em>Import from text</em>. Tu pourras y choisir les talents, objets et capacités.</p>
+        <textarea id="tb-showdown-text" class="tb-showdown__text" rows="10" readonly spellcheck="false"></textarea>
+        <div class="tb-showdown__actions">
+          <button class="dk-btn dk-btn--sm" type="button" id="tb-showdown-copy"><i class="bi bi-clipboard"></i>Copier</button>
+          <button class="tb-tool" type="button" id="tb-showdown-download"><i class="bi bi-download"></i>Télécharger (.txt)</button>
+          <button class="tb-tool" type="button" id="tb-showdown-close"><i class="bi bi-x-lg"></i>Fermer</button>
+        </div>
+      </div>
+
+      <div class="tb-panel" id="random-options" style="display:none">
+        <h3><i class="bi bi-shuffle"></i>Équipe aléatoire</h3>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="tb-label" for="rand-gen">Génération</label>
+            <select id="rand-gen" class="form-select">
+              <option value="">Toutes</option>
+              <option value="1">Gén. I</option>
+              <option value="2">Gén. II</option>
+              <option value="3">Gén. III</option>
+              <option value="4">Gén. IV</option>
+              <option value="5">Gén. V</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <span class="tb-label">Légendaires</span>
+            <div class="tb-radios">
+              <label><input type="radio" name="rand-leg" id="rand-noleg" value="no_legendary" checked><span>Aucun</span></label>
+              <label><input type="radio" name="rand-leg" id="rand-inclleg" value="legendary"><span>Inclure</span></label>
+              <label><input type="radio" name="rand-leg" id="rand-onlyleg" value="only_legendary"><span>Que des légendaires</span></label>
+            </div>
+          </div>
+        </div>
+        <button class="dk-btn dk-btn--navy dk-btn--sm mt-3" type="button" onclick="confirmRandom()"><i class="bi bi-play-fill"></i>Générer</button>
+      </div>
+
+      <div id="team-analysis" class="tb-analysis" style="display:none">
+        <div class="tb-analysis__head">
+          <div class="dk-kicker">Rapport</div>
+          <h3>Analyse de l'équipe</h3>
+        </div>
+        <div class="tb-scores">
+          <div class="tb-score is-synergy"><strong id="synergy-score">—</strong><span>Score de synergie</span></div>
+          <div class="tb-score is-legend"><strong id="legendary-count">—</strong><span>Légendaires</span></div>
+          <div class="tb-score is-types"><strong id="types-count">—</strong><span>Types couverts</span></div>
+        </div>
+        <div class="tb-columns">
+          <div class="tb-col is-weak"><h4><i class="bi bi-shield-exclamation"></i>Faiblesses</h4><div id="weaknesses-list"></div></div>
+          <div class="tb-col is-res"><h4><i class="bi bi-shield-check"></i>Résistances</h4><div id="resistances-list"></div></div>
+        </div>
+        <h4 class="tb-avg-title"><i class="bi bi-bar-chart-line"></i>Stats moyennes</h4>
+        <div id="avg-stats-bars" class="tb-avg"></div>
+      </div>
+    </div>
+
+    <aside class="tb-side">
+      <div class="tb-panel">
+        <h3><i class="bi bi-floppy"></i>Équipes sauvegardées</h3>
+        <div class="tb-save">
+          <input type="text" id="team-name-input" class="form-control" placeholder="Nom de l'équipe…">
+          <button class="dk-btn dk-btn--sm" type="button" onclick="saveTeam()" aria-label="Sauvegarder"><i class="bi bi-check-lg"></i></button>
+        </div>
+        <div id="saved-teams-list" class="tb-saved">
+          <p class="text-muted text-center" style="font-size:.85rem">Aucune team sauvegardée</p>
+        </div>
+      </div>
+
+      <div class="tb-panel tb-tips">
+        <h3><i class="bi bi-lightbulb"></i>Astuces</h3>
+        <ul>
+          <li><span>01</span>Clique sur une Pokéball pour ajouter un Pokémon</li>
+          <li><span>02</span>Deux légendaires maximum, c'est plus équilibré</li>
+          <li><span>03</span>Couvre un maximum de types offensifs</li>
+          <li><span>04</span>Équilibre attaquants et défenseurs</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- MODAL RECHERCHE -->
+<div class="modal fade" id="search-modal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 tb-modal">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-800">Ajouter un Pokémon</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="team-search-shell mb-3">
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="fa fa-search text-muted"></i></span>
+            <input type="text" id="modal-search" class="form-control" placeholder="Rechercher…" autocomplete="off">
+          </div>
+          <div id="modal-results" class="autocomplete-dropdown team-builder-autocomplete"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/static/js/team_builder.js"></script>
+<script src="/static/js/team_share.js"></script>
+<script>
+// Les emplacements sont utilisables au clavier (Entrée / Espace)
+document.querySelectorAll('.tb-slot').forEach(function (slot) {
+  slot.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); slot.click(); }
+  });
+});
+</script>
+{% endblock %}

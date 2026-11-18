@@ -1,0 +1,922 @@
+{% extends "base.html" %}
+{% block title %}DKmon — L'encyclopédie Pokémon{% endblock %}
+{% import "_home_sections.html" as hs with context %}
+{% block body_class %}has-hero is-home{% endblock %}
+{% block extra_head %}<link href="/static/css/home-sections.css" rel="stylesheet">{% endblock %}
+
+{% block content %}
+{% set imgs = hero_slide_images or [] %}
+{% set slides = [
+  {'kicker': 'Encyclopédie Pokémon', 'title': 'Votre monde <em>Pokémon</em> complet', 'lead': 'Pokédex avancé, personnages, régions, Team Builder, comparateur et mini-jeux — tout l\'univers réuni sur DKmon.', 'art': pokemon_art(25), 'cta': ('/pokedex', 'Explorer le Pokédex'), 'cta2': ('/personnages', 'Personnages'), 'bg': hero_background_image or (imgs[0] if imgs else '')},
+  {'kicker': 'Légendes & mythes', 'title': 'Les créatures qui ont <em>forgé l\'histoire</em>', 'lead': 'Gardiens du temps, de l\'espace et des océans : découvre les Pokémon légendaires et mythiques de chaque génération.', 'art': pokemon_art(384), 'cta': ('/legendaires', 'Voir les légendaires'), 'cta2': ('/table-des-types', 'Table des types'), 'bg': imgs[4 % (imgs|length)] if imgs else ''},
+  {'kicker': 'Neuf régions', 'title': 'De Kanto à <em>Paldea</em>, pars à l\'aventure', 'lead': 'Starters, champions, villes et légendes : chaque région racontée comme un vrai carnet de voyage.', 'art': pokemon_art(658), 'cta': ('/regions', 'Explorer les régions'), 'cta2': ('/jeux', 'Les jeux vidéo'), 'bg': imgs[7 % (imgs|length)] if imgs else ''},
+  {'kicker': 'Mini-jeux', 'title': 'Teste ton <em>flair</em> de dresseur', 'lead': 'Silhouettes mystères, quiz et combats contre des boss légendaires. Prouve que tu es un vrai Maître Pokémon.', 'art': pokemon_art(150), 'cta': ('/mini-jeux', 'Lancer un jeu'), 'cta2': ('/team-builder', 'Team Builder'), 'bg': imgs[2 % (imgs|length)] if imgs else ''},
+] %}
+
+
+
+<!-- ================= HERO ================= -->
+<section class="dk-hero" id="home-hero-section" data-hero data-duration="7000" aria-roledescription="carrousel">
+  {% for s in slides %}
+  <div class="dk-hero__slide{% if loop.first %} is-active{% endif %}" aria-hidden="true">
+    <div class="dk-hero__bg"{% if s.bg %} style="background-image:url('{{ s.bg }}')"{% endif %}></div>
+    <div class="dk-hero__overlay"></div>
+    <div class="dk-hero__art"><img src="{{ s.art }}" alt="" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} onerror="this.remove()"></div>
+  </div>
+  {% endfor %}
+
+  <div class="dk-container dk-hero__content">
+    <div class="dk-hero__texts">
+      {% for s in slides %}
+      <div class="dk-hero__text{% if loop.first %} is-active{% endif %}" aria-hidden="{{ 'false' if loop.first else 'true' }}">
+        <div class="dk-kicker">{{ s.kicker }}</div>
+        <h1 class="dk-hero__title">{{ s.title | safe }}</h1>
+        <p class="dk-hero__lead">{{ s.lead }}</p>
+        <div class="dk-hero__actions">
+          <a href="{{ s.cta[0] }}" class="dk-btn" data-magnetic>{{ s.cta[1] }} <i class="bi bi-arrow-right dk-arrow"></i></a>
+          <a href="{{ s.cta2[0] }}" class="dk-btn dk-btn--ghost">{{ s.cta2[1] }} <i class="bi bi-arrow-right dk-arrow"></i></a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="search-wrapper dk-hero__search">
+      <div class="dk-hero__search-form">
+        <i class="bi bi-search"></i>
+        <input type="text" id="hero-search" placeholder="Rechercher un Pokémon ou un personnage..." autocomplete="off" aria-label="Rechercher">
+        <button class="dk-btn dk-btn--sm" type="button" onclick="goSearch()">Go <i class="bi bi-arrow-right dk-arrow"></i></button>
+      </div>
+      <div class="autocomplete-dropdown" id="hero-autocomplete"></div>
+    </div>
+  </div>
+
+  <div class="dk-hero__dots" role="tablist" aria-label="Diapositives">
+    {% for s in slides %}<button type="button" class="{% if loop.first %}is-active{% endif %}" aria-label="Diapositive {{ loop.index }}"></button>{% endfor %}
+  </div>
+
+  <a href="#home-stats" class="dk-hero__scroll" aria-label="Défiler vers le contenu"><i class="bi bi-arrow-down"></i></a>
+
+  <div class="dk-hero__controls">
+    <button type="button" class="dk-hero__arrow" data-hero-prev aria-label="Précédent"><i class="bi bi-arrow-left"></i></button>
+    <div class="dk-hero__count">
+      <span><b data-hero-current>01</b> / {{ '%02d' % slides|length }}</span>
+      <span class="dk-hero__bar"><span></span></span>
+    </div>
+    <button type="button" class="dk-hero__arrow" data-hero-next aria-label="Suivant"><i class="bi bi-arrow-right"></i></button>
+  </div>
+</section>
+
+<!-- ================= STATS ================= -->
+<section class="dk-stats" id="home-stats">
+  <div class="dk-container dk-stats__grid">
+    <div class="dk-stat reveal"><div class="dk-stat__value" data-count="1025">0</div><div class="dk-stat__label">Pokémon référencés</div></div>
+    <div class="dk-stat reveal" style="--d:.08s"><div class="dk-stat__value" data-count="{{ home_regions|length or 9 }}">0</div><div class="dk-stat__label">Régions à explorer</div></div>
+    <div class="dk-stat reveal" style="--d:.16s"><div class="dk-stat__value" data-count="18">0</div><div class="dk-stat__label">Types &amp; affinités</div></div>
+    <div class="dk-stat reveal" style="--d:.24s"><div class="dk-stat__value" data-count="3">0</div><div class="dk-stat__label">Mini-jeux jouables</div></div>
+  </div>
+</section>
+
+<!-- ================= CE QUE TU TROUVERAS ================= -->
+<section class="dk-section dk-section--white">
+  <div class="dk-container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Ce que propose DKmon</div>
+        <h2>Tout l'univers Pokémon, <em>au même endroit</em></h2>
+        <p>Six portes d'entrée pour explorer, comparer, construire et jouer.</p>
+      </div>
+      <a href="/pokedex" class="dk-link">Ouvrir le Pokédex <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+    </div>
+
+    <div class="dk-feature-grid" data-stagger="0.08">
+      {% set features = [
+        ('/pokedex', 'fa-solid fa-book-open', 'Pokédex', 'Toutes les générations, formes Méga, Gigamax et régionales, avec filtres et tris avancés.', pokemon_art(133)),
+        ('/personnages', 'fa-solid fa-people-group', 'Personnages', 'Champions, Maîtres, rivaux et professeurs, avec leurs équipes signatures.', pokemon_art(448)),
+        ('/legendaires', 'fa-solid fa-crown', 'Légendaires', 'La galerie des Pokémon légendaires et mythiques, région par région.', pokemon_art(249)),
+        ('/regions', 'fa-solid fa-earth-europe', 'Régions', 'De Kanto à Paldea : starters, histoire et identité de chaque région.', pokemon_art(6)),
+        ('/team-builder', 'fa-solid fa-users', 'Team Builder', 'Compose une équipe de six et analyse ses forces et faiblesses.', pokemon_art(149)),
+        ('/mini-jeux', 'fa-solid fa-gamepad', 'Mini-jeux', 'Quel est ce Pokémon, PokéQuiz et combats contre des boss légendaires.', pokemon_art(94)),
+      ] %}
+      {% for href, icon, title, text, img in features %}
+      <a href="{{ href }}" class="dk-feature">
+        <span class="dk-feature__num">{{ '%02d' % loop.index }}</span>
+        <img src="{{ img }}" alt="" class="dk-feature__img" loading="lazy" onerror="this.remove()">
+        <div class="dk-feature__icon"><i class="{{ icon }}"></i></div>
+        <h3>{{ title }}</h3>
+        <p>{{ text }}</p>
+        <span class="dk-feature__more">Découvrir <i class="bi bi-arrow-right dk-arrow"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ================= TYPES (marquee) ================= -->
+<div class="dk-marquee dk-marquee--types" aria-label="Types Pokémon">
+  <div class="dk-marquee__track" style="--speed:50s">
+    {% set type_list = ['fire','water','grass','electric','psychic','dragon','ghost','dark','fairy','ice','fighting','rock','flying','bug','poison','steel','ground','normal'] %}
+    {% for rep in range(2) %}
+    {% for t in type_list %}
+    <a href="/pokedex?type={{ t }}" class="type-badge type-{{ t }} text-decoration-none"{% if rep %} tabindex="-1" aria-hidden="true"{% endif %}>{{ fr_types.get(t, t|capitalize) }}</a>
+    {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+
+<!-- ================= POKÉMON DU JOUR ================= -->
+<section class="dk-home-band">
+  <div class="container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Chaque jour, un nouveau</div>
+        <h2>Le Pokémon <em>du jour</em></h2>
+      </div>
+      <a href="/pokedex" class="dk-link">Tout le Pokédex <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+    </div>
+    <div class="row">
+      <div class="col-lg-5 mb-4">
+        <div class="daily-card" id="daily-card">
+          <div class="d-flex justify-content-center align-items-center" style="min-height:200px">
+            <div class="pokeball-spinner"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7 d-flex flex-column justify-content-center" id="daily-lore">
+        <div class="rounded-card h-100 d-flex align-items-center justify-content-center">
+          <div class="pokeball-spinner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if home_paldea_feature and home_paldea_feature.pokemon %}{{ hs.paldea(home_paldea_feature) }}{% endif %}
+
+<!-- ================= LÉGENDES ================= -->
+<section class="dk-home-band is-dark">
+  <div class="container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Galerie légendaire</div>
+        <h2>Les <em>légendes</em> Pokémon</h2>
+        <p>Découvre les Pokémon qui ont marqué l'histoire de chaque génération.</p>
+      </div>
+      <a href="/legendaires" class="dk-btn dk-btn--ghost dk-btn--sm">Voir tous <i class="bi bi-arrow-right dk-arrow"></i></a>
+    </div>
+    <div class="legendary-carousel-shell">
+      <div class="legendary-carousel" id="home-legendary-carousel">
+        <div class="d-flex justify-content-center align-items-center" style="min-height:260px">
+          <div class="pokeball-spinner"></div>
+        </div>
+      </div>
+      <div class="legendary-progress-track">
+        <div class="legendary-progress-thumb" id="home-legendary-progress"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if home_legendary_article and home_legendary_article.pokemon %}{{ hs.legend(home_legendary_article) }}{% endif %}
+{% if home_mega_feature and home_mega_feature.pokemon %}{{ hs.mega(home_mega_feature) }}{% endif %}
+
+<!-- ================= PERSONNAGES ================= -->
+<section class="dk-home-band home-characters-section">
+  <div class="container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Dresseurs &amp; figures</div>
+        <h2>Personnages <em>en vedette</em></h2>
+        <p>Champions, Maîtres, rivaux et figures majeures de l'univers Pokémon.</p>
+      </div>
+      <a href="/personnages" class="dk-link">Voir tous <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+    </div>
+    <div class="legendary-carousel-shell">
+      <div class="legendary-carousel home-character-carousel" id="home-character-grid">
+        <div class="d-flex justify-content-center align-items-center" style="min-height:280px">
+          <div class="pokeball-spinner"></div>
+        </div>
+      </div>
+      <div class="legendary-progress-track">
+        <div class="legendary-progress-thumb" id="home-character-progress"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if home_alola_feature and home_alola_feature.pokemon %}{{ hs.alola(home_alola_feature) }}{% endif %}
+
+<!-- ================= SÉRIES ================= -->
+<section class="dk-home-band home-anime-section">
+  <div class="container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Anime &amp; films</div>
+        <h2>Les séries <em>Pokémon</em></h2>
+        <p>Les grands cycles de l'anime, de Sacha aux nouvelles aventures de Liko et Rhod.</p>
+      </div>
+      <a href="/series-pokemon" class="dk-link">Voir toutes <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+    </div>
+    <div class="legendary-carousel-shell">
+      <div class="legendary-carousel home-anime-carousel" id="home-anime-grid">
+        <div class="d-flex justify-content-center align-items-center" style="min-height:280px">
+          <div class="pokeball-spinner"></div>
+        </div>
+      </div>
+      <div class="legendary-progress-track">
+        <div class="legendary-progress-thumb" id="home-anime-progress"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if home_villains %}
+<!-- ================= VILAINS ================= -->
+<section class="dk-home-band is-dark home-villains-section">
+  <div class="container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Côté obscur</div>
+        <h2>Vilains &amp; <em>antagonistes</em></h2>
+        <p>Team Rocket, savants fous et maîtres du crime : ceux qui menacent le monde Pokémon.</p>
+      </div>
+      <a href="/personnages?role=villain" class="dk-btn dk-btn--ghost dk-btn--sm">Voir tous <i class="bi bi-arrow-right dk-arrow"></i></a>
+    </div>
+    <div class="legendary-carousel-shell">
+      <div class="legendary-carousel home-anime-carousel" id="home-villains-grid">
+        {% for villain in home_villains %}
+        <a href="/personnages/{{ villain.slug }}" class="home-anime-card home-villain-card" style="--anime-accent:{{ villain.villain_color or '#16171b' }}">
+          {% if villain.image or villain.portrait %}
+          <img src="{{ villain.image or villain.portrait or '' }}" alt="{{ villain.display_name }}" class="home-anime-poster" loading="lazy" onerror="this.style.opacity='.15'">
+          {% else %}
+          <div class="home-anime-poster-fallback">Vilain</div>
+          {% endif %}
+          <div class="home-anime-copy">
+            <div class="home-anime-topline">
+              <span class="home-anime-badge">{{ villain.villain_team or 'Vilain' }}</span>
+              {% if villain.region %}<span class="home-anime-region">{{ villain.region }}</span>{% endif %}
+            </div>
+            <h3 class="home-anime-title">{{ villain.display_name }}</h3>
+            {% if villain.villain_role %}<div class="home-anime-meta">{{ villain.villain_role }}</div>{% endif %}
+            {% if villain.signature_pokemon %}<div class="home-anime-meta"><i class="fa fa-bolt me-1"></i>{{ villain.signature_pokemon.display_name }}</div>{% endif %}
+            <span class="home-anime-link"><span>Voir la fiche</span><i class="fa fa-arrow-right"></i></span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      <div class="legendary-progress-track">
+        <div class="legendary-progress-thumb" id="home-villains-progress"></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if home_gmax_feature and home_gmax_feature.pokemon %}{{ hs.gmax(home_gmax_feature) }}{% endif %}
+
+<!-- ================= RÉGIONS ================= -->
+{% if home_regions %}{{ hs.regions(home_regions) }}{% endif %}
+
+{% if home_master_article %}{{ hs.master(home_master_article) }}{% endif %}
+
+<!-- ================= POURQUOI DKMON ================= -->
+<section class="dk-section dk-section--soft">
+  <div class="dk-container dk-split">
+    <div class="dk-media reveal--left">
+      <img src="{{ imgs[1 % (imgs|length)] if imgs else '/static/DKmon%20Logo.png' }}" alt="Univers Pokémon" loading="lazy">
+      <div class="dk-media__badge"><strong data-count="1025">0</strong>Pokémon à découvrir</div>
+    </div>
+    <div class="reveal--right">
+      <div class="dk-kicker">Pourquoi DKmon</div>
+      <h2 style="font-size:clamp(28px,3.6vw,44px)">Pensé comme un vrai <span style="color:var(--navy-3)">site univers</span> Pokémon</h2>
+      <p>Plus qu'un Pokédex : DKmon relie les Pokémon, leurs dresseurs, les régions et les séries pour que chaque fiche ouvre sur une nouvelle découverte.</p>
+      <ul class="dk-check">
+        <li><i class="bi bi-check-lg"></i>Fiches détaillées en français : stats, évolutions, talents, formes</li>
+        <li><i class="bi bi-check-lg"></i>Personnages reliés à leurs équipes et à leurs régions</li>
+        <li><i class="bi bi-check-lg"></i>Comparateur Pokémon &amp; dresseurs, table des types interactive</li>
+        <li><i class="bi bi-check-lg"></i>Mini-jeux pour apprendre en s'amusant</li>
+      </ul>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="/comparateur" class="dk-btn dk-btn--navy">Comparer des Pokémon <i class="bi bi-arrow-right dk-arrow"></i></a>
+        <a href="/series-pokemon" class="dk-link" style="align-self:center">Les séries <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MINI-JEUX ================= -->
+<section class="dk-home-band is-white">
+  <div class="container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">À toi de jouer</div>
+        <h2>Mini-jeux <em>Pokémon</em></h2>
+        <p>Silhouettes, quiz, combats : choisis ton défi.</p>
+      </div>
+      <a href="/mini-jeux" class="dk-link">Tous les jeux <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+    </div>
+    <div class="row g-4" data-stagger="0.1">
+      <div class="col-md-6 col-lg-3">
+        <a href="/guess" class="game-card h-100">
+          <div class="game-icon">🕵️</div>
+          <div class="game-title">Quel est ce Pokémon ?</div>
+          <div class="game-desc">Identifie la silhouette mystère avec des indices progressifs.</div>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="/quiz" class="game-card h-100">
+          <div class="game-icon">🧠</div>
+          <div class="game-title">PokéQuiz</div>
+          <div class="game-desc">Types, stats, évolutions — teste tes connaissances.</div>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="/battle" class="game-card h-100">
+          <div class="game-icon">⚡</div>
+          <div class="game-title">Combat</div>
+          <div class="game-desc">Affronte des boss légendaires en tour par tour.</div>
+        </a>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <a href="/quiz?category=legendary" class="game-card h-100">
+          <div class="game-icon">🌟</div>
+          <div class="game-title">Quiz Légendaires</div>
+          <div class="game-desc">Questions spéciales sur les Pokémon rares et mythiques.</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="dk-section dk-section--soft">
+  <div class="dk-container dk-split" style="align-items:start">
+    <div class="dk-head" style="margin:0">
+      <div>
+        <div class="dk-kicker">Questions fréquentes</div>
+        <h2>Tout savoir sur <em>DKmon</em></h2>
+        <p>Une question qui n'est pas ici ? Lance une recherche avec la touche <kbd style="background:var(--navy);color:var(--yellow);border-radius:4px;padding:1px 7px;font-family:inherit">/</kbd>.</p>
+      </div>
+    </div>
+    <div class="dk-faq">
+      {% set faqs = [
+        ("Qu'est-ce que DKmon ?", "DKmon est un fan site non officiel : une encyclopédie Pokémon en français qui réunit Pokédex, personnages, régions, séries, outils de stratégie et mini-jeux."),
+        ("D'où viennent les données ?", "Les données Pokémon proviennent principalement de PokeAPI, enrichies de contenus éditoriaux et de traductions françaises."),
+        ("Comment fonctionne le Team Builder ?", "Choisis jusqu'à six Pokémon : DKmon analyse la couverture de types de ton équipe et signale ses faiblesses communes."),
+        ("Quels mini-jeux sont disponibles ?", "Quel est ce Pokémon (silhouettes), PokéQuiz (plusieurs catégories) et un mode Combat contre des boss légendaires."),
+      ] %}
+      {% for q, a in faqs %}
+      <div class="dk-faq__item{% if loop.first %} is-open{% endif %}">
+        <button class="dk-faq__q" type="button" aria-expanded="{{ 'true' if loop.first else 'false' }}">{{ q }}<span class="dk-faq__icon"><i class="bi bi-plus-lg"></i></span></button>
+        <div class="dk-faq__a"><div><p>{{ a }}</p></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const homeTypeNames = window.FR_TYPE_NAMES || {{ fr_types | tojson }};
+const TYPES = ['fire','water','grass','electric','psychic','dragon','ghost','dark','fairy','ice','fighting','rock','flying','bug','poison','steel','normal'];
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadDailyPokemon();
+  loadHomeLegendaires();
+  loadHomeCharacters();
+  loadHomeAnimeSeries();
+  loadTypesList();
+  setupHeroSearch();
+  initHomeRegionCarousel();
+  initHomeVillainsCarousel();
+  window.addEventListener('resize', syncHomeLegendaryProgress);
+  window.addEventListener('resize', syncHomeCharacterProgress);
+  window.addEventListener('resize', syncHomeAnimeProgress);
+  window.addEventListener('resize', syncHomeVillainsProgress);
+});
+
+function initHomeVillainsCarousel() {
+  const carousel = document.getElementById('home-villains-grid');
+  if (!carousel) return;
+  carousel.addEventListener('scroll', syncHomeVillainsProgress, { passive: true });
+  syncHomeVillainsProgress();
+}
+
+function syncHomeVillainsProgress() {
+  syncCarouselProgress('home-villains-grid', 'home-villains-progress');
+}
+
+function initHomeRegionCarousel() {
+  const shell = document.getElementById('home-region-carousel-shell');
+  const slides = Array.from(document.querySelectorAll('[data-region-slide]'));
+  const prevButton = document.getElementById('home-region-prev');
+  const nextButton = document.getElementById('home-region-next');
+
+  if (!shell || !slides.length || !prevButton || !nextButton) return;
+
+  let currentIndex = slides.findIndex(slide => slide.classList.contains('is-active'));
+  if (currentIndex < 0) currentIndex = 0;
+  let isAnimating = false;
+
+  const motionClasses = [
+    'is-entering',
+    'is-leaving',
+    'from-next',
+    'from-prev',
+    'to-next',
+    'to-prev',
+  ];
+
+  const clearMotion = (slide) => {
+    slide.classList.remove(...motionClasses);
+  };
+
+  const updateSlides = () => {
+    slides.forEach((slide, index) => {
+      clearMotion(slide);
+      slide.classList.toggle('is-active', index === currentIndex);
+    });
+    shell.dataset.activeIndex = String(currentIndex);
+  };
+
+  const animateTo = (nextIndex, direction) => {
+    if (isAnimating || nextIndex === currentIndex) return;
+
+    const currentSlide = slides[currentIndex];
+    const nextSlide = slides[nextIndex];
+
+    slides.forEach(clearMotion);
+    isAnimating = true;
+
+    currentSlide.classList.add('is-leaving', direction === 'next' ? 'to-next' : 'to-prev');
+    nextSlide.classList.add('is-active', 'is-entering', direction === 'next' ? 'from-next' : 'from-prev');
+    shell.dataset.activeIndex = String(nextIndex);
+
+    window.setTimeout(() => {
+      slides.forEach((slide, index) => {
+        clearMotion(slide);
+        slide.classList.toggle('is-active', index === nextIndex);
+      });
+      currentIndex = nextIndex;
+      isAnimating = false;
+    }, 620);
+  };
+
+  prevButton.addEventListener('click', () => {
+    const nextIndex = (currentIndex - 1 + slides.length) % slides.length;
+    animateTo(nextIndex, 'prev');
+  });
+
+  nextButton.addEventListener('click', () => {
+    const nextIndex = (currentIndex + 1) % slides.length;
+    animateTo(nextIndex, 'next');
+  });
+
+  updateSlides();
+}
+
+function loadDailyPokemon() {
+  fetch('/api/pokemon-of-the-day')
+    .then(r => r.json())
+    .then(p => {
+      if (!p.id) return;
+      const rc = p.rarity_class || 'normal';
+      const rareBadge = rc === 'legendary'
+        ? '<span class="rarity-badge badge-legendary">✨ Légendaire</span>'
+        : rc === 'mythical'
+        ? '<span class="rarity-badge badge-mythical">🌟 Mythique</span>'
+        : '';
+
+      document.getElementById('daily-card').innerHTML = `
+        <div class="daily-showcase">
+          <div class="pokemon-number">#${String(p.id).padStart(3,'0')}</div>
+          ${p.generation_logo ? `
+            <div class="daily-generation-spotlight">
+              <img src="${p.generation_logo}" alt="${p.generation_label || 'Generation'}" class="daily-generation-logo" onerror="this.parentElement.remove()">
+            </div>
+          ` : ''}
+          <div class="daily-showcase-media">
+            <img src="${p.sprite || ''}" alt="${p.name}" class="daily-showcase-image" onerror="this.src=''">
+          </div>
+          <div class="daily-showcase-name">${p.display_name || p.name}</div>
+          <div class="daily-showcase-types">${(p.types||[]).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('')}</div>
+          <a href="/pokemon/${p.name}" class="btn btn-dk-red btn-sm daily-showcase-action">
+            <i class="fa fa-eye me-1"></i>Voir la fiche
+          </a>
+        </div>`;
+
+      document.getElementById('daily-lore').innerHTML = `
+        <div class="rounded-card h-100">
+          <h6 class="fw-800 text-muted text-uppercase mb-3" style="letter-spacing:1px;font-size:.75rem">
+            Pokémon du Jour
+          </h6>
+          <h4 class="fw-900 mb-1">${p.display_name || p.name}</h4>
+          <div class="mb-3 d-flex flex-wrap gap-1">
+            ${(p.types||[]).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('')}
+            ${rc !== 'normal' ? `<span class="type-badge" style="background:#f0f0f0;color:#555">
+              ${rc === 'legendary' ? '✨ Légendaire' : '🌟 Mythique'}</span>` : ''}
+          </div>
+          <p class="text-muted fst-italic mb-4" style="font-size:.95rem">
+            "${p.flavor_text || 'Un Pokémon mystérieux aux capacités extraordinaires.'}"
+          </p>
+          <div class="daily-free-stats mb-4">
+            <div class="daily-free-stat">
+              <span class="daily-free-stat-label">Generation</span>
+              <strong>${p.generation_label || '-'}</strong>
+            </div>
+            <div class="daily-free-stat">
+              <span class="daily-free-stat-label">Taille</span>
+              <strong>${p.height ? (p.height / 10).toFixed(1) + ' m' : '—'}</strong>
+            </div>
+            <div class="daily-free-stat">
+              <span class="daily-free-stat-label">Poids</span>
+              <strong>${p.weight ? (p.weight / 10).toFixed(1) + ' kg' : '—'}</strong>
+            </div>
+          </div>
+          <a href="/pokemon/${p.name}" class="btn btn-dk-outline w-100">
+            <i class="fa fa-arrow-right me-1"></i>Voir la fiche complète
+          </a>
+        </div>`;
+    });
+}
+
+loadDailyPokemon = function() {
+  fetch('/api/pokemon-of-the-day')
+    .then(r => r.json())
+    .then(p => {
+      if (!p.id) return;
+      const rc = p.rarity_class || 'normal';
+      const rareBadge = rc === 'legendary'
+        ? '<span class="daily-inline-badge badge-legendary">Legendaire</span>'
+        : rc === 'mythical'
+        ? '<span class="daily-inline-badge badge-mythical">Mythique</span>'
+        : '';
+
+      document.getElementById('daily-card').innerHTML = `
+        <div class="daily-showcase">
+          <div class="pokemon-number">#${String(p.id).padStart(3, '0')}</div>
+          ${p.generation_logo ? `
+            
+          ` : ''}
+          <div class="daily-showcase-media">
+            <img src="${p.sprite || ''}" alt="${p.name}" class="daily-showcase-image" onerror="this.src=''">
+          </div>
+          <div class="daily-showcase-name">${p.display_name || p.name}</div>
+          ${rareBadge ? `<div class="daily-showcase-rarity">${rareBadge}</div>` : ''}
+          <div class="daily-showcase-types">${(p.types || []).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('')}</div>
+          
+        </div>`;
+
+      document.getElementById('daily-lore').innerHTML = `
+        <div class="daily-lore-panel">
+          <div class="daily-lore-head">
+            <div>
+              <div class="daily-lore-kicker">Pokemon du jour</div>
+              <h4 class="daily-lore-name">${p.display_name || p.name}</h4>
+            </div>
+            ${p.generation_logo ? `
+              <div class="daily-lore-generation-wrap">
+                <img src="${p.generation_logo}" alt="${p.generation_label || 'Generation'}" class="daily-lore-generation-logo" onerror="this.parentElement.remove()">
+              </div>
+            ` : ''}
+          </div>
+          <div class="daily-lore-meta">
+            ${(p.types || []).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('')}
+            ${rareBadge}
+          </div>
+          <p class="daily-lore-quote">
+            "${p.flavor_text || 'Un Pokemon mysterieux aux capacites extraordinaires.'}"
+          </p>
+          <div class="daily-free-stats mb-4">
+            <div class="daily-free-stat">
+              <span class="daily-free-stat-label">Generation</span>
+              <strong>${p.generation_label || '-'}</strong>
+            </div>
+            <div class="daily-free-stat">
+              <span class="daily-free-stat-label">Taille</span>
+              <strong>${p.height ? (p.height / 10).toFixed(1) + ' m' : '—'}</strong>
+            </div>
+            <div class="daily-free-stat">
+              <span class="daily-free-stat-label">Poids</span>
+              <strong>${p.weight ? (p.weight / 10).toFixed(1) + ' kg' : '—'}</strong>
+            </div>
+          </div>
+          <a href="/pokemon/${p.name}" class="btn btn-dk-outline daily-lore-action">
+            <i class="fa fa-arrow-right me-1"></i>Voir la fiche complete
+          </a>
+        </div>`;
+    });
+};
+
+function loadHomeLegendaires() {
+  fetch('/api/legendaires?all=1')
+    .then(r => r.json())
+    .then(data => {
+      const results = Array.isArray(data.results) ? data.results : [];
+      const carousel = document.getElementById('home-legendary-carousel');
+      if (!results.length) {
+        carousel.innerHTML = '<div class="text-muted py-4">Aucun legendaire disponible.</div>';
+        return;
+      }
+
+      const selected = shuffleArray(results).slice(0, 10);
+      carousel.innerHTML = selected.map(buildHomeLegendaryCard).join('');
+      carousel.addEventListener('scroll', syncHomeLegendaryProgress, { passive: true });
+      syncHomeLegendaryProgress();
+    })
+    .catch(() => {
+      document.getElementById('home-legendary-carousel').innerHTML =
+        '<div class="text-muted py-4">Impossible de charger les legendaires.</div>';
+    });
+}
+
+function buildHomeLegendaryCard(p) {
+  const types = (p.types || []).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('');
+  return `
+    <a href="/pokemon/${p.name}" class="legendary-slide-card" data-primary-type="${(p.types || [])[0] || 'normal'}">
+      <span class="pokemon-number">#${String(p.id).padStart(3, '0')}</span>
+      <div class="legendary-card-image-wrap">
+        <img src="${p.sprite || ''}" class="legendary-card-image" alt="${p.name}" loading="lazy" onerror="this.src=''">
+      </div>
+      <div class="legendary-card-name">${p.display_name || p.name}</div>
+      <div class="legendary-card-types">${types}</div>
+    </a>`;
+}
+
+function syncHomeLegendaryProgress() {
+  syncCarouselProgress('home-legendary-carousel', 'home-legendary-progress');
+}
+
+function syncHomeCharacterProgress() {
+  syncCarouselProgress('home-character-grid', 'home-character-progress');
+}
+
+function syncHomeAnimeProgress() {
+  syncCarouselProgress('home-anime-grid', 'home-anime-progress');
+}
+
+function syncCarouselProgress(carouselId, thumbId) {
+  const carousel = document.getElementById(carouselId);
+  const thumb = document.getElementById(thumbId);
+  if (!carousel || !thumb) return;
+
+  const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+  const visibleRatio = carousel.scrollWidth ? Math.min(1, carousel.clientWidth / carousel.scrollWidth) : 1;
+  const thumbWidth = Math.max(14, visibleRatio * 100);
+  const progress = maxScroll <= 0 ? 0 : carousel.scrollLeft / maxScroll;
+  const left = progress * (100 - thumbWidth);
+
+  thumb.style.width = `${thumbWidth}%`;
+  thumb.style.left = `${left}%`;
+}
+
+function shuffleArray(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function loadTypesList() {
+  const container = document.getElementById('types-list');
+  if (!container) return;
+  container.innerHTML = TYPES.map(t =>
+    `<a href="/pokedex?type=${t}" class="type-badge type-${t} text-decoration-none py-2 px-3 fs-6">
+       ${homeTypeNames[t] || (t.charAt(0).toUpperCase() + t.slice(1))}
+     </a>`
+  ).join('');
+}
+
+function setupHeroSearch() {
+  const input = document.getElementById('hero-search');
+  const drop = document.getElementById('hero-autocomplete');
+  if (!input || !drop) return;
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      goSearch();
+    }
+  });
+  if (window.bindSearchAutocomplete) {
+    window.bindSearchAutocomplete({
+      input,
+      dropdown: drop,
+      shellSelector: '.search-wrapper',
+      scope: 'all',
+    });
+  }
+}
+
+function goSearch() {
+  const q = document.getElementById('hero-search').value.trim();
+  if (q && window.submitGlobalSearch) {
+    window.submitGlobalSearch(q);
+  }
+}
+
+function loadHomeCharacters() {
+  const carousel = document.getElementById('home-character-grid');
+  if (!carousel) return;
+
+  fetchAllHomeCharacters()
+    .then(results => {
+      if (!results.length) {
+        carousel.innerHTML = '<div class="rounded-card py-5 text-center text-muted">Aucun personnage avec Pokemon signature disponible.</div>';
+        syncHomeCharacterProgress();
+        return;
+      }
+
+      carousel.innerHTML = results.map(buildHomeCharacterCard).join('');
+      carousel.addEventListener('scroll', syncHomeCharacterProgress, { passive: true });
+      syncHomeCharacterProgress();
+    })
+    .catch(() => {
+      carousel.innerHTML = '<div class="rounded-card py-5 text-center text-muted">Impossible de charger les personnages.</div>';
+      syncHomeCharacterProgress();
+    });
+}
+
+async function fetchAllHomeCharacters() {
+  const firstResponse = await fetch('/api/characters?sort=teams&per_page=60&page=1&has_signature=1');
+  const firstData = firstResponse.ok ? await firstResponse.json() : { results: [], pages: 1 };
+  const firstResults = Array.isArray(firstData.results) ? firstData.results : [];
+  const totalPages = Math.max(1, Number(firstData.pages || 1));
+
+  if (totalPages <= 1) {
+    return dedupeCharactersWithSignature(firstResults);
+  }
+
+  const remainingRequests = [];
+  for (let page = 2; page <= totalPages; page += 1) {
+    remainingRequests.push(
+      fetch(`/api/characters?sort=teams&per_page=60&page=${page}&has_signature=1`)
+        .then(r => (r.ok ? r.json() : { results: [] }))
+        .catch(() => ({ results: [] }))
+    );
+  }
+
+  const remainingPages = await Promise.all(remainingRequests);
+  const merged = [...firstResults];
+  remainingPages.forEach(payload => {
+    if (Array.isArray(payload.results)) {
+      merged.push(...payload.results);
+    }
+  });
+
+  return dedupeCharactersWithSignature(merged);
+}
+
+function dedupeCharactersWithSignature(characters) {
+  const seen = new Set();
+  return (Array.isArray(characters) ? characters : []).filter(character => {
+    if (!character?.slug || seen.has(character.slug) || !character.signature_pokemon) {
+      return false;
+    }
+    seen.add(character.slug);
+    return true;
+  });
+}
+
+function buildHomeCharacterCard(character) {
+  const signature = character.signature_pokemon ? `
+    <div class="home-character-signature-line">
+      ${character.signature_pokemon.image ? `<img src="${character.signature_pokemon.image}" alt="${character.signature_pokemon.display_name}" loading="lazy" onerror="this.style.opacity='.15'">` : ''}
+      <span>${character.signature_pokemon.display_name}</span>
+    </div>
+  ` : '<div class="home-character-signature-line is-empty">Pokemon signature inconnu</div>';
+
+  return `
+    <a href="/personnage/${character.slug}" class="home-character-card">
+      <div class="home-character-art-wrap">
+        <img src="${character.image || character.portrait || ''}" alt="${character.display_name}" class="home-character-art" loading="lazy" onerror="this.style.opacity='.15'">
+      </div>
+      <h3 class="home-character-name">${character.display_name}</h3>
+      ${signature}
+    </a>
+  `;
+}
+
+function loadHomeAnimeSeries() {
+  const carousel = document.getElementById('home-anime-grid');
+  if (!carousel) return;
+
+  fetch('/api/anime/pokemon?limit=18')
+    .then(r => r.json())
+    .then(data => {
+      const results = Array.isArray(data.results) ? data.results : [];
+      if (!results.length) {
+        carousel.innerHTML = '<div class="rounded-card py-5 text-center text-muted">Les series Pokemon apparaitront ici des que la source anime sera disponible.</div>';
+        syncHomeAnimeProgress();
+        return;
+      }
+
+      carousel.innerHTML = results.map(buildHomeAnimeCard).join('');
+      carousel.addEventListener('scroll', syncHomeAnimeProgress, { passive: true });
+      syncHomeAnimeProgress();
+    })
+    .catch(() => {
+      carousel.innerHTML = '<div class="rounded-card py-5 text-center text-muted">Impossible de charger les series Pokemon pour le moment.</div>';
+      syncHomeAnimeProgress();
+    });
+}
+
+function buildHomeAnimeCard(anime) {
+  const accent = anime?.theme?.accent || '#e8541c';
+  const summary = trimHomeAnimeCopy(anime.catalog_summary || anime.synopsis_excerpt || anime.synopsis || '');
+  const meta = [
+    anime.type_label || '',
+    anime.year_span || '',
+    anime.episodes ? `${anime.episodes} ep.` : '',
+  ].filter(Boolean).join(' • ');
+
+  return `
+    <a href="${anime.detail_link || `/series-pokemon/${anime.mal_id}`}" class="home-anime-card" style="--anime-accent:${accent}">
+      ${anime.image ? `<img src="${anime.image}" alt="${anime.display_title || anime.title}" class="home-anime-poster" loading="lazy" onerror="this.style.opacity='.15'">` : '<div class="home-anime-poster-fallback">Pokemon</div>'}
+      <div class="home-anime-copy">
+        <div class="home-anime-topline">
+          <span class="home-anime-badge">${anime.era_label || 'Serie Pokemon'}</span>
+          ${anime.theme?.region_label ? `<span class="home-anime-region">${anime.theme.region_label}</span>` : ''}
+        </div>
+        <h3 class="home-anime-title">${anime.display_title || anime.title || 'Serie Pokemon'}</h3>
+        ${meta ? `<div class="home-anime-meta">${meta}</div>` : ''}
+        <p class="home-anime-summary">${summary}</p>
+        <span class="home-anime-link">
+          <span>Voir la fiche</span>
+          <i class="fa fa-arrow-right"></i>
+        </span>
+      </div>
+    </a>
+  `;
+}
+
+function trimHomeAnimeCopy(value) {
+  const clean = String(value || '').replace(/\s+/g, ' ').trim();
+  if (!clean) {
+    return "Retrouve cette serie Pokemon dans la rubrique anime du site.";
+  }
+  return clean.length > 135 ? `${clean.slice(0, 132).trim()}...` : clean;
+}
+
+function loadHomeSpecialForms() {
+  loadHomeSpecialGrid({
+    gridId: 'home-mega-grid',
+    special: 'mega',
+    badge: 'Mega',
+    empty: 'Aucune Mega-evolution disponible.',
+  });
+  loadHomeSpecialGrid({
+    gridId: 'home-alola-grid',
+    special: 'alola',
+    badge: 'Alola',
+    empty: "Aucune forme d'Alola disponible.",
+  });
+  loadHomeSpecialGrid({
+    gridId: 'home-gmax-grid',
+    special: 'gmax',
+    badge: 'Gigamax',
+    empty: 'Aucune forme Gigamax disponible.',
+  });
+}
+
+function loadHomeSpecialGrid({ gridId, special, badge, empty }) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+
+  fetch(`/api/pokemon?special=${encodeURIComponent(special)}&limit=8&offset=0&sort=name`)
+    .then(r => r.json())
+    .then(data => {
+      const results = Array.isArray(data.results) ? data.results : [];
+      if (!results.length) {
+        grid.innerHTML = `<div class="rounded-card py-5 text-center text-muted">${empty}</div>`;
+        return;
+      }
+      grid.innerHTML = results.slice(0, 8).map(p => buildHomeSpecialCard(p, badge, special)).join('');
+    })
+    .catch(() => {
+      grid.innerHTML = `<div class="rounded-card py-5 text-center text-muted">Impossible de charger cette section.</div>`;
+    });
+}
+
+function buildHomeSpecialCard(pokemon, badge, special) {
+  const image = pokemon.artwork_url || pokemon.sprite_url || pokemon.sprite || '';
+  const primaryType = (pokemon.types || [])[0] || 'normal';
+  const cardColor = (window.TYPE_COLORS && window.TYPE_COLORS[primaryType]) || '#e8541c';
+  const types = (pokemon.types || []).map(type =>
+    `<span class="type-badge type-${type}">${homeTypeNames[type] || type}</span>`
+  ).join('');
+  return `
+    <a href="/pokemon/${pokemon.name}" class="home-special-card" data-primary-type="${primaryType}" style="--card-color:${cardColor}">
+      <div class="home-special-number">#${String(pokemon.id || '').padStart(4, '0')}</div>
+      <div class="home-special-badge is-${special}">${badge}</div>
+      <div class="home-special-image-wrap">
+        <img src="${image}" alt="${pokemon.display_name || pokemon.name}" class="home-special-image" loading="lazy" onerror="this.style.opacity='.15'">
+      </div>
+      <div class="home-special-name">${pokemon.display_name || pokemon.name}</div>
+      <div class="home-special-types">${types}</div>
+    </a>
+  `;
+}
+</script>
+{% endblock %}

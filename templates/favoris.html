@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon - Mes favoris{% endblock %}
+{% block extra_head %}
+<link href="/static/css/pokedex-clone.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+{% call ui.page_hero(title="Ma <em>collection</em>", kicker="Mes favoris", text="Les Pokémon que tu as marqués d'un ❤. Ils restent enregistrés dans ce navigateur, sans compte à créer.", image="/static/images/Hero/Generation%204.jpeg", art=pokemon_art(133), crumbs=[["Mes favoris", ""]]) %}
+<span class="dk-page-hero__stat"><strong id="fav-total">0</strong>Pokémon</span>
+{% endcall %}
+
+<section class="dk-container fav-page">
+  <div class="fav-toolbar" id="fav-toolbar" hidden>
+    <div class="search-box fav-search">
+      <span class="search-icon"><i class="bi bi-search"></i></span>
+      <input id="fav-search" type="text" placeholder="Filtrer mes favoris..." autocomplete="off">
+    </div>
+    <div class="fav-toolbar__right">
+      <select id="fav-sort" class="filter-btn" aria-label="Trier">
+        <option value="recent">Ajoutés récemment</option>
+        <option value="id">Numéro du Pokédex</option>
+        <option value="name">Nom (A → Z)</option>
+      </select>
+      <button type="button" class="btn btn-dk-outline btn-sm" id="fav-clear"><i class="bi bi-trash3"></i> Tout vider</button>
+    </div>
+  </div>
+
+  <div class="fav-types" id="fav-types"></div>
+
+  <div class="pokemon-grid fav-grid" id="fav-grid"></div>
+
+  <div class="fav-empty" id="fav-empty" hidden>
+    <div class="fav-empty__icon"><i class="bi bi-heart"></i></div>
+    <h2>Ta collection est vide</h2>
+    <p>Clique sur le <i class="bi bi-heart-fill"></i> d'une carte Pokémon ou sur « Ajouter aux favoris » dans une fiche pour la retrouver ici.</p>
+    <a href="/pokedex" class="dk-btn">Parcourir le Pokédex <i class="bi bi-arrow-right dk-arrow"></i></a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  const grid = document.getElementById('fav-grid');
+  const empty = document.getElementById('fav-empty');
+  const toolbar = document.getElementById('fav-toolbar');
+  const total = document.getElementById('fav-total');
+  const search = document.getElementById('fav-search');
+  const sort = document.getElementById('fav-sort');
+  const typesBar = document.getElementById('fav-types');
+  const names = window.FR_TYPE_NAMES || {};
+  const colors = window.TYPE_COLORS || {};
+  let activeType = '';
+
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = (n) => (n ? `#${String(n).padStart(4, '0')}` : '');
+
+  function card(p) {
+    const color = colors[(p.types || [])[0]] || '#3b4cca';
+    const types = (p.types || []).map((t) => `<span class="type-badge type-${esc(t)}">${esc(names[t] || t)}</span>`).join('');
+    return `
+      <a class="pokemon-card" href="/pokemon/${encodeURIComponent(p.name)}" style="--card-color:${color}">
+        <div class="pokemon-number">${pad(p.id)}</div>
+        <div class="pokemon-image-wrap"><img class="pokemon-image" src="${esc(p.image)}" alt="${esc(p.display_name)}" loading="lazy" onerror="this.style.opacity='.2'"></div>
+        <div class="pokemon-name">${esc(p.display_name)}</div>
+        <div class="d-flex justify-content-center gap-1 flex-wrap mt-1">${types}</div>
+      </a>`;
+  }
+
+  function render() {
+    const favs = window.DKFav ? window.DKFav.all() : [];
+    total.textContent = favs.length;
+    toolbar.hidden = favs.length === 0;
+    empty.hidden = favs.length !== 0;
+
+    // Puces de types présents dans la collection
+    const present = Array.from(new Set(favs.flatMap((p) => p.types || [])));
+    if (activeType && !present.includes(activeType)) activeType = '';
+    typesBar.innerHTML = present.length > 1
+      ? [`<button type="button" class="filter-btn ${activeType ? '' : 'active'}" data-type="">Tous</button>`]
+          .concat(present.map((t) => `<button type="button" class="filter-btn ${activeType === t ? 'active' : ''}" data-type="${esc(t)}"><span class="fav-dot" style="background:${colors[t] || '#999'}"></span>${esc(names[t] || t)}</button>`))
+          .join('')
+      : '';
+
+    const q = search.value.trim().toLowerCase();
+    let list = favs.filter((p) => (!q || `${p.display_name} ${p.name} ${p.id}`.toLowerCase().includes(q)) && (!activeType || (p.types || []).includes(activeType)));
+    if (sort.value === 'id') list = list.slice().sort((a, b) => (a.id || 99999) - (b.id || 99999));
+    if (sort.value === 'name') list = list.slice().sort((a, b) => String(a.display_name).localeCompare(String(b.display_name), 'fr'));
+
+    grid.innerHTML = list.map(card).join('') || (favs.length ? '<p class="text-muted py-4">Aucun favori ne correspond à ce filtre.</p>' : '');
+  }
+
+  typesBar.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-type]');
+    if (!b) return;
+    activeType = b.dataset.type;
+    render();
+  });
+  search.addEventListener('input', render);
+  sort.addEventListener('change', render);
+  document.getElementById('fav-clear').addEventListener('click', () => {
+    const favs = window.DKFav.all();
+    if (!favs.length) return;
+    if (!confirm(`Retirer les ${favs.length} Pokémon de tes favoris ?`)) return;
+    const backup = favs.slice();
+    window.DKFav.clear();
+    window.DKFav.toast('Collection vidée', '', () => backup.forEach((p) => window.DKFav.add(p)));
+  });
+
+  if (window.DKFav) window.DKFav.onChange(render);
+  render();
+})();
+</script>
+{% endblock %}

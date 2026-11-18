@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Environnement local (identifiants de la base)
+.env
+.env.local
+
+# Logs
+*.log
+*.err
+
+# Éditeurs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.sublime-workspace
+
+# Système
+.DS_Store
+Thumbs.db
+
+# Médias et données volumineuses (gardés en local, hors Git)
+static/images/
+static/audio/
+data/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.mp3
+*.ogg
+*.wav

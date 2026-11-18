@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}DKmon - Console Personnages{% endblock %}
+
+{% block extra_head %}
+<link href="/static/css/pokedex-clone.css" rel="stylesheet">
+<link href="/static/css/characters.css" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<section class="search-section">
+  <div class="container-xl">
+    <div class="row g-3 align-items-end">
+      <div class="col-xl-5">
+        <div class="character-page-kicker">Console admin</div>
+        <h1 class="character-page-title character-admin-title">Gestion des personnages</h1>
+        <p class="special-support-copy mb-0">
+          Modifie les fiches, le role, la region, les textes, les alias et les citations directement en base.
+        </p>
+      </div>
+      <div class="col-xl-7">
+        <div class="row g-2">
+          <div class="col-md-5">
+            <div class="search-box">
+              <span class="search-icon"><i class="bi bi-search"></i></span>
+              <input id="character-admin-search" type="text" placeholder="Rechercher un personnage..." autocomplete="off">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select id="character-admin-role-filter" class="filter-btn w-100 character-admin-select">
+              <option value="">Tous les roles</option>
+              {% for role in role_filters %}
+              <option value="{{ role.slug }}">{{ role.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select id="character-admin-region-filter" class="filter-btn w-100 character-admin-select">
+              <option value="">Toutes les regions</option>
+              {% for region in region_filters %}
+              <option value="{{ region.slug }}">{{ region.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-1">
+            <button id="character-admin-team-filter" class="filter-btn w-100" type="button" title="Afficher seulement les personnages avec equipes">
+              <i class="bi bi-collection"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container-xl py-4">
+  <section class="detail-section character-admin-dashboard">
+    <div class="character-admin-dashboard-head">
+      <div>
+        <div class="character-page-kicker mb-1">Pilotage contenu</div>
+        <h2 class="character-admin-dashboard-title">Audit, syncs et corrections rapides</h2>
+        <p class="special-support-copy mb-0">
+          Repere les images manquantes, les textes encore anglais, les fiches incompletes et lance les syncs sans quitter la console.
+        </p>
+      </div>
+      <div class="character-admin-dashboard-actions">
+        <button id="character-admin-dashboard-refresh" type="button" class="filter-btn character-admin-secondarybtn">
+          <i class="bi bi-arrow-repeat me-1"></i>Rafraichir l'audit
+        </button>
+      </div>
+    </div>
+
+    <div class="character-admin-metric-grid" id="character-admin-metrics">
+      <div class="character-empty-state">
+        <div style="font-weight:800;color:var(--pk-text-soft);margin-bottom:6px">Analyse en cours</div>
+        <div>Le tableau de bord charge les indicateurs contenu.</div>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-1">
+      <div class="col-12 col-xl-5">
+        <div class="detail-section character-admin-dashboard-panel">
+          <div class="character-admin-panel-head">
+            <div>
+              <div class="character-page-kicker mb-1">Synchronisations</div>
+              <h3 class="character-admin-panel-title">Actions disponibles</h3>
+            </div>
+            <span class="character-admin-panel-badge" id="character-admin-sync-running">0 en cours</span>
+          </div>
+          <div class="character-admin-sync-actions" id="character-admin-sync-actions"></div>
+          <div class="character-admin-sync-tasklist" id="character-admin-sync-tasks"></div>
+        </div>
+
+        <div class="detail-section character-admin-dashboard-panel mt-4">
+          <div class="character-admin-panel-head">
+            <div>
+              <div class="character-page-kicker mb-1">Audit images</div>
+              <h3 class="character-admin-panel-title">Assets a completer</h3>
+            </div>
+          </div>
+          <div class="character-admin-subpanel">
+            <div class="character-admin-subpanel-head">
+              <h4>Personnages</h4>
+              <span id="character-admin-images-character-count" class="character-admin-inline-count">0</span>
+            </div>
+            <div id="character-admin-images-characters"></div>
+          </div>
+          <div class="character-admin-subpanel">
+            <div class="character-admin-subpanel-head">
+              <h4>Series Pokemon</h4>
+              <span id="character-admin-images-anime-count" class="character-admin-inline-count">0</span>
+            </div>
+            <div id="character-admin-images-anime"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-7">
+        <div class="detail-section character-admin-dashboard-panel">
+          <div class="character-admin-panel-head">
+            <div>
+              <div class="character-page-kicker mb-1">Traductions</div>
+              <h3 class="character-admin-panel-title">Textes encore a revoir</h3>
+            </div>
+            <span id="character-admin-translation-count" class="character-admin-panel-badge">0</span>
+          </div>
+          <div id="character-admin-translations"></div>
+        </div>
+
+        <div class="detail-section character-admin-dashboard-panel mt-4">
+          <div class="character-admin-panel-head">
+            <div>
+              <div class="character-page-kicker mb-1">Completude</div>
+              <h3 class="character-admin-panel-title">Fiches et regions incompletes</h3>
+            </div>
+          </div>
+          <div class="character-admin-subpanel">
+            <div class="character-admin-subpanel-head">
+              <h4>Personnages a completer</h4>
+              <span id="character-admin-incomplete-character-count" class="character-admin-inline-count">0</span>
+            </div>
+            <div id="character-admin-incomplete-characters"></div>
+          </div>
+          <div class="character-admin-subpanel">
+            <div class="character-admin-subpanel-head">
+              <h4>Regions a verifier</h4>
+              <span id="character-admin-incomplete-region-count" class="character-admin-inline-count">0</span>
+            </div>
+            <div id="character-admin-incomplete-regions"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="character-admin-shell">
+    <aside class="detail-section character-admin-sidebar">
+      <div class="character-admin-sidebar-head">
+        <div>
+          <div class="character-page-kicker mb-1">Selection</div>
+          <h2 class="character-admin-sidebar-title">Catalogue editable</h2>
+        </div>
+        <div class="character-page-count" id="character-admin-count">{{ initial_payload.total }}</div>
+      </div>
+      <div class="character-admin-list" id="character-admin-list">
+        <div class="character-empty-state">
+          <div style="font-weight:800;color:var(--pk-text-soft);margin-bottom:6px">Chargement des fiches</div>
+          <div>La liste des personnages arrive.</div>
+        </div>
+      </div>
+      <div class="character-admin-sidebar-actions">
+        <button id="character-admin-create" type="button" class="filter-btn active character-admin-createbtn">
+          <i class="bi bi-plus-circle me-1"></i>Nouveau personnage
+        </button>
+      </div>
+      <div class="pagination-wrap" id="character-admin-pagination"></div>
+    </aside>
+
+    <section class="character-admin-workspace">
+      <div id="character-admin-empty" class="detail-loading-card">
+        <div class="pokeball-spinner"></div>
+        <h2 style="font-size:1.2rem;font-weight:800;margin:0">Selectionne un personnage</h2>
+        <p style="margin:0;color:var(--pk-text-muted)">La fiche editable apparaitra ici avec son preview et ses informations en base.</p>
+      </div>
+
+      <div id="character-admin-editor" style="display:none">
+        <div class="detail-section character-admin-preview" id="character-admin-preview"></div>
+
+        <form id="character-admin-form" class="character-admin-form">
+          <div class="detail-section character-admin-savebar">
+            <div>
+              <div class="character-page-kicker mb-1">Edition</div>
+              <div id="character-admin-savecopy" class="character-admin-savecopy">Les modifications sont enregistrees directement dans PostgreSQL.</div>
+            </div>
+            <div class="character-admin-saveactions">
+              <span id="character-admin-status" class="character-admin-status">Aucune modification</span>
+              <button id="character-admin-reset" type="button" class="filter-btn character-admin-secondarybtn">Reinitialiser</button>
+              <button id="character-admin-delete" type="button" class="filter-btn character-admin-deletebtn">Supprimer</button>
+              <button type="submit" class="filter-btn active character-admin-savebtn">Enregistrer</button>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-xl-6">
+              <div class="detail-section">
+                <h3>Identite</h3>
+                <div class="character-admin-field-grid">
+                  <label class="character-admin-field">
+                    <span>Nom interne</span>
+                    <input id="character-admin-name" type="text" placeholder="ex: Cynthia">
+                  </label>
+                  <label class="character-admin-field">
+                    <span>Slug</span>
+                    <input id="character-admin-slug" type="text" placeholder="ex: cynthia">
+                  </label>
+                  <label class="character-admin-field">
+                    <span>Nom affiche</span>
+                    <input id="character-admin-display-name" type="text">
+                  </label>
+                  <label class="character-admin-field">
+                    <span>Role</span>
+                    <select id="character-admin-role-select">
+                      <option value="">Aucun role</option>
+                      {% for role in role_filters %}
+                      <option value="{{ role.slug }}">{{ role.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                  <label class="character-admin-field">
+                    <span>Region</span>
+                    <select id="character-admin-region-select">
+                      <option value="">Aucune region</option>
+                      {% for region in region_filters %}
+                      <option value="{{ region.slug }}">{{ region.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                  <label class="character-admin-field">
+                    <span>Genre</span>
+                    <input id="character-admin-gender" type="text">
+                  </label>
+                  <label class="character-admin-field">
+                    <span>Age</span>
+                    <input id="character-admin-age" type="number" min="0" step="1">
+                  </label>
+                  <label class="character-admin-field">
+                    <span>Origine</span>
+                    <input id="character-admin-hometown" type="text">
+                  </label>
+                  <label class="character-admin-field">
+                    <span>Premiere apparition</span>
+                    <input id="character-admin-first-appearance" type="text">
+                  </label>
+                  <label class="character-admin-field character-admin-field-full">
+                    <span>Pokemon signature (slug ou numero)</span>
+                    <input id="character-admin-signature-pokemon" type="text" placeholder="ex: garchomp ou 445">
+                  </label>
+                </div>
+                <div class="character-admin-boolean-row">
+                  <label class="character-admin-toggle"><input id="character-admin-games" type="checkbox"> <span>Jeux</span></label>
+                  <label class="character-admin-toggle"><input id="character-admin-anime" type="checkbox"> <span>Anime</span></label>
+                  <label class="character-admin-toggle"><input id="character-admin-manga" type="checkbox"> <span>Manga</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-xl-6">
+              <div class="detail-section">
+                <h3>Assets et source</h3>
+                <div class="character-admin-field-grid">
+                  <label class="character-admin-field character-admin-field-full">
+                    <span>Image distante</span>
+                    <input id="character-admin-image-url" type="text">
+                  </label>
+                  <label class="character-admin-field character-admin-field-full">
+                    <span>Artwork distant</span>
+                    <input id="character-admin-artwork-url" type="text">
+                  </label>
+                  <label class="character-admin-field character-admin-field-full">
+                    <span>Image locale</span>
+                    <input id="character-admin-image-local" type="text" readonly>
+                  </label>
+                  <label class="character-admin-field character-admin-field-full">
+                    <span>Artwork local</span>
+                    <input id="character-admin-artwork-local" type="text" readonly>
+                  </label>
+                </div>
+                <div class="character-admin-sourcebox" id="character-admin-sourcebox"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Textes</h3>
+            <div class="character-admin-field-grid">
+              <label class="character-admin-field character-admin-field-full">
+                <span>Description</span>
+                <textarea id="character-admin-description" rows="4"></textarea>
+              </label>
+              <label class="character-admin-field">
+                <span>Personnalite</span>
+                <textarea id="character-admin-personality" rows="6"></textarea>
+              </label>
+              <label class="character-admin-field">
+                <span>Apparence</span>
+                <textarea id="character-admin-appearance" rows="6"></textarea>
+              </label>
+              <label class="character-admin-field character-admin-field-full">
+                <span>Biographie</span>
+                <textarea id="character-admin-biography" rows="8"></textarea>
+              </label>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h3>Alias et citations</h3>
+            <div class="character-admin-field-grid">
+              <label class="character-admin-field">
+                <span>Alias (une ligne par alias)</span>
+                <textarea id="character-admin-aliases" rows="8" placeholder="Championne Cynthia"></textarea>
+              </label>
+              <label class="character-admin-field">
+                <span>Citations (une ligne par citation, optionnel: Source :: Citation)</span>
+                <textarea id="character-admin-quotes" rows="8" placeholder="Pokemon Diamant :: Le savoir ouvre toujours une nouvelle route."></textarea>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.body.classList.add('pokedex-clone-page');
+window.__CHARACTER_ADMIN_INITIAL_PAYLOAD__ = {{ initial_payload|tojson }};
+window.__CHARACTER_ADMIN_INITIAL_CONTENT_DASHBOARD__ = {{ initial_content_dashboard|tojson }};
+window.__CHARACTER_ADMIN_INITIAL_SLUG__ = {{ initial_character_slug|tojson }};
+</script>
+<script src="/static/js/character_admin.js"></script>
+{% endblock %}

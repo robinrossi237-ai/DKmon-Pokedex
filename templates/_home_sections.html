@@ -1,0 +1,319 @@
+{# =====================================================================
+   Sections éditoriales de l'accueil — une mise en scène par mécanique
+   Importé avec contexte : {% import "_home_sections.html" as hs with context %}
+   ===================================================================== #}
+
+{% macro types(list) -%}
+{% for t in list %}<span class="type-badge type-{{ t }}">{{ fr_types.get(t, t|capitalize) }}</span>{% endfor %}
+{%- endmacro %}
+
+{% macro meters(dm) -%}
+{%- set m = (dm or 0) / 10 -%}
+{{ ('%.0f' % m) if m == m|round else ('%.1f' % m) }}
+{%- endmacro %}
+
+{% macro actions(f) -%}
+<div class="hx-actions">
+  {% if f.browse_url %}<a href="{{ f.browse_url }}" class="dk-btn">{{ f.browse_label }} <i class="bi bi-arrow-right dk-arrow"></i></a>{% endif %}
+  {% if f.action_url %}<a href="{{ f.action_url }}" class="dk-btn">{{ f.action_label }} <i class="bi bi-arrow-right dk-arrow"></i></a>{% endif %}
+  {% if f.source_url %}<a href="{{ f.source_url }}" class="dk-link" target="_blank" rel="noopener noreferrer">{{ f.source_label }} <i class="bi bi-arrow-up-right dk-arrow"></i></a>{% endif %}
+</div>
+{%- endmacro %}
+
+
+{# ---------------------------------------------------------------- MÉGA #}
+{% macro mega(f) -%}
+{% set p = f.pokemon %}
+<section class="hx hx-mega" style="--accent:{{ f.accent or '#8b5cf6' }}">
+  <div class="dk-container hx-grid">
+    <div class="hx-stage hx-mega__stage reveal reveal--left">
+      <div class="hx-mega__ring" aria-hidden="true"></div>
+      {% if f.base %}
+      <div class="hx-compare" data-compare style="--pos:50%">
+        <img class="hx-compare__img" src="{{ f.base.image }}" alt="{{ f.base.display_name }}" loading="lazy">
+        <div class="hx-compare__top"><img class="hx-compare__img" src="{{ p.image }}" alt="{{ p.display_name }}" loading="lazy"></div>
+        <div class="hx-compare__line" aria-hidden="true"><span><i class="bi bi-chevron-left"></i><i class="bi bi-chevron-right"></i></span></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Comparer {{ f.base.display_name }} et {{ p.display_name }}">
+        <span class="hx-compare__label is-left">{{ f.base.display_name }}</span>
+        <span class="hx-compare__label is-right">{{ p.display_name }}</span>
+      </div>
+      <p class="hx-hint"><i class="bi bi-arrows"></i> Fais glisser pour déclencher la Méga-Évolution</p>
+      {% else %}
+      <a href="{{ p.link }}" class="hx-solo"><img src="{{ p.image }}" alt="{{ p.display_name }}" loading="lazy"></a>
+      {% endif %}
+    </div>
+
+    <div class="hx-copy reveal reveal--right">
+      <div class="hx-mega__head">
+        <div class="dk-kicker">{{ f.eyebrow }}</div>
+        {% if f.emblem %}<img src="{{ f.emblem }}" alt="" class="hx-mega__emblem" loading="lazy" onerror="this.remove()">{% endif %}
+      </div>
+      <h2>{{ f.title }}</h2>
+      <p>{{ f.summary_html | safe }}</p>
+      <p>{{ f.body_html | safe }}</p>
+
+      <div class="hx-power">
+        <div class="hx-power__head">
+          <a href="{{ p.link }}" class="hx-power__name">{{ p.display_name }}</a>
+          <span class="hx-power__types">{{ types(p.types) }}</span>
+        </div>
+        {% if f.base and f.base.total and p.total %}
+        {% set gain = (p.total or 0) - (f.base.total or 0) %}
+        <div class="dk-skill"><div class="dk-skill__head"><span>{{ f.base.display_name }}</span><span>{{ f.base.total }}</span></div><div class="dk-skill__bar"><span style="--w:{{ [f.base.total / 8, 100]|min }}%;background:rgba(255,255,255,.45)"></span></div></div>
+        <div class="dk-skill"><div class="dk-skill__head"><span>{{ p.display_name }}</span><span>{{ p.total }}{% if gain > 0 %} <em class="hx-gain">+{{ gain }}</em>{% endif %}</span></div><div class="dk-skill__bar"><span style="--w:{{ [p.total / 8, 100]|min }}%"></span></div></div>
+        {% endif %}
+      </div>
+      {{ actions(f) }}
+    </div>
+  </div>
+</section>
+{%- endmacro %}
+
+
+{# ------------------------------------------------------------- GIGAMAX #}
+{% macro gmax(f) -%}
+{% set p = f.pokemon %}
+<section class="hx hx-gmax">
+  <div class="hx-gmax__clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="hx-gmax__word" aria-hidden="true">GIGAMAX</div>
+  <div class="dk-container hx-grid hx-grid--rev">
+    <div class="hx-copy reveal reveal--left">
+      <div class="dk-kicker">{{ f.eyebrow }}</div>
+      <h2>{{ f.title }}</h2>
+      <p>{{ f.summary_html | safe }}</p>
+      <p>{{ f.body_html | safe }}</p>
+
+      {% if p.height %}
+      {% set gm = (p.height or 0) / 10 %}
+      <div class="hx-scale">
+        <div class="hx-scale__big">
+          <strong data-count="{{ gm }}" data-decimals="{{ 0 if gm == gm|round else 1 }}">0</strong><span>m</span>
+          {% if f.base and f.base.height %}<em>×{{ ((p.height or 0) / f.base.height)|round|int }} plus grand</em>{% endif %}
+        </div>
+        {% if f.base and f.base.height %}
+        <div class="dk-skill"><div class="dk-skill__head"><span>{{ f.base.display_name }}</span><span>{{ meters(f.base.height) }} m</span></div><div class="dk-skill__bar"><span style="--w:{{ [[f.base.height / p.height * 100, 3]|max, 100]|min }}%;background:rgba(255,255,255,.5)"></span></div></div>
+        {% endif %}
+        <div class="dk-skill"><div class="dk-skill__head"><span>{{ p.display_name }}</span><span>{{ meters(p.height) }} m</span></div><div class="dk-skill__bar"><span style="--w:100%"></span></div></div>
+      </div>
+      {% endif %}
+      {{ actions(f) }}
+    </div>
+
+    <a href="{{ p.link }}" class="hx-stage hx-gmax__stage reveal reveal--zoom" aria-label="{{ p.display_name }}">
+      <span class="hx-gmax__aura" aria-hidden="true"></span>
+      <img src="{{ p.image }}" alt="{{ p.display_name }}" class="hx-gmax__giant" loading="lazy">
+      <span class="hx-gmax__tag"><b>{{ p.number_label }}</b>{{ p.display_name }}</span>
+    </a>
+  </div>
+</section>
+{%- endmacro %}
+
+
+{# --------------------------------------------------------------- ALOLA #}
+{% macro alola(f) -%}
+{% set p = f.pokemon %}
+<section class="hx hx-alola">
+  <div class="hx-alola__sun" aria-hidden="true"></div>
+  <div class="dk-container hx-grid">
+    <div class="hx-stage hx-alola__stage reveal reveal--left">
+      {% if f.base %}
+      <a href="{{ f.base.link }}" class="hx-polaroid is-back">
+        <img src="{{ f.base.image }}" alt="{{ f.base.display_name }}" loading="lazy">
+        <span>{{ f.base.display_name }}</span>
+      </a>
+      {% endif %}
+      <a href="{{ p.link }}" class="hx-polaroid is-front">
+        <img src="{{ p.image }}" alt="{{ p.display_name }}" loading="lazy">
+        <span>{{ p.display_name }}</span>
+      </a>
+      <div class="hx-stamp" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><defs><path id="hx-stamp-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"></path></defs><text><textPath href="#hx-stamp-path">ALOLA ✦ FORME RÉGIONALE ✦ </textPath></text></svg>
+        <i class="fa-solid fa-sun"></i>
+      </div>
+    </div>
+
+    <div class="hx-copy reveal reveal--right">
+      <div class="dk-kicker">{{ f.eyebrow }}</div>
+      <h2>{{ f.title }}</h2>
+      <p>{{ f.summary_html | safe }}</p>
+      <p>{{ f.body_html | safe }}</p>
+      {% if f.base %}
+      <div class="hx-morph">
+        <div class="hx-morph__side">
+          <img src="{{ f.base.image }}" alt="" loading="lazy">
+          <div><small>Forme classique</small><div>{{ types(f.base.types) }}</div></div>
+        </div>
+        <i class="bi bi-arrow-right hx-morph__arrow"></i>
+        <div class="hx-morph__side is-new">
+          <img src="{{ p.image }}" alt="" loading="lazy">
+          <div><small>Forme d'Alola</small><div>{{ types(p.types) }}</div></div>
+        </div>
+      </div>
+      {% endif %}
+      {{ actions(f) }}
+    </div>
+  </div>
+  <svg class="hx-alola__wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C240,80 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"></path></svg>
+</section>
+{%- endmacro %}
+
+
+{# -------------------------------------------------------------- PALDEA #}
+{% macro paldea(f) -%}
+{% set p = f.pokemon %}
+<section class="hx hx-paldea">
+  <div class="hx-paldea__sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="dk-container hx-grid">
+    <a href="{{ p.link }}" class="hx-stage hx-paldea__stage reveal reveal--zoom" aria-label="{{ p.display_name }}">
+      <span class="hx-crystal" aria-hidden="true"><span></span></span>
+      <img src="{{ p.image }}" alt="{{ p.display_name }}" class="hx-paldea__img" loading="lazy">
+      <span class="hx-paldea__tag"><b>{{ p.number_label }}</b>{{ p.display_name }}<span>{{ types(p.types) }}</span></span>
+    </a>
+    <div class="hx-copy reveal reveal--right">
+      <div class="dk-kicker">{{ f.eyebrow }}</div>
+      <h2>{{ f.title }}</h2>
+      <p>{{ f.summary_html | safe }}</p>
+      <p>{{ f.body_html | safe }}</p>
+      <div class="hx-chips">
+        <span><i class="fa-solid fa-gem"></i>Téracristal</span>
+        <span><i class="fa-solid fa-hourglass-half"></i>Pokémon Paradoxe</span>
+        <span><i class="fa-solid fa-mountain-sun"></i>Monde ouvert</span>
+      </div>
+      {{ actions(f) }}
+    </div>
+  </div>
+</section>
+{%- endmacro %}
+
+
+{# ------------------------------------------------ ARTICLE LÉGENDAIRE #}
+{% macro legend(f) -%}
+{% set p = f.pokemon %}
+<section class="hx hx-legend" style="--accent:{{ f.accent or '#d97706' }}">
+  <div class="hx-legend__num" aria-hidden="true">{{ p.number_label }}</div>
+  <div class="dk-container hx-grid">
+    <a href="{{ p.link }}" class="hx-stage hx-legend__stage reveal reveal--left">
+      <span class="hx-legend__halo" aria-hidden="true"></span>
+      <img src="{{ p.image }}" alt="{{ p.display_name }}" loading="lazy">
+      <span class="hx-legend__name">{{ p.display_name }}<span>{{ types(p.types) }}</span></span>
+    </a>
+    <article class="hx-copy hx-legend__copy reveal reveal--right">
+      <div class="hx-meta">
+        <span class="dk-kicker" style="margin:0">{{ f.title }}</span>
+        {% if p.region %}<span>{{ p.region }}</span>{% endif %}
+        {% if p.generation_label %}<span>{{ p.generation_label }}</span>{% endif %}
+        <span><i class="bi bi-clock"></i> 2 min</span>
+      </div>
+      <h2>{{ p.display_name }}, <em>la légende du jour</em></h2>
+      <p class="hx-dropcap">{{ f.body_html | safe }}</p>
+      <p>{{ f.summary_html | safe }}</p>
+      <div class="hx-tiles">
+        {% if p.total %}<div><strong data-count="{{ p.total }}">0</strong><span>Total des stats</span></div>{% endif %}
+        {% if p.height %}<div><strong>{{ meters(p.height) }}<small> m</small></strong><span>Taille</span></div>{% endif %}
+        {% if p.weight %}<div><strong>{{ meters(p.weight) }}<small> kg</small></strong><span>Poids</span></div>{% endif %}
+      </div>
+      {% if f.quote_html %}
+      <blockquote class="hx-quote"><p>{{ f.quote_html }}</p><cite>Pokédex</cite></blockquote>
+      {% endif %}
+      {{ actions(f) }}
+    </article>
+  </div>
+</section>
+{%- endmacro %}
+
+
+{# --------------------------------------------- MAÎTRE : CARTE DRESSEUR #}
+{% macro master(m) -%}
+{% set sig = m.signature_pokemon %}
+<section class="hx hx-master" style="--accent:{{ m.accent or '#4f46e5' }}">
+  <div class="dk-container hx-grid">
+    <div class="hx-stage hx-master__stage reveal reveal--left">
+      <a href="{{ m.action_url }}" class="hx-card" data-tilt>
+        <span class="hx-card__top"><span>{{ m.region_label }}</span><span>{{ m.role }}</span></span>
+        <span class="hx-card__art">
+          {% set fallback = sig.image if sig and sig.image else '' %}
+          {% if m.character_image or fallback %}<img src="{{ m.character_image or fallback }}" alt="{{ m.display_name }}" loading="lazy"{% if fallback %} data-fallback="{{ fallback }}"{% endif %} onerror="if(this.dataset.fallback&&this.src.indexOf(this.dataset.fallback)<0){this.src=this.dataset.fallback;this.classList.add('is-fallback')}else{this.style.opacity='0'}">{% endif %}
+        </span>
+        <span class="hx-card__name">{{ m.display_name }}</span>
+        {% if sig %}
+        <span class="hx-card__sig">
+          {% if sig.image %}<img src="{{ sig.image }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+          <span><small>Pokémon signature</small><b>{{ sig.display_name }}</b>
+            <span>{% for t in sig.types %}<span class="type-badge type-{{ t.name }}">{{ t.label }}</span>{% endfor %}</span>
+          </span>
+        </span>
+        {% endif %}
+        <span class="hx-card__foil" aria-hidden="true"></span>
+      </a>
+    </div>
+    <div class="hx-copy reveal reveal--right">
+      <div class="dk-kicker">{{ m.eyebrow }}</div>
+      <h2>{{ m.title }}</h2>
+      <p>{{ m.summary_html | safe }}</p>
+      <p>{{ m.body_html | safe }}</p>
+      {{ actions(m) }}
+    </div>
+  </div>
+</section>
+{%- endmacro %}
+
+
+{# ------------------------------------------------------------- RÉGIONS #}
+{% macro regions(list) -%}
+<section class="hx-regions" data-regions data-duration="6500">
+  <div class="hx-regions__bgs" aria-hidden="true">
+    {% for r in list %}
+    <div class="hx-regions__bg{% if loop.first %} is-active{% endif %}" style="--accent:{{ r.color }};{% if r.hero_image %}background-image:url('{{ r.hero_image }}'){% endif %}"></div>
+    {% endfor %}
+  </div>
+  <div class="dk-container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">Carnet de voyage</div>
+        <h2>Explorer les <em>régions</em></h2>
+        <p>Neuf régions, neuf aventures : starters, identité et légendes de chacune.</p>
+      </div>
+      <a href="/regions" class="dk-link">Voir toutes <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+    </div>
+
+    <div class="hx-regions__stage">
+      {% for r in list %}
+      <article class="hx-region{% if loop.first %} is-active{% endif %}" data-region style="--accent:{{ r.color }}" aria-hidden="{{ 'false' if loop.first else 'true' }}">
+        <div class="hx-region__copy">
+          <div class="hx-region__gen"><span>{{ '%02d' % loop.index }}</span> Génération {{ r.generation }}</div>
+          <h3 class="hx-region__name">{{ r.name }}</h3>
+          <p class="hx-region__headline">{{ r.headline }}</p>
+          <p class="hx-region__summary">{{ r.summary }}</p>
+          <div class="hx-region__starters">
+            {% for s in r.starters[:3] %}
+            <a href="{{ s.link }}" title="{{ s.name }}" style="--i:{{ loop.index0 }}"><img src="{{ s.image }}" alt="{{ s.name }}" loading="lazy" onerror="this.remove()"></a>
+            {% endfor %}
+            <small>Starters</small>
+          </div>
+          <div class="hx-actions">
+            <a href="{{ r.detail_link }}" class="dk-btn">Voir {{ r.name }} <i class="bi bi-arrow-right dk-arrow"></i></a>
+            <a href="{{ r.pokedex_link }}" class="dk-link">Ses Pokémon <i class="bi bi-arrow-up-right dk-arrow"></i></a>
+          </div>
+        </div>
+        <a href="{{ r.detail_link }}" class="hx-region__visual" tabindex="-1">
+          {% if r.hero_image %}
+          <img src="{{ r.hero_image }}" alt="{{ r.name }}" class="hx-region__map" loading="lazy">
+          {% else %}
+          <span class="hx-region__fallback">{{ r.name }}</span>
+          {% endif %}
+          {% if r.generation_logo %}<img src="{{ r.generation_logo }}" alt="Génération {{ r.generation }}" class="hx-region__logo" loading="lazy" onerror="this.remove()">{% endif %}
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="hx-regions__timeline" role="tablist" aria-label="Régions" style="--n:{{ list|length }}">
+      {% for r in list %}
+      <button type="button" role="tab" class="{% if loop.first %}is-active{% endif %}" style="--accent:{{ r.color }}" aria-selected="{{ 'true' if loop.first else 'false' }}">
+        <span>Gén. {{ r.generation }}</span><strong>{{ r.name }}</strong><i><b></b></i>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{%- endmacro %}
