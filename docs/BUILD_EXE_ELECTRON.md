@@ -19,7 +19,7 @@ DKmon est un Pokédex francophone : **Flask (Python 3.13) + PostgreSQL**, rendu 
 | Config / env | `config.py` | `bootstrap_env()` lit `.env` et construit `DATABASE_URL` à partir de `PG*`. |
 | Données hors ligne | `data/` (~136 Mo), `static/` (~417 Mo) | Images, cris, JSON : **tout est déjà local**. |
 | Mode hors ligne | `DKMON_OFFLINE=1` (défaut) | `http_get` lève `OfflineModeError` ; aucune requête Internet. |
-| Healthcheck | `GET /healthz` | Renvoie 200 quand le serveur est prêt. |
+| Healthcheck | `GET /api/healthz` | Renvoie 200 quand le serveur est prêt. |
 | Tests | `tests/` | `python -m pytest -q` : **40 tests doivent passer**. |
 
 Outils disponibles sur la machine : Python 3.13.1 (SQLite 3.45.3 intégré), Node.js 24, npm 11.
@@ -30,7 +30,7 @@ Outils disponibles sur la machine : Python 3.13.1 (SQLite 3.45.3 intégré), Nod
 
 ```
 DKmon.exe (Electron)
- ├─ main.js : démarre le serveur caché, attend /healthz, ouvre la fenêtre
+ ├─ main.js : démarre le serveur caché, attend /api/healthz, ouvre la fenêtre
  ├─ preload.js : expose minimize / maximize / close à la barre de titre
  └─ resources/
      ├─ server/dkmon-server.exe   ← Flask empaqueté par PyInstaller (--onedir)
@@ -356,7 +356,7 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="dkmon-server",
 coll = COLLECT(exe, a.binaries, a.datas, name="dkmon-server")
 ```
 - **`console=False`** : aucune fenêtre noire. Pour déboguer, passer temporairement à `True`.
-- Avant de lancer le build, copie `data/dkmon.db` vers `data/dkmon-seed.db`, et exclus du build `data/dkmon.db` ainsi que les fichiers bruts inutiles à l'exécution (par exemple `data/bulbapedia/*/raw` s'ils existent). Vérifie d'abord ce que le code lit réellement.
+- Avant de lancer le build, génère `data/dkmon-seed.db` avec `python scripts/build_seed_db.py` (base allégée : 343 Mo au lieu de 718), et exclus du build `data/dkmon.db` ainsi que les fichiers bruts inutiles à l'exécution (par exemple `data/bulbapedia/*/raw` s'ils existent). Vérifie d'abord ce que le code lit réellement.
 - Commande : `pyinstaller dkmon-server.spec --noconfirm --clean` produit `dist/dkmon-server/dkmon-server.exe`.
 
 ### ✅ Validation phase 3
@@ -396,7 +396,7 @@ desktop/
    - chemin : `app.isPackaged ? path.join(process.resourcesPath, 'server', 'dkmon-server.exe') : '../dist/dkmon-server/dkmon-server.exe'` ;
    - `spawn(exe, [], { env: { ...process.env, DKMON_USER_DATA: app.getPath('userData'), DKMON_DESKTOP: '1' }, windowsHide: true })` ;
    - lire `stdout` jusqu'à `DKMON_READY port=(\d+)` ;
-   - puis interroger `http://127.0.0.1:<port>/healthz` toutes les 300 ms jusqu'à recevoir 200 (au plus 60 s, sinon boîte de dialogue d'erreur avec le chemin du log).
+   - puis interroger `http://127.0.0.1:<port>/api/healthz` toutes les 300 ms jusqu'à recevoir 200 (au plus 60 s, sinon boîte de dialogue d'erreur avec le chemin du log).
 4. **Fenêtre principale personnalisée :**
    ```js
    const state = windowStateKeeper({ defaultWidth: 1360, defaultHeight: 860 });
@@ -486,8 +486,14 @@ Le serveur passe par **`extraResources`** (hors de l'archive asar) : un `.exe` n
 Crée `build_exe.ps1` à la racine pour que tout se fasse en une commande :
 ```powershell
 $ErrorActionPreference = "Stop"
-# 1. Base de départ
-Copy-Item data\dkmon.db data\dkmon-seed.db -Force
+# 0. Temporaires et caches sur D: (C: presque plein)
+New-Item -ItemType Directory -Force D:\build-tmp | Out-Null
+$env:TEMP = "D:\build-tmp"; $env:TMP = "D:\build-tmp"
+$env:npm_config_cache = "D:\build-tmp\npm-cache"
+$env:ELECTRON_CACHE = "D:\build-tmp\electron-cache"
+$env:ELECTRON_BUILDER_CACHE = "D:\build-tmp\electron-builder-cache"
+# 1. Base de départ allégée (HTML brut retiré, doublon pokemon_cache vidé)
+.\.venv-build\Scripts\python.exe scripts\build_seed_db.py
 # 2. Serveur Python
 .\.venv-build\Scripts\pyinstaller.exe dkmon-server.spec --noconfirm --clean
 # 3. Installateur Electron

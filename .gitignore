@@ -36,3 +36,10 @@ posters/
 *.mp3
 *.ogg
 *.wav
+
+# Build de l exe
+build/
+dist/
+.venv-build/
+desktop/node_modules/
+desktop/release/

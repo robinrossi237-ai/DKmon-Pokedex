@@ -8,6 +8,7 @@ from config import get_region_metadata
 from database import (
     get_all_cached_pokemon,
     get_cached_evolution_chain,
+    DB_ENGINE,
     get_database_diagnostics,
     set_cached_evolution_chain,
 )
@@ -101,7 +102,7 @@ def healthz():
     payload = {
         'status': 'ok' if diagnostics.get('ok') else 'degraded',
         'service': 'DKmon',
-        'source': 'postgresql',
+        'source': DB_ENGINE,
         'database': diagnostics,
         'pokemon_count': diagnostics.get('tables', {}).get('pokemon', 0),
     }
