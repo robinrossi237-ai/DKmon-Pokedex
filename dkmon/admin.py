@@ -8,6 +8,7 @@ import unicodedata
 from datetime import datetime
 from time import time
 from database import (
+    DB_ENGINE,
     get_conn,
     get_database_diagnostics,
 )
@@ -29,6 +30,9 @@ from .characters import (
 from .regions import (
     get_region_hero_image,
 )
+
+FR_COLLATION = " COLLATE FR" if DB_ENGINE == "sqlite" else ""
+
 
 ADMIN_CONTENT_SYNC_TASKS = {}
 ADMIN_CONTENT_SYNC_LOCK = threading.Lock()
@@ -133,11 +137,11 @@ def fetch_character_admin_payload(slug):
                 character_id = row['id']
 
                 cur.execute(
-                    """
+                    f"""
                     SELECT alias, locale, alias_kind
                     FROM character_aliases
                     WHERE character_id = %s
-                    ORDER BY alias
+                    ORDER BY alias{FR_COLLATION}
                     """,
                     (character_id,),
                 )
@@ -761,7 +765,7 @@ def build_admin_content_dashboard_payload(limit=8):
         with get_conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    """
+                    f"""
                     SELECT
                         c.slug,
                         c.name,
@@ -799,13 +803,13 @@ def build_admin_content_dashboard_payload(limit=8):
                         ORDER BY (cs.updated_at IS NULL), cs.updated_at DESC, cs.id DESC
                         LIMIT 1
                     )
-                    ORDER BY COALESCE(c.display_name, c.name), c.slug
+                    ORDER BY COALESCE(c.display_name, c.name){FR_COLLATION}, c.slug{FR_COLLATION}
                     """
                 )
                 character_rows = [dict(row) for row in cur.fetchall()]
 
                 cur.execute(
-                    """
+                    f"""
                     SELECT
                         mal_id,
                         COALESCE(display_title, title) AS display_title,
@@ -814,7 +818,7 @@ def build_admin_content_dashboard_payload(limit=8):
                         image_url,
                         image_local_path
                     FROM pokemon_anime_series
-                    ORDER BY COALESCE(year_sort, 9999), COALESCE(display_title, title), mal_id
+                    ORDER BY COALESCE(year_sort, 9999), COALESCE(display_title, title){FR_COLLATION}, mal_id
                     """
                 )
                 anime_rows = [dict(row) for row in cur.fetchall()]

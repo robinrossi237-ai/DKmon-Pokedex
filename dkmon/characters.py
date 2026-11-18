@@ -24,6 +24,8 @@ from .pokemon import (
     get_generation_logo_path,
 )
 
+FR_COLLATION = " COLLATE FR" if DB_ENGINE == "sqlite" else ""
+
 
 def _placeholders(count):
     marker = "?" if DB_ENGINE == "sqlite" else "%s"
@@ -654,12 +656,12 @@ def get_character_filter_options():
         with get_conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    """
+                    f"""
                     SELECT cr.slug, cr.name, COUNT(*) AS total
                     FROM characters c
                     JOIN character_roles cr ON cr.id = c.role_id
                     GROUP BY cr.slug, cr.name
-                    ORDER BY COUNT(*) DESC, cr.name
+                    ORDER BY COUNT(*) DESC, cr.name{FR_COLLATION}
                     """
                 )
                 role_totals = {}
@@ -693,12 +695,12 @@ def get_character_filter_options():
                 )
 
                 cur.execute(
-                    """
+                    f"""
                     SELECT rg.slug, rg.name, COUNT(*) AS total, COALESCE(rg.sort_order, 999) AS sort_order
                     FROM characters c
                     JOIN regions rg ON rg.id = c.region_id
                     GROUP BY rg.slug, rg.name, rg.sort_order
-                    ORDER BY COALESCE(rg.sort_order, 999), rg.name
+                    ORDER BY COALESCE(rg.sort_order, 999), rg.name{FR_COLLATION}
                     """
                 )
                 region_filters = [dict(row) for row in cur.fetchall()]
@@ -785,11 +787,12 @@ def build_character_catalog_payload(args):
         where_clauses.append("c.signature_pokemon_id IS NOT NULL")
 
     where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+    display_name_order = f"COALESCE(c.display_name, c.name){FR_COLLATION}"
     order_sql_map = {
-        'name': "COALESCE(c.display_name, c.name), c.slug",
-        'role': "COALESCE(cr.name, ''), COALESCE(c.display_name, c.name), c.slug",
-        'region': "COALESCE(rg.sort_order, 999), COALESCE(c.display_name, c.name), c.slug",
-        'teams': "COALESCE(team_counts.team_count, 0) DESC, COALESCE(c.display_name, c.name), c.slug",
+        'name': f"{display_name_order}, c.slug{FR_COLLATION}",
+        'role': f"COALESCE(cr.name, ''){FR_COLLATION}, {display_name_order}, c.slug{FR_COLLATION}",
+        'region': f"COALESCE(rg.sort_order, 999), {display_name_order}, c.slug{FR_COLLATION}",
+        'teams': f"COALESCE(team_counts.team_count, 0) DESC, {display_name_order}, c.slug{FR_COLLATION}",
     }
     order_sql = order_sql_map.get(sort, order_sql_map['name'])
 
@@ -1090,11 +1093,11 @@ def fetch_character_detail_payload(slug):
                 character_id = row['id']
 
                 cur.execute(
-                    """
+                    f"""
                     SELECT alias, locale, alias_kind
                     FROM character_aliases
                     WHERE character_id = %s
-                    ORDER BY alias
+                    ORDER BY alias{FR_COLLATION}
                     """,
                     (character_id,),
                 )
@@ -1112,7 +1115,7 @@ def fetch_character_detail_payload(slug):
                 quotes = [dict(item) for item in cur.fetchall()]
 
                 cur.execute(
-                    """
+                    f"""
                     SELECT
                         id,
                         team_key,
@@ -1126,9 +1129,9 @@ def fetch_character_detail_payload(slug):
                     FROM character_teams
                     WHERE character_id = %s
                     ORDER BY
-                        COALESCE(game_label, ''),
-                        COALESCE(battle_label, ''),
-                        COALESCE(location_label, ''),
+                        COALESCE(game_label, ''){FR_COLLATION},
+                        COALESCE(battle_label, ''){FR_COLLATION},
+                        COALESCE(location_label, ''){FR_COLLATION},
                         id
                     """,
                     (character_id,),
@@ -1415,7 +1418,7 @@ def build_character_search_results(query, limit=6):
                             WHERE ca.character_id = c.id
                               AND unaccent(ca.alias) ILIKE unaccent(%s)
                         )
-                    ORDER BY rank_order, COALESCE(team_counts.team_count, 0) DESC, COALESCE(c.display_name, c.name)
+                    ORDER BY rank_order, COALESCE(team_counts.team_count, 0) DESC, COALESCE(c.display_name, c.name){FR_COLLATION}
                     LIMIT %s
                     """,
                     (q, q, q, pattern, pattern, pattern, pattern, limit),

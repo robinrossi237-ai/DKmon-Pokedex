@@ -108,6 +108,10 @@ class CompatConnection:
         )
         self._conn.row_factory = sqlite3.Row
         self._conn.create_function("unaccent", 1, _unaccent, deterministic=True)
+        self._conn.create_collation(
+            "FR",
+            lambda a, b: (_unaccent(a) > _unaccent(b)) - (_unaccent(a) < _unaccent(b)),
+        )
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA foreign_keys=ON")
 

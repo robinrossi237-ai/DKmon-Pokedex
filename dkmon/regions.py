@@ -4,6 +4,7 @@ import os
 from time import time
 from urllib.parse import quote
 from database import (
+    DB_ENGINE,
     get_cached_pokemon,
     get_conn,
 )
@@ -25,6 +26,9 @@ from .pokemon import (
 from .characters import (
     build_character_card_from_row,
 )
+
+FR_COLLATION = " COLLATE FR" if DB_ENGINE == "sqlite" else ""
+
 
 # ─── PAGE ROUTES ────────────────────────────────────────────────────────────
 
@@ -132,7 +136,7 @@ def build_region_character_spotlights(region_slug, limit=6):
         with get_conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    """
+                    f"""
                     SELECT
                         c.slug,
                         c.name,
@@ -192,8 +196,8 @@ def build_region_character_spotlights(region_slug, limit=6):
                             ELSE 7
                         END,
                         COALESCE(team_counts.team_count, 0) DESC,
-                        COALESCE(c.display_name, c.name),
-                        c.slug
+                        COALESCE(c.display_name, c.name){FR_COLLATION},
+                        c.slug{FR_COLLATION}
                     LIMIT %s
                     """,
                     (region_key, limit),
