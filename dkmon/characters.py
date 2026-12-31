@@ -16,6 +16,9 @@ from .core import (
     truncate_copy,
 )
 from .constants import (
+    CHARACTER_NAME_FR_EXCLUDED_SLUGS,
+    CHARACTER_NAMES_FR,
+    CHARACTER_QUALIFIERS_FR,
     FR_TYPE_NAMES,
     TYPE_COLORS,
 )
@@ -340,6 +343,22 @@ def localize_character_location(value):
     return localized
 
 
+_CHARACTER_NAME_QUALIFIER = re.compile(r"^(.*?)\s*\(([^)]*)\)$")
+
+
+def localize_character_name(name, slug=''):
+    """Nom français officiel s'il est connu : « Misty (anime) » -> « Ondine (anime) »."""
+    text = str(name or '').strip()
+    if not text or str(slug or '').strip().lower() in CHARACTER_NAME_FR_EXCLUDED_SLUGS:
+        return text
+    match = _CHARACTER_NAME_QUALIFIER.match(text)
+    base, qualifier = (match.group(1), match.group(2)) if match else (text, '')
+    localized = CHARACTER_NAMES_FR.get(base, base)
+    if qualifier:
+        localized = f"{localized} ({CHARACTER_QUALIFIERS_FR.get(qualifier, qualifier)})"
+    return localized
+
+
 def localize_character_gender(value):
     lowered = str(value or '').strip().lower()
     if lowered in {'male', 'm'}:
@@ -523,10 +542,49 @@ def get_local_character_image_index():
     return _LOCAL_CHARACTER_IMAGE_INDEX
 
 
+# Le scraping a parfois retenu la première icône de la page (un Pokémon, un livre, le logo
+# d'une série) au lieu du portrait. Pour ces fiches, les images en base et sur disque sont
+# ignorées : on reprend celle d'une autre version du même personnage, sinon aucune image.
+CHARACTER_IMAGE_OVERRIDES = {
+    "ash-ketchum": "ash-masters",
+    "satoshi-zensho": "ash-masters",
+    "shigeru-zensho": "blue-masters",
+    "avery": "avery-masters",
+    "blaine-masters": "blaine",
+    "brassius-masters": "brassius",
+    "burgh-masters": "burgh",
+    "chili-masters": "chili",
+    "cilan-masters": "cilan",
+    "clay-masters": "clay",
+    "drayton-masters": "drayton",
+    "ilima-masters": "ilima",
+    "iono": "iono-anime",
+    "janine-masters": "janine",
+    "juliana-masters": "juliana-game",
+    "kabu-masters": "kabu",
+    "kiawe-masters": "kiawe",
+    "korrina": "korrina-anime",
+    "lance": "lance-anime",
+    "mina-masters": "mina",
+    "olympia-masters": "olympia",
+    **dict.fromkeys((
+        "ava", "belmondo", "boy-pt10", "celestine", "daisy-anime", "dora", "dr-akihabara",
+        "dr-ferrara", "dr-hawthorn", "dr-kaminko", "edgar-troy", "gym-leader-ep253", "kaz",
+        "lily-kanto", "mint-tcg-gb", "professor-alden", "professor-brown", "professor-carolina",
+        "professor-hastings", "professor-icarus", "professor-jacuzzi", "professor-kodama",
+        "professor-krane", "professor-malveaux", "professor-mirror", "professor-telesu",
+        "tate-masters", "temacus-father", "violet-anime", "yas",
+    ), ""),
+}
+
+
 def pick_character_image(row, prefer_artwork=True):
     row = row or {}
     slug = str(row.get('slug') or '').strip().lower()
     index = get_local_character_image_index() if slug else {"artworks": {}, "portraits": {}}
+    if slug in CHARACTER_IMAGE_OVERRIDES:
+        replacement = CHARACTER_IMAGE_OVERRIDES[slug]
+        return index["artworks"].get(replacement, '') or index["portraits"].get(replacement, '')
     local_artwork = index["artworks"].get(slug, '')
     local_portrait = index["portraits"].get(slug, '')
     ordered = (
@@ -618,7 +676,7 @@ def build_character_card_from_row(row):
     if character_text_needs_fallback(localized_description):
         localized_description = build_character_french_fallback(
             'description',
-            row.get('display_name') or row.get('name'),
+            localize_character_name(row.get('display_name') or row.get('name'), row.get('slug')),
             localized_role,
             row.get('region_name') or '',
             (signature or {}).get('display_name') or '',
@@ -629,7 +687,7 @@ def build_character_card_from_row(row):
     return normalize_payload({
         'slug': row.get('slug'),
         'name': row.get('name'),
-        'display_name': row.get('display_name') or row.get('name'),
+        'display_name': localize_character_name(row.get('display_name') or row.get('name'), row.get('slug')),
         'role': localized_role,
         'role_slug': row.get('role_slug') or '',
         'region': row.get('region_name') or '',
@@ -1286,7 +1344,7 @@ def fetch_character_detail_payload(slug):
     if character_text_needs_fallback(localized_description):
         localized_description = build_character_french_fallback(
             'description',
-            row.get('display_name') or row.get('name'),
+            localize_character_name(row.get('display_name') or row.get('name'), row.get('slug')),
             localized_role,
             row.get('region_name') or '',
             signature_name,
@@ -1296,7 +1354,7 @@ def fetch_character_detail_payload(slug):
     if localized_personality and character_text_needs_fallback(localized_personality):
         localized_personality = build_character_french_fallback(
             'personality',
-            row.get('display_name') or row.get('name'),
+            localize_character_name(row.get('display_name') or row.get('name'), row.get('slug')),
             localized_role,
             row.get('region_name') or '',
             signature_name,
@@ -1306,7 +1364,7 @@ def fetch_character_detail_payload(slug):
     if localized_appearance and character_text_needs_fallback(localized_appearance):
         localized_appearance = build_character_french_fallback(
             'appearance',
-            row.get('display_name') or row.get('name'),
+            localize_character_name(row.get('display_name') or row.get('name'), row.get('slug')),
             localized_role,
             row.get('region_name') or '',
             signature_name,
@@ -1316,7 +1374,7 @@ def fetch_character_detail_payload(slug):
     if character_text_needs_fallback(localized_biography):
         localized_biography = build_character_french_fallback(
             'biography',
-            row.get('display_name') or row.get('name'),
+            localize_character_name(row.get('display_name') or row.get('name'), row.get('slug')),
             localized_role,
             row.get('region_name') or '',
             signature_name,
@@ -1328,7 +1386,7 @@ def fetch_character_detail_payload(slug):
         'id': row.get('id'),
         'slug': row.get('slug'),
         'name': row.get('name'),
-        'display_name': row.get('display_name') or row.get('name'),
+        'display_name': localize_character_name(row.get('display_name') or row.get('name'), row.get('slug')),
         'role': localized_role,
         'role_slug': row.get('role_slug') or '',
         'region': row.get('region_name') or '',
@@ -1460,7 +1518,7 @@ def build_character_search_results(query, limit=6):
             'entity': 'character',
             'slug': row.get('slug'),
             'name': row.get('name'),
-            'display_name': row.get('display_name') or row.get('name'),
+            'display_name': localize_character_name(row.get('display_name') or row.get('name'), row.get('slug')),
             'route': f"/personnage/{row.get('slug')}",
             'image': pick_character_image(row, prefer_artwork=True),
             'role': localize_character_role(row.get('role_name'), ''),

@@ -665,6 +665,67 @@ HOME_MASTER_FEATURED_SLUGS = [
     "leon",
 ]
 
+# Noms français officiels des personnages (nom anglais de base -> nom français).
+# Le qualificatif entre parenthèses est traduit à part : « Misty (anime) » -> « Ondine (anime) ».
+# Seuls les noms dont la traduction officielle est sûre figurent ici ; les autres restent tels quels.
+CHARACTER_NAMES_FR = {
+    # Kanto
+    "Ash": "Sacha", "Ash Ketchum": "Sacha", "Brock": "Pierre", "Misty": "Ondine",
+    "Lt. Surge": "Major Bob", "Erika": "Érika", "Sabrina": "Morgane", "Blaine": "Auguste",
+    "Janine": "Jeannine", "Lance": "Peter", "Meowth": "Miaouss",
+    "Professor Oak": "Professeur Chen", "Samson Oak": "Samson Chen",
+    # Johto
+    "Falkner": "Albert", "Bugsy": "Hector", "Whitney": "Blanche", "Morty": "Mortimer",
+    "Pryce": "Frédo", "Clair": "Sandra", "Ethan": "Luth", "Lyra": "Célesta",
+    "Professor Elm": "Professeur Orme",
+    # Hoenn
+    "Brawly": "Bastien", "Wattson": "Voltère", "Flannery": "Adriane", "Winona": "Alizée",
+    "Tate": "Lévy", "Liza": "Tatia", "Tate and Liza": "Lévy et Tatia", "Wallace": "Marc",
+    "Steven": "Pierre Rochard", "Steven Stone": "Pierre Rochard", "Sidney": "Damien",
+    "Phoebe": "Spectra", "Drake": "Aragon", "Brendan": "Brice", "May": "Flora",
+    "Professor Birch": "Professeur Seko",
+    # Sinnoh
+    "Roark": "Pierrick", "Gardenia": "Flo", "Maylene": "Mélina", "Crasher Wake": "Lovis",
+    "Fantina": "Kiméra", "Byron": "Charles", "Candice": "Gladys", "Volkner": "Tanguy",
+    "Dawn": "Aurore", "Lucas": "Louka", "Professor Rowan": "Professeur Sorbier",
+    # Unova
+    "Cilan": "Rachid", "Chili": "Armando", "Cress": "Noa", "Lenora": "Aloé", "Burgh": "Artie",
+    "Elesa": "Inezia", "Clay": "Bardane", "Skyla": "Carolina", "Brycen": "Zhu",
+    "Drayden": "Watson", "Cheren": "Tcheren", "Roxie": "Strykna", "Marlon": "Amana",
+    "Alder": "Goyah", "Hilbert": "Ludvan", "Hilda": "Ludvina", "Nate": "Matis", "Rosa": "Mei",
+    "Professor Juniper": "Professeure Keteleeria",
+    # Kalos
+    "Viola": "Violette", "Grant": "Lino", "Korrina": "Cornélia", "Ramos": "Amaro",
+    "Clemont": "Lem", "Valerie": "Valériane", "Olympia": "Astera", "Wulfric": "Urup",
+    "Diantha": "Dianthéa", "Calem": "Kalem", "Professor Sycamore": "Professeur Platane",
+    # Alola
+    "Ilima": "Althéo", "Lana": "Néphie", "Mallow": "Barbara", "Sophocles": "Chrys",
+    "Acerola": "Margie", "Mina": "Oléa", "Kukui": "Euphorbe",
+    "Professor Kukui": "Professeur Euphorbe", "Professor Burnet": "Professeure Raphia",
+    # Galar
+    "Milo": "Percy", "Nessa": "Donna", "Bea": "Faïza", "Allister": "Alistair", "Opal": "Sally",
+    "Bede": "Travis", "Gordie": "Chaz", "Melony": "Lona", "Piers": "Peterson",
+    "Marnie": "Rosemary", "Raihan": "Roy", "Leon": "Tarak", "Hop": "Nabil",
+    "Mustard": "Mustar", "Peony": "Pivoine", "Professor Magnolia": "Professeure Magnolia",
+    # Paldea
+    "Katy": "Éva", "Brassius": "Colza", "Iono": "Mashynn", "Kofu": "Kombu", "Larry": "Okuba",
+    "Ryme": "Laïm", "Tulip": "Tully", "Geeta": "Alisma", "Nemona": "Menzi", "Kieran": "Kassis",
+    "Professor Sada": "Professeure Olim", "Professor Turo": "Professeur Turum",
+    "Professor Laventon": "Professeur Lavande", "Professor Willow": "Professeur Saule",
+    # Divers
+    "Gym Leader": "Champion d'Arène", "Boy": "Garçon",
+}
+
+CHARACTER_QUALIFIERS_FR = {
+    "game": "jeu",
+    "Adventures": "La Grande Aventure",
+    "Origins": "Les Origines",
+    "Orange League": "Ligue Orange",
+}
+
+# Homonymes : ces fiches ne sont pas le personnage du même nom dans les jeux.
+CHARACTER_NAME_FR_EXCLUDED_SLUGS = {"drake-orange-league"}
+
 HOME_MASTER_NAME_OVERRIDES = {
     "steven-stone": "Pierre Rochard",
     "diantha": "Dianthéa",
