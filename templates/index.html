@@ -88,25 +88,44 @@
       <a href="/pokedex" class="dk-link">Ouvrir le Pokédex <i class="bi bi-arrow-up-right dk-arrow"></i></a>
     </div>
 
-    <div class="dk-feature-grid" data-stagger="0.08">
-      {% set features = [
-        ('/pokedex', 'fa-solid fa-book-open', 'Pokédex', 'Toutes les générations, formes Méga, Gigamax et régionales, avec filtres et tris avancés.', pokemon_art(133)),
-        ('/personnages', 'fa-solid fa-people-group', 'Personnages', 'Champions, Maîtres, rivaux et professeurs, avec leurs équipes signatures.', pokemon_art(448)),
-        ('/legendaires', 'fa-solid fa-crown', 'Légendaires', 'La galerie des Pokémon légendaires et mythiques, région par région.', pokemon_art(249)),
-        ('/regions', 'fa-solid fa-earth-europe', 'Régions', 'De Kanto à Paldea : starters, histoire et identité de chaque région.', pokemon_art(6)),
-        ('/team-builder', 'fa-solid fa-users', 'Team Builder', 'Compose une équipe de six et analyse ses forces et faiblesses.', pokemon_art(149)),
-        ('/mini-jeux', 'fa-solid fa-gamepad', 'Mini-jeux', 'Quel est ce Pokémon, PokéQuiz et combats contre des boss légendaires.', pokemon_art(94)),
-      ] %}
-      {% for href, icon, title, text, img in features %}
-      <a href="{{ href }}" class="dk-feature">
-        <span class="dk-feature__num">{{ '%02d' % loop.index }}</span>
-        <img src="{{ img }}" alt="" class="dk-feature__img" loading="lazy" onerror="this.remove()">
-        <div class="dk-feature__icon"><i class="{{ icon }}"></i></div>
-        <h3>{{ title }}</h3>
-        <p>{{ text }}</p>
-        <span class="dk-feature__more">Découvrir <i class="bi bi-arrow-right dk-arrow"></i></span>
-      </a>
-      {% endfor %}
+    {# Sommaire avec aperçu : survoler (ou parcourir au clavier) une ligne change le panneau de droite #}
+    {% set features = [
+      ('/pokedex', 'fa-solid fa-book-open', 'Pokédex', 'Toutes les générations, formes Méga, Gigamax et régionales, avec filtres et tris avancés.', pokemon_art(133), '#0a0838', 'Explorer le Pokédex'),
+      ('/personnages', 'fa-solid fa-people-group', 'Personnages', 'Champions, Maîtres, rivaux et professeurs, avec leurs équipes signatures.', pokemon_art(448), '#2f3fb0', 'Voir les personnages'),
+      ('/legendaires', 'fa-solid fa-crown', 'Légendaires', 'La galerie des Pokémon légendaires et mythiques, région par région.', pokemon_art(249), '#7a4a00', 'Voir les légendaires'),
+      ('/regions', 'fa-solid fa-earth-europe', 'Régions', 'De Kanto à Paldea : starters, histoire et identité de chaque région.', pokemon_art(6), '#16664a', 'Partir en voyage'),
+      ('/team-builder', 'fa-solid fa-users', 'Team Builder', 'Compose une équipe de six et analyse ses forces et faiblesses.', pokemon_art(149), '#1d1876', 'Composer mon équipe'),
+      ('/mini-jeux', 'fa-solid fa-gamepad', 'Mini-jeux', 'Quel est ce Pokémon, PokéQuiz et combats contre des boss légendaires.', pokemon_art(94), '#4c1d7a', 'Jouer maintenant'),
+    ] %}
+    <div class="hm-toc" data-toc>
+      <ol class="hm-toc__list">
+        {% for href, icon, title, text, img, color, cta in features %}
+        <li>
+          <a href="{{ href }}" class="hm-toc__item{% if loop.first %} is-active{% endif %}" data-toc-item="{{ loop.index0 }}">
+            <span class="hm-toc__num">{{ '%02d' % loop.index }}</span>
+            <span class="hm-toc__body">
+              <span class="hm-toc__title"><i class="{{ icon }}" aria-hidden="true"></i>{{ title }}</span>
+              <span class="hm-toc__text">{{ text }}</span>
+            </span>
+            <i class="bi bi-arrow-right hm-toc__arrow" aria-hidden="true"></i>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+      <div class="hm-toc__stage" aria-hidden="true">
+        {% for href, icon, title, text, img, color, cta in features %}
+        <a href="{{ href }}" tabindex="-1" class="hm-toc__panel{% if loop.first %} is-active{% endif %}" data-toc-panel="{{ loop.index0 }}" style="--panel:{{ color }}">
+          <span class="hm-toc__ghost">{{ '%02d' % loop.index }}</span>
+          <img src="{{ img }}" alt="" class="hm-toc__art" loading="lazy" onerror="this.remove()">
+          <span class="hm-toc__caption">
+            <span class="hm-toc__kicker">{{ '%02d' % loop.index }} / {{ '%02d' % features|length }}</span>
+            <span class="hm-toc__name">{{ title }}</span>
+            <span class="hm-toc__desc">{{ text }}</span>
+            <span class="hm-toc__cta">{{ cta }} <i class="bi bi-arrow-right"></i></span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
     </div>
   </div>
 </section>
@@ -133,18 +152,22 @@
       </div>
       <a href="/pokedex" class="dk-link">Tout le Pokédex <i class="bi bi-arrow-up-right dk-arrow"></i></a>
     </div>
-    <div class="row">
-      <div class="col-lg-5 mb-4">
-        <div class="daily-card" id="daily-card">
-          <div class="d-flex justify-content-center align-items-center" style="min-height:200px">
-            <div class="pokeball-spinner"></div>
-          </div>
-        </div>
+    {# Hier · aujourd'hui · demain : demain reste caché jusqu'à minuit (compte à rebours) #}
+    <div class="hm-days" id="home-days">
+      <a class="hm-day hm-day--past" id="daily-yesterday" href="/pokedex" aria-label="Pokémon d'hier">
+        <span class="hm-day__label">Hier</span>
+        <span class="hm-day__media"><span class="pokeball-spinner"></span></span>
+        <span class="hm-day__name">&nbsp;</span>
+      </a>
+      <div class="hm-day hm-day--today" id="daily-today">
+        <span class="hm-day__label">Aujourd'hui</span>
+        <div class="hm-day__media"><span class="pokeball-spinner"></span></div>
       </div>
-      <div class="col-lg-7 d-flex flex-column justify-content-center" id="daily-lore">
-        <div class="rounded-card h-100 d-flex align-items-center justify-content-center">
-          <div class="pokeball-spinner"></div>
-        </div>
+      <div class="hm-day hm-day--next" aria-live="off">
+        <span class="hm-day__label">Demain</span>
+        <span class="hm-day__mystery" aria-hidden="true">?</span>
+        <span class="hm-day__name">Révélé dans</span>
+        <span class="hm-day__countdown" id="daily-countdown">--:--:--</span>
       </div>
     </div>
   </div>
@@ -382,6 +405,7 @@ const TYPES = ['fire','water','grass','electric','psychic','dragon','ghost','dar
 
 document.addEventListener('DOMContentLoaded', () => {
   loadDailyPokemon();
+  initHomeToc();
   loadHomeLegendaires();
   loadHomeCharacters();
   loadHomeAnimeSeries();
@@ -475,138 +499,96 @@ function initHomeRegionCarousel() {
   updateSlides();
 }
 
-function loadDailyPokemon() {
-  fetch('/api/pokemon-of-the-day')
-    .then(r => r.json())
-    .then(p => {
-      if (!p.id) return;
-      const rc = p.rarity_class || 'normal';
-      const rareBadge = rc === 'legendary'
-        ? '<span class="rarity-badge badge-legendary">✨ Légendaire</span>'
-        : rc === 'mythical'
-        ? '<span class="rarity-badge badge-mythical">🌟 Mythique</span>'
-        : '';
-
-      document.getElementById('daily-card').innerHTML = `
-        <div class="daily-showcase">
-          <div class="pokemon-number">#${String(p.id).padStart(3,'0')}</div>
-          ${p.generation_logo ? `
-            <div class="daily-generation-spotlight">
-              <img src="${p.generation_logo}" alt="${p.generation_label || 'Generation'}" class="daily-generation-logo" onerror="this.parentElement.remove()">
-            </div>
-          ` : ''}
-          <div class="daily-showcase-media">
-            <img src="${p.sprite || ''}" alt="${p.name}" class="daily-showcase-image" onerror="this.src=''">
-          </div>
-          <div class="daily-showcase-name">${p.display_name || p.name}</div>
-          <div class="daily-showcase-types">${(p.types||[]).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('')}</div>
-          <a href="/pokemon/${p.name}" class="btn btn-dk-red btn-sm daily-showcase-action">
-            <i class="fa fa-eye me-1"></i>Voir la fiche
-          </a>
-        </div>`;
-
-      document.getElementById('daily-lore').innerHTML = `
-        <div class="rounded-card h-100">
-          <h6 class="fw-800 text-muted text-uppercase mb-3" style="letter-spacing:1px;font-size:.75rem">
-            Pokémon du Jour
-          </h6>
-          <h4 class="fw-900 mb-1">${p.display_name || p.name}</h4>
-          <div class="mb-3 d-flex flex-wrap gap-1">
-            ${(p.types||[]).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('')}
-            ${rc !== 'normal' ? `<span class="type-badge" style="background:#f0f0f0;color:#555">
-              ${rc === 'legendary' ? '✨ Légendaire' : '🌟 Mythique'}</span>` : ''}
-          </div>
-          <p class="text-muted fst-italic mb-4" style="font-size:.95rem">
-            "${p.flavor_text || 'Un Pokémon mystérieux aux capacités extraordinaires.'}"
-          </p>
-          <div class="daily-free-stats mb-4">
-            <div class="daily-free-stat">
-              <span class="daily-free-stat-label">Generation</span>
-              <strong>${p.generation_label || '-'}</strong>
-            </div>
-            <div class="daily-free-stat">
-              <span class="daily-free-stat-label">Taille</span>
-              <strong>${p.height ? (p.height / 10).toFixed(1) + ' m' : '—'}</strong>
-            </div>
-            <div class="daily-free-stat">
-              <span class="daily-free-stat-label">Poids</span>
-              <strong>${p.weight ? (p.weight / 10).toFixed(1) + ' kg' : '—'}</strong>
-            </div>
-          </div>
-          <a href="/pokemon/${p.name}" class="btn btn-dk-outline w-100">
-            <i class="fa fa-arrow-right me-1"></i>Voir la fiche complète
-          </a>
-        </div>`;
-    });
+function homeEscape(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-loadDailyPokemon = function() {
+// Pokémon du jour : hier · aujourd'hui · demain (révélé à minuit)
+function loadDailyPokemon() {
+  const typeBadges = (p) => (p.types || []).map(t => `<span class="type-badge type-${t}">${homeEscape(homeTypeNames[t] || t)}</span>`).join('');
+  const number = (p) => `#${String(p.id).padStart(4, '0')}`;
+
   fetch('/api/pokemon-of-the-day')
     .then(r => r.json())
     .then(p => {
       if (!p.id) return;
       const rc = p.rarity_class || 'normal';
-      const rareBadge = rc === 'legendary'
-        ? '<span class="daily-inline-badge badge-legendary">Legendaire</span>'
-        : rc === 'mythical'
-        ? '<span class="daily-inline-badge badge-mythical">Mythique</span>'
-        : '';
-
-      document.getElementById('daily-card').innerHTML = `
-        <div class="daily-showcase">
-          <div class="pokemon-number">#${String(p.id).padStart(3, '0')}</div>
-          ${p.generation_logo ? `
-            
-          ` : ''}
-          <div class="daily-showcase-media">
-            <img src="${p.sprite || ''}" alt="${p.name}" class="daily-showcase-image" onerror="this.src=''">
-          </div>
-          <div class="daily-showcase-name">${p.display_name || p.name}</div>
-          ${rareBadge ? `<div class="daily-showcase-rarity">${rareBadge}</div>` : ''}
-          <div class="daily-showcase-types">${(p.types || []).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('')}</div>
-          
+      const rarity = rc === 'legendary' ? '<span class="daily-inline-badge badge-legendary">Légendaire</span>'
+        : rc === 'mythical' ? '<span class="daily-inline-badge badge-mythical">Mythique</span>' : '';
+      const facts = [
+        p.generation_label,
+        p.height ? `${(p.height / 10).toFixed(1).replace('.', ',')} m` : '',
+        p.weight ? `${(p.weight / 10).toFixed(1).replace('.', ',')} kg` : '',
+      ].filter(Boolean).map(f => `<span>${homeEscape(f)}</span>`).join('');
+      document.getElementById('daily-today').innerHTML = `
+        <span class="hm-day__label">Aujourd'hui · ${number(p)}</span>
+        <div class="hm-day__media"><img src="${homeEscape(p.sprite || '')}" alt="${homeEscape(p.display_name || p.name)}" onerror="this.remove()"></div>
+        <h3 class="hm-day__title">${homeEscape(p.display_name || p.name)}</h3>
+        <div class="hm-day__types">${typeBadges(p)}${rarity}</div>
+        ${p.flavor_text ? `<p class="hm-day__quote">« ${homeEscape(p.flavor_text)} »</p>` : ''}
+        ${facts ? `<div class="hm-day__facts">${facts}</div>` : ''}
+        <div class="hm-day__actions">
+          <a href="/pokemon/${encodeURIComponent(p.name)}" class="dk-btn">Voir la fiche <i class="bi bi-arrow-right dk-arrow"></i></a>
+          ${p.cry && window.dkSound ? `<button type="button" class="dk-btn dk-btn--ghost" data-daily-cry><i class="bi bi-volume-up"></i> Cri</button>` : ''}
         </div>`;
-
-      document.getElementById('daily-lore').innerHTML = `
-        <div class="daily-lore-panel">
-          <div class="daily-lore-head">
-            <div>
-              <div class="daily-lore-kicker">Pokemon du jour</div>
-              <h4 class="daily-lore-name">${p.display_name || p.name}</h4>
-            </div>
-            ${p.generation_logo ? `
-              <div class="daily-lore-generation-wrap">
-                <img src="${p.generation_logo}" alt="${p.generation_label || 'Generation'}" class="daily-lore-generation-logo" onerror="this.parentElement.remove()">
-              </div>
-            ` : ''}
-          </div>
-          <div class="daily-lore-meta">
-            ${(p.types || []).map(t => `<span class="type-badge type-${t}">${homeTypeNames[t] || t}</span>`).join('')}
-            ${rareBadge}
-          </div>
-          <p class="daily-lore-quote">
-            "${p.flavor_text || 'Un Pokemon mysterieux aux capacites extraordinaires.'}"
-          </p>
-          <div class="daily-free-stats mb-4">
-            <div class="daily-free-stat">
-              <span class="daily-free-stat-label">Generation</span>
-              <strong>${p.generation_label || '-'}</strong>
-            </div>
-            <div class="daily-free-stat">
-              <span class="daily-free-stat-label">Taille</span>
-              <strong>${p.height ? (p.height / 10).toFixed(1) + ' m' : '—'}</strong>
-            </div>
-            <div class="daily-free-stat">
-              <span class="daily-free-stat-label">Poids</span>
-              <strong>${p.weight ? (p.weight / 10).toFixed(1) + ' kg' : '—'}</strong>
-            </div>
-          </div>
-          <a href="/pokemon/${p.name}" class="btn btn-dk-outline daily-lore-action">
-            <i class="fa fa-arrow-right me-1"></i>Voir la fiche complete
-          </a>
-        </div>`;
+      const cryButton = document.querySelector('[data-daily-cry]');
+      if (cryButton) cryButton.addEventListener('click', () => window.dkSound.cry(p.cry, 0.5));
+    })
+    .catch(() => {
+      document.getElementById('daily-today').innerHTML = '<span class="hm-day__label">Aujourd\'hui</span><p class="hm-day__quote">Impossible de charger le Pokémon du jour.</p>';
     });
-};
+
+  fetch('/api/pokemon-of-the-day?offset=-1')
+    .then(r => r.json())
+    .then(p => {
+      if (!p.id) return;
+      const link = document.getElementById('daily-yesterday');
+      link.href = `/pokemon/${encodeURIComponent(p.name)}`;
+      link.setAttribute('aria-label', `Pokémon d'hier : ${p.display_name || p.name}`);
+      link.innerHTML = `
+        <span class="hm-day__label">Hier</span>
+        <span class="hm-day__media"><img src="${homeEscape(p.sprite || '')}" alt="" loading="lazy" onerror="this.remove()"></span>
+        <span class="hm-day__name">${homeEscape(p.display_name || p.name)}</span>
+        <span class="hm-day__num">${number(p)}</span>`;
+    })
+    .catch(() => {});
+
+  startDailyCountdown();
+}
+
+// Compte à rebours jusqu'à minuit (heure locale), puis rechargement du trio
+function startDailyCountdown() {
+  const out = document.getElementById('daily-countdown');
+  if (!out) return;
+  const pad = (n) => String(n).padStart(2, '0');
+  let day = new Date().toDateString();
+  const tick = () => {
+    const now = new Date();
+    if (now.toDateString() !== day) { day = now.toDateString(); loadDailyPokemon(); return; }
+    const midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
+    const left = Math.max(0, Math.floor((midnight - now) / 1000));
+    out.textContent = `${pad(Math.floor(left / 3600))}:${pad(Math.floor(left / 60) % 60)}:${pad(left % 60)}`;
+  };
+  clearInterval(window.__dkDailyTimer);
+  tick();
+  window.__dkDailyTimer = setInterval(tick, 1000);
+}
+
+// Portes d'entrée : survoler ou parcourir au clavier une ligne du sommaire change l'aperçu
+function initHomeToc() {
+  const toc = document.querySelector('[data-toc]');
+  if (!toc) return;
+  const items = Array.from(toc.querySelectorAll('[data-toc-item]'));
+  const panels = Array.from(toc.querySelectorAll('[data-toc-panel]'));
+  const activate = (index) => {
+    items.forEach((el, i) => el.classList.toggle('is-active', i === index));
+    panels.forEach((el, i) => el.classList.toggle('is-active', i === index));
+  };
+  items.forEach((el, i) => {
+    el.addEventListener('mouseenter', () => activate(i));
+    el.addEventListener('focus', () => activate(i));
+  });
+}
 
 function loadHomeLegendaires() {
   fetch('/api/legendaires?all=1')

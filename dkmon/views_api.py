@@ -2,7 +2,7 @@
 import os
 import random
 import re
-from datetime import date
+from datetime import date, timedelta
 from flask import abort, jsonify, request, send_file
 from config import get_region_metadata
 from database import (
@@ -365,11 +365,20 @@ def api_evolution_chain(chain_id):
     except Exception as e:
         return jsonify([])
 
+def pokemon_of_the_day_id(day):
+    """Numéro du Pokémon du jour pour une date donnée (même tirage pour tout le monde)."""
+    return random.Random(day.toordinal()).randint(1, 898)
+
+
 @app.route('/api/pokemon-of-the-day')
 def api_pokemon_of_the_day():
-    seed = date.today().toordinal()
-    random.seed(seed)
-    pid = random.randint(1, 898)
+    # offset=-1 : celui d'hier. Demain reste une surprise, donc pas d'offset positif.
+    try:
+        offset = int(request.args.get('offset', 0))
+    except (TypeError, ValueError):
+        offset = 0
+    offset = max(-7, min(0, offset))
+    pid = pokemon_of_the_day_id(date.today() + timedelta(days=offset))
     data = fetch_pokemon(pid)
     if not data:
         data = fetch_pokemon(25)
@@ -377,6 +386,7 @@ def api_pokemon_of_the_day():
     sd = data.get('species_data', {}) if data else {}
     if card and data:
         card['flavor_text'] = get_flavor_text(sd, 'fr')
+        card['cry'] = local_cry_path(data.get('id'))
     return jsonify(card or {})
 
 
