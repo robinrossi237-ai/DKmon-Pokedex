@@ -13,5 +13,52 @@
   "devDependencies": {
     "electron": "^45.3.4",
     "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.dkmon.app",
+    "productName": "DKmon",
+    "copyright": "Projet de fan non officiel, non commercial",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload-titlebar.js",
+      "preload-content.js",
+      "titlebar.html",
+      "splash.html",
+      "assets/**",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist/dkmon-server",
+        "to": "server"
+      }
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DKmon",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "uninstallDisplayName": "DKmon",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "installerLanguages": ["fr_FR"],
+      "language": "1036",
+      "artifactName": "DKmon-Setup-${version}.${ext}"
+    }
   }
 }
