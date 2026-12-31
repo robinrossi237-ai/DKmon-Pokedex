@@ -9,6 +9,7 @@ from database import (
 )
 from .core import (
     app,
+    fold_search_text,
     hex_to_rgba,
     humanize_resource_name,
     normalize_payload,
@@ -1372,17 +1373,41 @@ def fetch_character_detail_payload(slug):
     })
 
 
+# Noms français de l'anime -> noms (anglais) utilisés dans la base
+FR_CHARACTER_NAMES = {
+    'sacha': 'Ash', 'ondine': 'Misty', 'pierre': 'Brock', 'regis': 'Gary',
+    'flora': 'May', 'aurore': 'Dawn', 'lem': 'Clemont', 'clem': 'Bonnie',
+    'jacky': 'Tracey', 'pierre-alexandre': 'Gary', 'chen': 'Oak', 'professeur chen': 'Oak',
+    'samuel chen': 'Oak', 'agatha': 'Agatha', 'olga': 'Lorelei', 'peter': 'Lance',
+    'morgane': 'Sabrina', 'erika': 'Erika', 'auguste': 'Blaine', 'koga': 'Koga',
+    'major bob': 'Lt. Surge', 'giovanni': 'Giovanni', 'joelle': 'Joy', 'jenny': 'Jenny',
+    'goh': 'Goh', 'chloe': 'Chloe', 'liko': 'Liko', 'roy': 'Roy',
+}
+
+
+def _fr_character_alias(query):
+    folded = fold_search_text(query).strip()
+    if len(folded) < 3:
+        return None
+    for fr_name, en_name in FR_CHARACTER_NAMES.items():
+        if fr_name.startswith(folded):
+            return en_name
+    return None
+
+
 def build_character_search_results(query, limit=6):
     q = str(query or '').strip()
     if not q:
         return []
 
     pattern = f"%{q}%"
+    alias = _fr_character_alias(q)
+    alias_pattern = f"{alias}%" if alias else pattern
     try:
         with get_conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    """
+                    f"""
                     SELECT
                         c.slug,
                         c.name,
@@ -1412,6 +1437,7 @@ def build_character_search_results(query, limit=6):
                         unaccent(c.slug) ILIKE unaccent(%s)
                         OR unaccent(c.name) ILIKE unaccent(%s)
                         OR unaccent(COALESCE(c.display_name, c.name)) ILIKE unaccent(%s)
+                        OR c.name ILIKE %s
                         OR EXISTS (
                             SELECT 1
                             FROM character_aliases ca
@@ -1421,7 +1447,7 @@ def build_character_search_results(query, limit=6):
                     ORDER BY rank_order, COALESCE(team_counts.team_count, 0) DESC, COALESCE(c.display_name, c.name){FR_COLLATION}
                     LIMIT %s
                     """,
-                    (q, q, q, pattern, pattern, pattern, pattern, limit),
+                    (q, q, q, pattern, pattern, pattern, alias_pattern, pattern, limit),
                 )
                 rows = cur.fetchall()
     except Exception as exc:

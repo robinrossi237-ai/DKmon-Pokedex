@@ -47,6 +47,7 @@ function showQuestion() {
   document.getElementById('q-feedback').style.display = 'none';
 
   const sprite = document.getElementById('q-sprite');
+  sprite.style.opacity = '';
   sprite.src = q.sprite || '';
 
   const opts = document.getElementById('q-options');
@@ -71,6 +72,8 @@ function selectAnswer(answer, btn) {
     if (b.textContent.trim().toLowerCase() === correct.toLowerCase()) b.classList.add('correct');
     if (b === btn && !isCorrect) b.classList.add('wrong');
   });
+
+  if (window.dkSound) window.dkSound.cry(q.cry);
 
   if (isCorrect) {
     score++;

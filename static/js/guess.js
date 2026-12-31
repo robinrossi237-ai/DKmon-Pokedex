@@ -88,10 +88,7 @@ function syncPrepTrackHeight() {
   if (!track || !activeSlide) return;
 
   window.requestAnimationFrame(() => {
-    const targetHeight = activeSlide.offsetHeight;
-    if (targetHeight > 0) {
-      track.style.height = `${targetHeight}px`;
-    }
+    track.style.height = '';
   });
 }
 
@@ -100,13 +97,13 @@ function setDifficultyBadge() {
   if (!badge) return;
 
   const regionLabel = summarizeRegionSelection();
-  badge.textContent = `${regionLabel} | ${guessConfig.timeLimit} s | ${guessConfig.roundCount} Pokemon`;
+  badge.textContent = `${regionLabel} · ${guessConfig.timeLimit} s · ${guessConfig.roundCount} Pokémon`;
 }
 
 function summarizeRegionSelection() {
   const regionNames = getSelectedRegionNames();
-  if (!regionNames.length) return 'Aucune region';
-  if (regionNames.length === guessRegions.length) return 'Toutes les regions';
+  if (!regionNames.length) return 'Aucune région';
+  if (regionNames.length === guessRegions.length) return 'Toutes les régions';
   if (regionNames.length <= 3) return regionNames.join(', ');
   return `${regionNames.slice(0, 2).join(', ')} + ${regionNames.length - 2}`;
 }
@@ -118,7 +115,7 @@ function updateConfigPreview() {
 
   if (previewRegions) previewRegions.textContent = summarizeRegionSelection();
   if (previewTimer) previewTimer.textContent = `${guessConfig.timeLimit} s`;
-  if (previewRounds) previewRounds.textContent = `${guessConfig.roundCount} Pokemon`;
+  if (previewRounds) previewRounds.textContent = `${guessConfig.roundCount} Pokémon`;
   setDifficultyBadge();
   syncPrepTrackHeight();
 }
@@ -201,7 +198,7 @@ function backToRulesStep() {
 function openSetupStepFromGame() {
   stopRoundTimer();
   hideGameArea();
-  showPreparationShell(1);
+  showPreparationShell(0);
 }
 
 function getSelectedRegionNames() {
@@ -355,7 +352,7 @@ function applyRevealVariant(options = {}) {
   }
 
   if (revealName) {
-    revealName.textContent = variant.display_name || currentPokemon.display_name || currentPokemon.name || 'Pokemon';
+    revealName.textContent = variant.display_name || currentPokemon.display_name || currentPokemon.name || 'Pokémon';
   }
 
   if (revealTypes) {
@@ -448,8 +445,8 @@ function renderRevealMeta(pokemon) {
   applyRevealVariant();
 }
 
-function buildHintBadge(text) {
-  return `<div class="badge bg-light text-dark border me-1 mb-1 fw-600" style="font-size:.8rem">${escapeGuessHtml(text)}</div>`;
+function buildHintBadge(label, text) {
+  return `<span class="gs-hint"><em>${escapeGuessHtml(label)}</em>${escapeGuessHtml(text)}</span>`;
 }
 
 function bindSuggestions() {
@@ -548,10 +545,10 @@ function updateProgress() {
     progressBar.setAttribute('aria-valuenow', String(Math.round(progressPercent)));
   }
   if (remainingDisplay) {
-    remainingDisplay.textContent = `${remainingCount} Pokemon restants`;
+    remainingDisplay.textContent = `${remainingCount} Pokémon restant${remainingCount > 1 ? 's' : ''}`;
   }
   if (correctDisplay) {
-    correctDisplay.textContent = `${correctCount} reussis`;
+    correctDisplay.textContent = `${correctCount} réussi${correctCount > 1 ? 's' : ''}`;
   }
 }
 
@@ -563,7 +560,7 @@ function updateScores() {
   if (scoreDisplay) scoreDisplay.textContent = String(score);
   if (streakDisplay) streakDisplay.textContent = String(streak);
   if (gameActive && revealStatus) {
-    revealStatus.textContent = 'Identifie ce Pokemon !';
+    revealStatus.textContent = 'Identifie ce Pokémon !';
   }
   updateProgress();
 }
@@ -617,17 +614,17 @@ function resetRoundInterface() {
     answerInput.value = '';
     answerInput.disabled = false;
   }
-  if (revealStatus) revealStatus.textContent = 'Identifie ce Pokemon !';
+  if (revealStatus) revealStatus.textContent = 'Identifie ce Pokémon !';
   if (hintsContainer) {
-    hintsContainer.innerHTML = '<span class="text-muted" style="font-size:.85rem">Le chrono continue pendant les indices.</span>';
+    hintsContainer.innerHTML = '<span class="gs-muted">Le chrono continue pendant les indices.</span>';
   }
   if (hintButton) {
     hintButton.disabled = false;
-    hintButton.innerHTML = '<i class="fa fa-lightbulb me-1"></i>Voir un indice';
+    hintButton.innerHTML = '<i class="bi bi-lightbulb"></i>Voir un indice';
   }
   if (suggestions) suggestions.innerHTML = '';
   if (nextButton) {
-    nextButton.innerHTML = '<i class="fa fa-forward me-1"></i>Pokemon suivant';
+    nextButton.innerHTML = 'Pokémon suivant <i class="bi bi-arrow-right dk-arrow"></i>';
     nextButton.onclick = nextRound;
   }
 
@@ -635,8 +632,8 @@ function resetRoundInterface() {
 
   if (silhouette) {
     silhouette.classList.remove('revealed', 'guess-mega-transforming');
-    silhouette.src = '';
-    silhouette.alt = 'Pokemon mystere';
+    silhouette.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    silhouette.alt = 'Pokémon mystère';
   }
 }
 
@@ -681,7 +678,7 @@ async function nextRound() {
 
     if (silhouette) {
       silhouette.src = data.sprite || '';
-      silhouette.alt = data.display_name || data.name || 'Pokemon mystere';
+      silhouette.alt = 'Pokémon mystère';
       silhouette.onerror = () => {};
     }
 
@@ -695,8 +692,8 @@ async function nextRound() {
   } catch (error) {
     gameActive = false;
     currentRound = Math.max(0, currentRound - 1);
-    if (revealStatus) revealStatus.textContent = 'Erreur de chargement. Reessaie.';
-    if (silhouette) silhouette.src = '';
+    if (revealStatus) revealStatus.textContent = 'Erreur de chargement. Réessaie.';
+    if (silhouette) silhouette.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     updateScores();
   }
 }
@@ -713,7 +710,7 @@ function renderSessionSummary() {
   const summaryPenalties = document.getElementById('guess-summary-penalties');
 
   if (summaryText) {
-    summaryText.textContent = `${summarizeRegionSelection()} • ${guessConfig.roundCount} Pokemon • ${guessConfig.timeLimit} s par Pokemon`;
+    summaryText.textContent = `${summarizeRegionSelection()} · ${guessConfig.roundCount} Pokémon · ${guessConfig.timeLimit} s par Pokémon`;
   }
   if (summaryScore) summaryScore.textContent = String(score);
   if (summaryCorrect) summaryCorrect.textContent = String(correctCount);
@@ -733,7 +730,7 @@ function finishSession() {
 
   const nextButton = document.getElementById('next-round-btn');
   if (nextButton) {
-    nextButton.innerHTML = '<i class="fa fa-rotate-right me-1"></i>Rejouer';
+    nextButton.innerHTML = '<i class="bi bi-arrow-counterclockwise"></i>Rejouer';
     nextButton.onclick = restartGame;
   }
 
@@ -758,12 +755,15 @@ function resolveRound(isCorrect, options = {}) {
 
   if (silhouette) silhouette.classList.add('revealed');
   renderRevealMeta(currentPokemon);
+  if (window.dkSound) window.dkSound.cry(currentPokemon.cry || currentPokemon.id);
 
   if (resultArea) resultArea.style.display = '';
   if (answerSection) answerSection.style.display = 'none';
 
   const best = parseInt(localStorage.getItem('dk_best_guess') || '0', 10);
-  const displayName = currentPokemon.display_name || currentPokemon.name || 'Pokemon';
+  const displayName = currentPokemon.display_name || currentPokemon.name || 'Pokémon';
+  if (resultArea) resultArea.classList.toggle('is-win', isCorrect);
+  if (resultArea) resultArea.classList.toggle('is-lose', !isCorrect);
 
   if (isCorrect) {
     streak += 1;
@@ -773,13 +773,12 @@ function resolveRound(isCorrect, options = {}) {
     score += roundPoints;
     correctCount += 1;
 
-    if (resultIcon) resultIcon.innerHTML = '<i class="fa fa-circle-check"></i>';
+    if (resultIcon) resultIcon.innerHTML = '<i class="bi bi-check-lg"></i>';
     if (resultText) {
-      resultText.textContent = `Correct ! +${correctPoints} pts | bonus combo +${comboBonus}`;
-      resultText.style.color = '#22c55e';
+      resultText.innerHTML = `<strong>Bien vu, c'est ${escapeGuessHtml(displayName)} !</strong><span>+${correctPoints} pts · bonus combo +${comboBonus}</span>`;
     }
     if (revealStatus) {
-      revealStatus.textContent = 'Le mystere est leve !';
+      revealStatus.textContent = 'Mystère résolu !';
     }
     if (score > best) localStorage.setItem('dk_best_guess', String(score));
     checkAchievements();
@@ -789,15 +788,12 @@ function resolveRound(isCorrect, options = {}) {
     wrongCount += 1;
     totalPenaltyPoints += wrongPenalty;
 
-    if (resultIcon) resultIcon.innerHTML = '<i class="fa fa-circle-xmark"></i>';
+    if (resultIcon) resultIcon.innerHTML = '<i class="bi bi-x-lg"></i>';
     if (resultText) {
-      resultText.textContent = timedOut
-        ? `Temps ecoule ! C'etait ${displayName} | -${wrongPenalty} pts`
-        : `Rate ! C'etait ${displayName} | -${wrongPenalty} pts`;
-      resultText.style.color = '#ef4444';
+      resultText.innerHTML = `<strong>${timedOut ? 'Temps écoulé' : 'Raté'} : c'était ${escapeGuessHtml(displayName)}</strong><span>−${wrongPenalty} pts</span>`;
     }
     if (revealStatus) {
-      revealStatus.textContent = timedOut ? 'Chrono termine' : 'Pokemon revele';
+      revealStatus.textContent = timedOut ? 'Chrono terminé' : 'Pokémon révélé';
     }
   }
 
@@ -828,17 +824,18 @@ function revealHint() {
   for (let index = 1; index <= hintsUsed; index += 1) {
     let text = '';
 
-    if (index === 1) text = `Type : ${(currentPokemon.type_labels || currentPokemon.types || []).join(', ')}`;
-    else if (index === 2) text = `Generation : ${currentPokemon.generation || '?'}`;
-    else if (index === 3) text = `Premiere lettre : "${currentPokemon.first_letter || '?'}"`;
-    else if (index === 4) text = `Nombre de lettres : ${currentPokemon.name_length}`;
+    let label = '';
+    if (index === 1) { label = 'Type'; text = (currentPokemon.type_labels || currentPokemon.types || []).join(', '); }
+    else if (index === 2) { label = 'Génération'; text = String(currentPokemon.generation || '?'); }
+    else if (index === 3) { label = 'Initiale'; text = String(currentPokemon.first_letter || '?').toUpperCase(); }
+    else if (index === 4) { label = 'Lettres'; text = String(currentPokemon.name_length || '?'); }
 
-    container.innerHTML += buildHintBadge(text);
+    container.innerHTML += buildHintBadge(label, text);
   }
 
   if (button && hintsUsed >= maxHints) {
     button.disabled = true;
-    button.textContent = "Plus d'indices";
+    button.innerHTML = '<i class="bi bi-lightbulb-off"></i>Plus d\'indices';
   }
 }
 
@@ -852,7 +849,7 @@ function submitAnswer() {
     return;
   }
 
-  const displayName = currentPokemon.display_name || currentPokemon.name || 'Pokemon';
+  const displayName = currentPokemon.display_name || currentPokemon.name || 'Pokémon';
   const acceptedAnswers = new Set(
     [
       currentPokemon.name,
@@ -890,7 +887,7 @@ function resetSessionState() {
 
 function startConfiguredGame() {
   if (!guessConfig.regions.length) {
-    showConfigError('Selectionne au moins une region pour lancer la partie.');
+    showConfigError('Sélectionne au moins une région pour lancer la partie.');
     return;
   }
 
@@ -913,7 +910,7 @@ function restartGame() {
 function quitGame() {
   resetSessionState();
   hideGameArea();
-  showPreparationShell(1);
+  showPreparationShell(0);
 }
 
 function initializeGuessGame() {

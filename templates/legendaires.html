@@ -1,84 +1,65 @@
 {% extends "base.html" %}
 {% import "_ui.html" as ui %}
 {% block body_class %}has-hero{% endblock %}
-{% block title %}DKmon - Legendaires & Mythiques{% endblock %}
+{% block title %}DKmon — Légendaires & Mythiques{% endblock %}
+{% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
 
 {% block content %}
 {{ ui.page_hero(title="Légendaires <em>&amp; Mythiques</em>", kicker="Galerie spéciale", text="Par région, dans l'ordre du Pokédex : les créatures les plus rares de l'univers Pokémon.", image="/static/images/Hero/Generation%204%20v2.jpeg", art=pokemon_art(487), crumbs=[["Encyclopédie", ""], ["Légendaires", ""]]) }}
 
-<div class="container py-5">
-  <div class="hunter-card mb-5">
-    <div class="row align-items-center g-3">
-      <div class="col-md-3 text-center" id="hunter-sprite-col">
-        <div class="pokeball-spinner mx-auto"></div>
-      </div>
-      <div class="col-md-9">
-        <div class="d-flex align-items-center gap-2 mb-2">
-          <span class="badge" style="background:#ffd700;color:#4a3000;font-weight:800">HUNTER MODE</span>
-        </div>
-        <h3 class="fw-900 text-white mb-1" id="hunter-name">Chargement...</h3>
-        <p class="text-white-50 mb-3" id="hunter-lore" style="font-size:.9rem">Le legendaire du moment arrive...</p>
-        <div class="d-flex flex-wrap gap-2">
-          <button class="btn btn-warning btn-sm fw-700" onclick="startHunterQuiz()">
-            <i class="fa fa-bolt me-1"></i>Debloquer ce Pokemon
-          </button>
-          <span id="hunter-status" class="align-self-center text-white-50" style="font-size:.85rem"></span>
-        </div>
-        <div id="hunter-quiz" class="mt-3" style="display:none">
-          <div id="hunter-question" class="text-white fw-700 mb-2"></div>
-          <div id="hunter-options" class="d-flex flex-wrap gap-2"></div>
-        </div>
-      </div>
+<!-- ================= LÉGENDAIRE DU JOUR ================= -->
+<section class="dk-home-band is-dark lg-day">
+  <div class="dk-container lg-day__grid">
+    <div class="lg-day__stage" id="hunter-sprite-col">
+      <div class="lg-day__halo" aria-hidden="true"></div>
+      <span class="dk-pokeball lg-day__wait" aria-hidden="true"></span>
     </div>
-  </div>
+    <div class="lg-day__panel">
+      <div class="dk-kicker">Légendaire du jour</div>
+      <h2 id="hunter-name">Chargement…</h2>
+      <div class="bt-types lg-day__types" id="hunter-types" hidden></div>
+      <p class="lg-day__lore" id="hunter-lore">Le légendaire du jour arrive…</p>
 
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div>
-      <div class="section-title mb-0">
-        <i class="fa-solid fa-crown text-warning me-2"></i>Par region
+      <div class="lg-day__quiz">
+        <div class="lg-day__quiz-head">
+          <span><i class="bi bi-patch-question"></i><b id="hunter-question">Devine son type principal pour le débloquer</b></span>
+          <button class="dk-btn dk-btn--sm" type="button" id="hunter-start" onclick="startHunterQuiz()"><i class="bi bi-lightning-charge-fill"></i>Relever le défi</button>
+        </div>
+        <div id="hunter-quiz" style="display:none">
+          <div id="hunter-options" class="lg-day__options"></div>
+        </div>
+        <div id="hunter-status" class="lg-day__status" hidden></div>
       </div>
-      <p class="text-muted mb-0 mt-2">Kanto en premier, puis chaque region avec son propre carousel horizontal.</p>
-    </div>
-    <div class="legendary-page-meta">
-      <span class="legendary-count-pill" id="leg-count">Chargement...</span>
-      <div id="achievement-badges" class="mt-2 text-md-end"></div>
     </div>
   </div>
+</section>
 
-  <div class="row g-3 mb-4" id="leg-stats">
-    <div class="col-6 col-md-3">
-      <div class="rounded-card text-center">
-        <div class="fw-900 fs-2 text-warning" id="count-legendary">-</div>
-        <div class="text-muted" style="font-size:.8rem">Legendaires</div>
+<section class="dk-section dk-section--soft">
+  <div class="dk-container">
+    <div class="dk-head">
+      <div>
+        <div class="dk-kicker">La galerie</div>
+        <h2>Région par <em>région</em></h2>
+        <p>Kanto en premier, puis chaque région avec son carrousel. Fais défiler pour tous les voir.</p>
       </div>
+      <div class="lg-badges" id="achievement-badges"></div>
     </div>
-    <div class="col-6 col-md-3">
-      <div class="rounded-card text-center">
-        <div class="fw-900 fs-2" style="color:#c026d3" id="count-mythical">-</div>
-        <div class="text-muted" style="font-size:.8rem">Mythiques</div>
-      </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="rounded-card text-center">
-        <div class="fw-900 fs-2 text-danger" id="count-total">-</div>
-        <div class="text-muted" style="font-size:.8rem">Total</div>
-      </div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="rounded-card text-center">
-        <div class="fw-900 fs-2 text-success" id="count-seen">-</div>
-        <div class="text-muted" style="font-size:.8rem">Vus</div>
-      </div>
-    </div>
-  </div>
 
-  <div id="leg-regions">
-    <div class="text-center py-5">
-      <div class="pokeball-spinner mx-auto mb-2"></div>
-      <p class="text-muted">Convocation des legendaires...</p>
+    <div class="pg-stats lg-stats" id="leg-stats">
+      <div class="pg-stat is-hot"><i class="bi bi-stars"></i><strong id="count-legendary">–</strong><span>Légendaires</span></div>
+      <div class="pg-stat"><i class="bi bi-moon-stars"></i><strong id="count-mythical">–</strong><span>Mythiques</span></div>
+      <div class="pg-stat"><i class="bi bi-collection"></i><strong id="count-total">–</strong><span id="leg-count">Pokémon rares</span></div>
+      <div class="pg-stat"><i class="bi bi-eye"></i><strong id="count-seen">–</strong><span>Déjà vus</span></div>
+    </div>
+
+    <div id="leg-regions">
+      <div class="lg-loading">
+        <span class="dk-pokeball" aria-hidden="true"></span>
+        <p>Convocation des légendaires…</p>
+      </div>
     </div>
   </div>
-</div>
+</section>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -126,8 +107,7 @@ function loadLegendaires() {
       const container = document.getElementById('leg-regions');
 
       if (!results.length) {
-        container.innerHTML = '<div class="rounded-card text-center text-muted py-4">Aucun legendaire disponible pour le moment.</div>';
-        document.getElementById('leg-count').textContent = '0 Pokemon';
+        container.innerHTML = '<div class="lg-loading"><p>Aucun légendaire disponible pour le moment.</p></div>';
         updateStats([]);
         return;
       }
@@ -141,14 +121,13 @@ function loadLegendaires() {
 
       regionGroups = groupLegendairesByRegion(results);
       container.innerHTML = regionGroups.map(buildRegionSection).join('');
-      document.getElementById('leg-count').textContent = `${results.length} Pokemon rares`;
-      updateStats(results);
+            updateStats(results);
       checkAchievements();
       bindRegionProgress();
     })
     .catch(() => {
       document.getElementById('leg-regions').innerHTML =
-        '<div class="rounded-card text-center text-muted py-4">Impossible de charger la galerie pour le moment.</div>';
+        '<div class="lg-loading"><p>Impossible de charger la galerie pour le moment.</p></div>';
     });
 }
 
@@ -190,10 +169,10 @@ function buildRegionSection(region) {
     <section class="legendary-region-section fade-in">
       <div class="legendary-region-head">
         <div>
-          <div class="legendary-region-kicker">Region ${region.order}</div>
+          <div class="legendary-region-kicker">Région ${region.order} · Génération ${region.order}</div>
           <h2>${region.name}</h2>
         </div>
-        <span class="legendary-count-pill">${region.pokemon.length} Pokemon</span>
+        <span class="legendary-count-pill">${region.pokemon.length} Pokémon</span>
       </div>
       <div class="legendary-carousel-shell">
         <div class="legendary-carousel" id="carousel-${region.slug}">
@@ -268,9 +247,12 @@ function loadHunterPokemon() {
       if (!p || !p.id) return;
       hunterData = p;
       document.getElementById('hunter-sprite-col').innerHTML =
-        `<img src="${p.sprite || ''}" alt="${p.name}" style="height:190px;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 24px rgba(255,215,0,.35))">`;
+        `<div class="lg-day__halo" aria-hidden="true"></div><img class="lg-day__img" src="${p.artwork_url || p.sprite || ''}" alt="${p.display_name || p.name}">`;
       document.getElementById('hunter-name').textContent = p.display_name || p.name || '?';
-      document.getElementById('hunter-lore').textContent = p.flavor_text || 'Un Pokemon rare aux pouvoirs immenses vous attend.';
+      document.getElementById('hunter-types').innerHTML = (p.types || [])
+        .map(t => `<span class="type-badge type-${t}">${legendaryTypeNames[t] || t}</span>`).join('');
+      document.getElementById('hunter-lore').textContent = p.flavor_text || 'Un Pokémon rare aux pouvoirs immenses t\'attend.';
+      document.getElementById('hunter-question').textContent = `Quel est le type principal de ${p.display_name || p.name} ?`;
     });
 }
 
@@ -279,13 +261,13 @@ function startHunterQuiz() {
   const quiz = document.getElementById('hunter-quiz');
   const types = hunterData.types || [];
   const allTypes = ['fire','water','grass','electric','psychic','dragon','ghost','dark','fairy','ice','rock','steel','flying'];
-  const wrong = allTypes.filter(t => !types.includes(t)).slice(0, 3);
+  const wrong = allTypes.filter(t => !types.includes(t)).sort(() => Math.random() - 0.5).slice(0, 3);
   const answers = [types[0], ...wrong].sort(() => Math.random() - 0.5);
 
   quiz.style.display = '';
-  document.getElementById('hunter-question').textContent = 'Quel est le type principal de ce Pokemon mystere ?';
+  document.getElementById('hunter-start').hidden = true;
   document.getElementById('hunter-options').innerHTML = answers.map(answer =>
-    `<button class="btn btn-sm btn-outline-light fw-600" onclick="checkHunterAnswer('${answer}','${types[0]}')">${legendaryTypeNames[answer] || answer}</button>`
+    `<button class="lg-opt" type="button" onclick="checkHunterAnswer('${answer}','${types[0]}')"><span class="lg-opt__dot" style="background:${TYPE_COLORS[answer] || '#9da0aa'}"></span>${legendaryTypeNames[answer] || answer}</button>`
   ).join('');
 }
 
@@ -297,12 +279,14 @@ function checkHunterAnswer(chosen, correct) {
       achievements.push('hunter');
       localStorage.setItem('dk_achievements', JSON.stringify(achievements));
     }
-    status.textContent = 'Correct. Pokemon debloque virtuellement.';
-    status.style.color = '#4ade80';
+    status.innerHTML = '<i class="bi bi-trophy-fill"></i>Bien joué ! Badge « Hunter » débloqué.';
+    status.className = 'lg-day__status is-win';
   } else {
-    status.textContent = `Rate. C'etait ${legendaryTypeNames[correct] || correct}.`;
-    status.style.color = '#f87171';
+    status.innerHTML = `<i class="bi bi-x-circle-fill"></i>Raté : c'était ${legendaryTypeNames[correct] || correct}. Reviens demain !`;
+    status.className = 'lg-day__status is-lose';
   }
+  status.hidden = false;
+  document.getElementById('hunter-types').hidden = false;
   document.getElementById('hunter-options').querySelectorAll('button').forEach(button => {
     button.disabled = true;
   });
@@ -321,8 +305,8 @@ function checkAchievements() {
   if (achievements.includes('hunter')) all.push('Hunter');
 
   container.innerHTML = all.map(label =>
-    `<span class="badge bg-warning text-dark me-1" style="font-size:.75rem">${label}</span>`
-  ).join('') || '<span class="text-muted" style="font-size:.85rem">Aucun badge pour le moment</span>';
+    `<span class="lg-badge"><i class="bi bi-award-fill"></i>${label}</span>`
+  ).join('');
 }
 </script>
 {% endblock %}

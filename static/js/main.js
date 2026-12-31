@@ -31,7 +31,7 @@ const FR_TYPE_NAMES = {
   normal: 'Normal',
   fire: 'Feu',
   water: 'Eau',
-  electric: 'Electrik',
+  electric: 'Électrik',
   grass: 'Plante',
   ice: 'Glace',
   fighting: 'Combat',
@@ -43,9 +43,9 @@ const FR_TYPE_NAMES = {
   rock: 'Roche',
   ghost: 'Spectre',
   dragon: 'Dragon',
-  dark: 'Tenebres',
+  dark: 'Ténèbres',
   steel: 'Acier',
-  fairy: 'Fee',
+  fairy: 'Fée',
 };
 
 window.TYPE_COLORS = TYPE_COLORS;
@@ -152,16 +152,21 @@ async function submitGlobalSearch(query) {
   }
 }
 
+// Accents manquants dans certains libellés de la base (« Maitre de Ligue »…)
+function frMeta(text) {
+  return String(text).replace(/Maitre/g, 'Maître').replace(/Pokemon/g, 'Pokémon');
+}
+
 function renderAutocompleteItems(results) {
   return results.map(result => `
     <div class="autocomplete-item" data-search-route="${result.route || `/pokemon/${result.name}`}">
       <img src="${result.image || result.sprite || ''}" alt="${result.display_name || result.name}" onerror="this.src=''">
       <div class="autocomplete-copy">
         <span class="text-capitalize autocomplete-title">${result.display_name || result.name}</span>
-        <small class="autocomplete-meta">${result.meta_primary || `#${result.pokedex_id || '--'}`}${result.meta_secondary ? ` • ${result.meta_secondary}` : ''}</small>
+        <small class="autocomplete-meta">${frMeta(result.meta_primary || `#${result.pokedex_id || '--'}`)}${result.meta_secondary ? ` • ${frMeta(result.meta_secondary)}` : ''}</small>
       </div>
       <span class="autocomplete-entity ${result.entity === 'character' ? 'is-character' : 'is-pokemon'}">
-        ${result.entity === 'character' ? 'Personnage' : 'Pokemon'}
+        ${result.entity === 'character' ? 'Personnage' : 'Pokémon'}
       </span>
     </div>
   `).join('');

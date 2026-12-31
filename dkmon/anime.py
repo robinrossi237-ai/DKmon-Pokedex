@@ -557,7 +557,7 @@ def build_pokemon_anime_detail_payload(entry, catalog_cards=None, download_image
             if not is_pokemon_anime_name(related_entry.get('name')):
                 continue
             relations.append({
-                'relation': relation_name or 'Serie liee',
+                'relation': relation_name or 'Série liée',
                 'name': related_entry.get('name') or 'Pokemon',
                 'mal_id': related_entry.get('mal_id'),
                 'url': related_entry.get('url') or '',

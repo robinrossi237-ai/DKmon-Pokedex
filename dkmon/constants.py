@@ -25,32 +25,32 @@ TYPE_COLORS = {
 
 FR_TYPE_NAMES = {
     "normal": "Normal", "fire": "Feu", "water": "Eau",
-    "electric": "Electrik", "grass": "Plante", "ice": "Glace",
+    "electric": "Électrik", "grass": "Plante", "ice": "Glace",
     "fighting": "Combat", "poison": "Poison", "ground": "Sol",
     "flying": "Vol", "psychic": "Psy", "bug": "Insecte",
     "rock": "Roche", "ghost": "Spectre", "dragon": "Dragon",
-    "dark": "Tenebres", "steel": "Acier", "fairy": "Fee"
+    "dark": "Ténèbres", "steel": "Acier", "fairy": "Fée"
 }
 
 STAT_LABELS_FR = {
     "hp": "PV",
     "attack": "Attaque",
-    "defense": "Defense",
-    "special-attack": "Attaque Spe.",
-    "special-defense": "Defense Spe.",
+    "defense": "Défense",
+    "special-attack": "Attaque Spé.",
+    "special-defense": "Défense Spé.",
     "speed": "Vitesse",
 }
 
 GENERATION_LABELS_FR = {
-    "generation-i": "Generation I",
-    "generation-ii": "Generation II",
-    "generation-iii": "Generation III",
-    "generation-iv": "Generation IV",
-    "generation-v": "Generation V",
-    "generation-vi": "Generation VI",
-    "generation-vii": "Generation VII",
-    "generation-viii": "Generation VIII",
-    "generation-ix": "Generation IX",
+    "generation-i": "Génération I",
+    "generation-ii": "Génération II",
+    "generation-iii": "Génération III",
+    "generation-iv": "Génération IV",
+    "generation-v": "Génération V",
+    "generation-vi": "Génération VI",
+    "generation-vii": "Génération VII",
+    "generation-viii": "Génération VIII",
+    "generation-ix": "Génération IX",
 }
 
 GENERATION_NUMBERS = {
@@ -211,7 +211,7 @@ REGION_SHOWCASE = [
         "name": "Kanto",
         "generation": 1,
         "color": "#ff6b6b",
-        "description": "La region d'origine avec les premieres arenes, la Route Victoire et les starters les plus iconiques.",
+        "description": "La région d'origine, avec les premières arènes, la Route Victoire et les starters les plus iconiques.",
         "starters": [
             {"id": 1, "slug": "bulbasaur", "name": "Bulbasaur"},
             {"id": 4, "slug": "charmander", "name": "Charmander"},
@@ -223,7 +223,7 @@ REGION_SHOWCASE = [
         "name": "Johto",
         "generation": 2,
         "color": "#4ecdc4",
-        "description": "Une region pleine de traditions, de tours sacrees et de mysteres lies a Lugia et Ho-Oh.",
+        "description": "Une région pleine de traditions, de tours sacrées et de mystères liés à Lugia et Ho-Oh.",
         "starters": [
             {"id": 152, "slug": "chikorita", "name": "Chikorita"},
             {"id": 155, "slug": "cyndaquil", "name": "Cyndaquil"},
@@ -235,7 +235,7 @@ REGION_SHOWCASE = [
         "name": "Hoenn",
         "generation": 3,
         "color": "#45b7d1",
-        "description": "Une region tres vaste entre ocean, volcans et routes aeriennes, marquee par Kyogre, Groudon et Rayquaza.",
+        "description": "Une région très vaste entre océan, volcans et routes aériennes, marquée par Kyogre, Groudon et Rayquaza.",
         "starters": [
             {"id": 252, "slug": "treecko", "name": "Treecko"},
             {"id": 255, "slug": "torchic", "name": "Torchic"},
@@ -247,7 +247,7 @@ REGION_SHOWCASE = [
         "name": "Sinnoh",
         "generation": 4,
         "color": "#96ceb4",
-        "description": "Une region de mythes et de sommets enneiges, ou Dialga, Palkia et Giratina marquent l'histoire du monde.",
+        "description": "Une région de mythes et de sommets enneigés, où Dialga, Palkia et Giratina marquent l'histoire du monde.",
         "starters": [
             {"id": 387, "slug": "turtwig", "name": "Turtwig"},
             {"id": 390, "slug": "chimchar", "name": "Chimchar"},
@@ -259,7 +259,7 @@ REGION_SHOWCASE = [
         "name": "Unova",
         "generation": 5,
         "color": "#ffeaa7",
-        "description": "Une region moderne inspiree d'une grande metropole, avec des duos legendaires forts comme Reshiram et Zekrom.",
+        "description": "Une région moderne inspirée d'une grande métropole, avec des duos légendaires forts comme Reshiram et Zekrom.",
         "starters": [
             {"id": 495, "slug": "snivy", "name": "Snivy"},
             {"id": 498, "slug": "tepig", "name": "Tepig"},
@@ -271,7 +271,7 @@ REGION_SHOWCASE = [
         "name": "Kalos",
         "generation": 6,
         "color": "#dda0dd",
-        "description": "Une region elegante inspiree de la France, connue pour l'arrivee de la Mega-Evolution.",
+        "description": "Une région élégante inspirée de la France, connue pour l'arrivée de la Méga-Évolution.",
         "starters": [
             {"id": 650, "slug": "chespin", "name": "Chespin"},
             {"id": 653, "slug": "fennekin", "name": "Fennekin"},
@@ -283,7 +283,7 @@ REGION_SHOWCASE = [
         "name": "Alola",
         "generation": 7,
         "color": "#ffb347",
-        "description": "Une region insulaire baignee de soleil, avec les epreuves des iles, Solgaleo, Lunala et les Ultra-Chimeres.",
+        "description": "Une région insulaire baignée de soleil, avec les épreuves des îles, Solgaleo, Lunala et les Ultra-Chimères.",
         "starters": [
             {"id": 722, "slug": "rowlet", "name": "Rowlet"},
             {"id": 725, "slug": "litten", "name": "Litten"},
@@ -295,7 +295,7 @@ REGION_SHOWCASE = [
         "name": "Galar",
         "generation": 8,
         "color": "#87ceeb",
-        "description": "Une region ou les stades, le spectacle et les combats Dynamax donnent un ton tres sportif a l'aventure.",
+        "description": "Une région où les stades, le spectacle et les combats Dynamax donnent un ton très sportif à l'aventure.",
         "starters": [
             {"id": 810, "slug": "grookey", "name": "Grookey"},
             {"id": 813, "slug": "scorbunny", "name": "Scorbunny"},
@@ -307,7 +307,7 @@ REGION_SHOWCASE = [
         "name": "Paldea",
         "generation": 9,
         "color": "#f4a261",
-        "description": "Une region ouverte et tres libre, avec une academie centrale, les tresors de la Zone Zero et une nouvelle generation de starters.",
+        "description": "Une région ouverte et très libre, avec une académie centrale, les trésors de la Zone Zéro et une nouvelle génération de starters.",
         "starters": [
             {"id": 906, "slug": "sprigatito", "name": "Sprigatito"},
             {"id": 909, "slug": "fuecoco", "name": "Fuecoco"},
@@ -686,7 +686,7 @@ POKEMON_ANIME_SEARCH_TYPES = ["tv", "special", "ona", "ova"]
 
 POKEMON_ANIME_ERA_META = {
     "Original Series": {
-        "label": "Serie originale",
+        "label": "Série originale",
         "accent": "#ef4444",
         "surface": "rgba(239, 68, 68, 0.12)",
         "border": "rgba(239, 68, 68, 0.26)",
@@ -762,21 +762,21 @@ POKEMON_ANIME_ERA_META = {
 POKEMON_ANIME_ERA_ORDER = list(POKEMON_ANIME_ERA_META.keys())
 
 ANIME_STATUS_LABELS_FR = {
-    "finished airing": "Terminee",
+    "finished airing": "Terminée",
     "currently airing": "En cours",
-    "not yet aired": "A venir",
+    "not yet aired": "À venir",
 }
 
 ANIME_TYPE_LABELS_FR = {
-    "tv": "Serie TV",
+    "tv": "Série TV",
     "movie": "Film",
     "ova": "OVA",
     "ona": "ONA",
-    "special": "Special",
+    "special": "Spécial",
 }
 
 ANIME_SOURCE_LABELS_FR = {
-    "game": "Jeu video",
+    "game": "Jeu vidéo",
     "manga": "Manga",
     "original": "Originale",
     "other": "Autre",

@@ -152,11 +152,14 @@
       const tag = (e.target.tagName || '').toLowerCase();
       const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
       if (e.key === 'Escape' && overlay.classList.contains('is-open')) { close(); return; }
-      if (!typing && (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'))) {
+      const ctrlK = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key || '').toLowerCase() === 'k';
+      if (ctrlK || (!typing && e.key === '/')) {
         e.preventDefault();
-        open();
+        if (overlay.classList.contains('is-open')) input.focus();
+        else open();
       }
     });
+    window.dkOpenSearch = () => { if (overlay.classList.contains('is-open')) input.focus(); else open(); };
   }
 
   /* ---------- Révélations au scroll ---------- */
@@ -551,6 +554,46 @@
     });
   }
 
+  /* ---------- Son des jeux (cris des Pokémon) ---------- */
+  function initSound() {
+    const KEY = 'dk-sound';
+    const enabled = () => safeSession(() => localStorage.getItem(KEY)) !== 'off';
+    let current = null;
+    const sync = () => {
+      const on = enabled();
+      $$('[data-sound-toggle]').forEach((btn) => {
+        btn.classList.toggle('is-muted', !on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
+        btn.title = on ? 'Son activé (cris des Pokémon)' : 'Son coupé';
+      });
+    };
+    $$('[data-sound-toggle]').forEach((btn) => btn.addEventListener('click', () => {
+      safeSession(() => localStorage.setItem(KEY, enabled() ? 'off' : 'on'));
+      if (!enabled() && current) current.pause();
+      sync();
+    }));
+    sync();
+
+    window.dkSound = {
+      enabled,
+      // Accepte un numéro de Pokédex ou une URL de cri locale
+      cry(idOrUrl, volume = 0.4) {
+        if (!enabled() || idOrUrl === undefined || idOrUrl === null || idOrUrl === '') return;
+        const id = parseInt(idOrUrl, 10);
+        const url = /^\d+$/.test(String(idOrUrl)) && id > 0 ? `/static/audio/cries/${id}.ogg` : String(idOrUrl);
+        if (!url.startsWith('/static/audio/')) return;
+        try {
+          if (current) current.pause();
+          current = new Audio(url);
+          current.volume = volume;
+          const p = current.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch (e) { /* son indisponible */ }
+      },
+    };
+  }
+
   /* ---------- Mode sombre / clair ---------- */
   function initTheme() {
     const apply = (theme) => {
@@ -561,14 +604,38 @@
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', dark ? '#05031f' : '#0a0838');
     };
+    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const saved = () => safeSession(() => localStorage.getItem('dk-theme'));
+    const systemTheme = () => (media && media.matches ? 'dark' : 'light');
+    const animate = (theme) => {
+      root.classList.add('dk-theme-anim');
+      apply(theme);
+      setTimeout(() => root.classList.remove('dk-theme-anim'), 450);
+    };
+
     apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
     $$('[data-theme-toggle]').forEach((btn) => btn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.classList.add('dk-theme-anim');
-      apply(next);
+      animate(next);
       safeSession(() => localStorage.setItem('dk-theme', next));
-      setTimeout(() => root.classList.remove('dk-theme-anim'), 450);
     }));
+
+    // Mode « auto » : suit le thème de Windows / du système tant qu'aucun choix n'est enregistré
+    if (media) {
+      const onSystem = () => { if (!saved()) animate(systemTheme()); };
+      if (media.addEventListener) media.addEventListener('change', onSystem);
+      else if (media.addListener) media.addListener(onSystem);
+    }
+
+    // API utilisée par l'application de bureau (bouton de thème de la barre de titre)
+    window.dkTheme = {
+      mode: () => { const s = saved(); return s === 'dark' || s === 'light' ? s : 'auto'; },
+      set: (mode) => {
+        if (mode === 'auto') safeSession(() => localStorage.removeItem('dk-theme'));
+        else safeSession(() => localStorage.setItem('dk-theme', mode));
+        animate(mode === 'auto' ? systemTheme() : mode);
+      },
+    };
   }
 
   /* ---------- Divers ---------- */
@@ -596,6 +663,7 @@
     initInkTabs();
     initMirrors();
     initTheme();
+    initSound();
     initMisc();
   };
 

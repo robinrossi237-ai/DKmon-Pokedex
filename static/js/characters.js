@@ -63,11 +63,22 @@ function renderCharacterCard(character) {
           </div>
         ` : ''}
       </div>
-      <div class="character-card-status">${escapeHtml(character.role || 'Personnage')}</div>
+      <div class="character-card-status">${escapeHtml(prettyRole(character.role) || 'Personnage')}</div>
       <div class="pokemon-name character-card-name">${escapeHtml(character.display_name)}</div>
       ${character.region ? `<div class="character-card-region">${escapeHtml(character.region)}</div>` : ''}
     </a>
   `;
+}
+
+const ROLE_DISPLAY_FR = {
+  'Maitre de Ligue': 'Maître de Ligue',
+  "Champion d'Arene": "Champion d'Arène",
+  'Cerveau Frontiere': 'Cerveau Frontière',
+  "Capitaine d'Epreuve": "Capitaine d'Épreuve",
+};
+
+function prettyRole(role) {
+  return ROLE_DISPLAY_FR[role] || role;
 }
 
 function buildCharacterParams() {
@@ -143,7 +154,7 @@ function renderRegionSection(group) {
     <section class="character-region-section fade-in" data-region-section="${escapeHtml(group.slug)}">
       <div class="character-region-head">
         <div>
-          <div class="character-region-kicker">Region</div>
+          <div class="character-region-kicker">Région</div>
           <h2>${escapeHtml(group.name)}</h2>
         </div>
         <span class="character-region-count">${group.characters.length} personnage${group.characters.length > 1 ? 's' : ''}</span>

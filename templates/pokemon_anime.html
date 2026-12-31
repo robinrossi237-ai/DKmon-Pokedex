@@ -1,189 +1,84 @@
 {% extends "base.html" %}
 {% import "_ui.html" as ui %}
 {% block body_class %}has-hero{% endblock %}
+{% block title %}DKmon — Séries Pokémon{% endblock %}
+{% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
 
-{% block title %}DKmon - Series Pokemon{% endblock %}
-
-{% block extra_head %}
-<link href="/static/css/pokedex-clone.css" rel="stylesheet">
-<link href="/static/css/tools.css" rel="stylesheet">
-<style>
-  .series-head {
-    padding: 22px 0 6px;
-  }
-
-  .series-head .section-title {
-    margin: 0;
-  }
-
-  .series-head p {
-    color: var(--pk-text-muted);
-    margin: 4px 0 0;
-    font-size: 0.88rem;
-  }
-
-  .series-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 14px 0 2px;
-  }
-
-  .series-filters button {
-    background: var(--pk-card);
-    border: 1.5px solid var(--pk-border);
-    border-radius: 20px;
-    color: var(--pk-text-soft);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    padding: 6px 14px;
-    text-transform: uppercase;
-    transition: all 0.2s ease;
-  }
-
-  .series-filters button:hover {
-    border-color: var(--filter-color, var(--pk-accent));
-    color: var(--filter-color, var(--pk-accent));
-  }
-
-  .series-filters button.active {
-    background: var(--filter-color, var(--pk-accent));
-    border-color: var(--filter-color, var(--pk-accent));
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  }
-
-  .series-count {
-    color: var(--pk-text-muted);
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding-top: 12px;
-  }
-
-  .series-card .pokemon-image-wrap {
-    height: 200px;
-  }
-
-  .series-card .series-cover {
-    max-height: 190px;
-    max-width: 100%;
-    object-fit: contain;
-    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.18));
-  }
-
-  .series-era-badge {
-    border-radius: 20px;
-    color: #ffffff;
-    display: inline-block;
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    padding: 2px 9px;
-    text-transform: uppercase;
-  }
-
-  .series-meta-line {
-    color: var(--pk-text-muted);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 768px) {
-    .series-card .pokemon-image-wrap {
-      height: 150px;
-    }
-
-    .series-card .series-cover {
-      max-height: 150px;
-    }
-
-    .series-head {
-      padding-top: 16px;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .series-filters button {
-      padding: 5px 11px;
-      font-size: 0.68rem;
-    }
-
-    .series-card .pokemon-image-wrap {
-      height: 128px;
-    }
-
-    .series-card .series-cover {
-      max-height: 128px;
-    }
-  }
-</style>
-{% endblock %}
+{% macro fr(text) -%}{{ (text or '')|replace('Serie originale', 'Série originale')|replace('Serie TV', 'Série TV')|replace('Special', 'Spécial')|replace('Inconnu', '') }}{%- endmacro %}
 
 {% block content %}
-{{ ui.page_hero(title="Les séries <em>Pokémon</em>", kicker="Anime & films", text="Les grands cycles de l'anime, du premier voyage à Kanto aux sagas les plus récentes.", image="/static/images/Hero-home/download%20%284%29.jpeg", art=pokemon_art(25), crumbs=[["Univers", ""], ["Séries", ""]]) }}
-<div class="container py-5">
+{{ ui.page_hero(title="Les séries <em>Pokémon</em>", kicker="Anime & films", text="Les grands cycles de l'anime, du premier voyage à Kanto aux sagas les plus récentes.", image="/static/images/Hero-home/download%20%284%29.jpeg", art=pokemon_art(25), crumbs=[["Univers", ""], ["Séries", ""]], stats=[[anime_series|length, "titres"], [anime_era_filters|length, "époques"]] if anime_series else []) }}
 
+<section class="dk-section dk-section--soft">
+  <div class="dk-container">
   {% if anime_series %}
-  <div class="search-box" style="padding-top:14px">
-    <i class="bi bi-search search-icon"></i>
-    <input type="search" id="series-search" placeholder="Rechercher une serie, une saga, un type..." autocomplete="off">
-  </div>
+    <div class="ch-toolbar an-toolbar">
+      <div class="an-toolbar__row">
+        <label class="ch-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" id="series-search" placeholder="Rechercher une série, une saga, un format…" autocomplete="off" aria-label="Rechercher une série">
+        </label>
+        <div class="ch-count"><strong id="series-count">{{ anime_series|length }}</strong><span>titres</span></div>
+      </div>
+      <div class="ch-filters">
+        <span class="ch-filters__label">Époque</span>
+        <div class="ch-chips" id="series-filters">
+          <button type="button" class="ch-chip active" data-era="">Toutes</button>
+          {% for era in anime_era_filters %}
+          <button type="button" class="ch-chip" data-era="{{ era.key }}" style="--c: {{ era.color }}"><i class="an-dot"></i>{{ fr(era.label) }}</button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
 
-  <div class="series-filters" id="series-filters">
-    <button type="button" class="active" data-era="" style="--filter-color:#e8541c">Toutes</button>
-    {% for era in anime_era_filters %}
-    <button type="button" data-era="{{ era.key }}" style="--filter-color:{{ era.color }}">{{ era.label }}</button>
-    {% endfor %}
-  </div>
-
-  <div class="pokemon-grid" id="series-grid">
-    {% for anime in anime_series %}
-    <a href="{{ anime.detail_link }}" class="pokemon-card game-card series-card text-decoration-none" data-era="{{ anime.era_key }}" data-search="{{ (anime.display_title ~ ' ' ~ (anime.title_english or '') ~ ' ' ~ (anime.title or '') ~ ' ' ~ (anime.era_label or '') ~ ' ' ~ (anime.type_label or ''))|lower }}" style="--card-color:{{ anime.theme.accent }}">
-      <div class="pokemon-number">{{ anime.year_span or anime.year or '' }}</div>
-      <div style="margin-bottom:4px">
-        <span class="series-era-badge" style="background:{{ anime.theme.accent }}">{{ anime.era_label }}</span>
-      </div>
-      <div class="pokemon-image-wrap">
-        {% if anime.image %}
-        <img class="series-cover" src="{{ anime.image }}" alt="{{ anime.display_title }}" loading="lazy" onerror="this.remove()">
-        {% endif %}
-      </div>
-      <div class="pokemon-name">{{ anime.display_title }}</div>
-      <div class="pokemon-name-en">{{ anime.type_label }}</div>
-      <div class="series-meta-line">
-        {% if anime.episodes %}{{ anime.episodes }} episodes{% endif %}
-        {% if anime.episodes and anime.score %} &middot; {% endif %}
-        {% if anime.score %}Score {{ anime.score }}{% endif %}
-        {% if not anime.episodes and not anime.score %}{{ anime.status_label }}{% endif %}
-      </div>
-    </a>
-    {% endfor %}
-  </div>
+    <div class="an-grid" id="series-grid">
+      {% for anime in anime_series %}
+      <a href="{{ anime.detail_link }}" class="an-card" data-era="{{ anime.era_key }}" data-search="{{ (anime.display_title ~ ' ' ~ (anime.title_english or '') ~ ' ' ~ (anime.title or '') ~ ' ' ~ (anime.era_label or '') ~ ' ' ~ (anime.type_label or ''))|lower }}" style="--c: {{ anime.theme.accent }}">
+        <div class="an-card__poster{% if not anime.image %} is-empty{% endif %}">
+          {% if anime.image %}<img src="{{ anime.image }}" alt="" loading="lazy" onerror="this.parentElement.classList.add('is-empty');this.remove()">{% endif %}
+          <div class="an-card__placeholder" aria-hidden="true"><span class="dk-pokeball"></span></div>
+          <span class="an-card__era">{{ fr(anime.era_label) }}</span>
+          {% if anime.year_span or anime.year %}<span class="an-card__year">{{ anime.year_span or anime.year }}</span>{% endif %}
+        </div>
+        <div class="an-card__body">
+          <strong>{{ anime.display_title }}</strong>
+          <span class="an-card__meta">
+            {{ fr(anime.type_label) }}
+            {% if anime.episodes %} · {{ anime.episodes }} épisode{{ 's' if anime.episodes > 1 }}{% endif %}
+            {% if anime.score %} · <i class="bi bi-star-fill"></i> {{ anime.score }}{% endif %}
+          </span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="lg-loading" id="series-empty" hidden><p>Aucune série ne correspond à ta recherche.</p></div>
   {% else %}
-  <div class="empty-state">
-    Aucune serie Pokemon n'est disponible pour l'instant. L'integration Jikan est en place, mais la source n'a pas encore renvoye de resultat.
-  </div>
+    <div class="lg-loading"><span class="dk-pokeball" aria-hidden="true"></span><p>Aucune série Pokémon n'est disponible pour l'instant.</p></div>
   {% endif %}
-</div>
+  </div>
+</section>
 
 <script>
-  document.body.classList.add('pokedex-clone-page');
   (function () {
     var buttons = document.querySelectorAll('#series-filters button');
-    var cards = document.querySelectorAll('#series-grid .game-card');
+    var cards = document.querySelectorAll('#series-grid .an-card');
     var search = document.getElementById('series-search');
+    var count = document.getElementById('series-count');
+    var empty = document.getElementById('series-empty');
     var activeEra = '';
 
     function apply() {
       var q = (search && search.value || '').trim().toLowerCase();
+      var shown = 0;
       cards.forEach(function (card) {
         var okEra = !activeEra || card.getAttribute('data-era') === activeEra;
         var okSearch = !q || (card.getAttribute('data-search') || '').indexOf(q) !== -1;
-        card.style.display = (okEra && okSearch) ? '' : 'none';
+        var visible = okEra && okSearch;
+        card.style.display = visible ? '' : 'none';
+        if (visible) shown += 1;
       });
+      if (count) count.textContent = shown;
+      if (empty) empty.hidden = shown > 0;
     }
 
     buttons.forEach(function (btn) {
@@ -194,10 +89,7 @@
         apply();
       });
     });
-
-    if (search) {
-      search.addEventListener('input', apply);
-    }
+    if (search) search.addEventListener('input', apply);
   })();
 </script>
 {% endblock %}

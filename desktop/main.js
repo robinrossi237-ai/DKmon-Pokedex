@@ -1,7 +1,7 @@
 // DKmon — application de bureau.
 // Démarre le serveur Flask empaqueté (dkmon-server.exe), attend qu'il réponde,
 // puis l'affiche dans une fenêtre sans cadre avec une barre de titre DKmon.
-const { app, BaseWindow, WebContentsView, Menu, dialog, ipcMain, shell } = require('electron');
+const { app, BaseWindow, WebContentsView, Menu, Tray, Notification, dialog, ipcMain, shell } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const http = require('http');
@@ -13,6 +13,7 @@ const TITLEBAR_HEIGHT = 40;
 const COLORS = { navy: '#0a0838', yellow: '#ffcb05' };
 const IS_DEV = !app.isPackaged;
 const SMOKE = process.env.DKMON_SMOKE === '1'; // test automatique : capture puis quitte
+const APP_ID = 'com.dkmon.app'; // identique à build.appId (notifications Windows)
 
 let win = null;
 let titlebar = null;
@@ -20,6 +21,9 @@ let content = null;
 let server = null;
 let serverPort = null;
 let quitting = false;
+let tray = null;
+let dailyTimer = null;
+let activeNotice = null; // gardée en mémoire, et fermée à la sortie (sinon Windows bloque la fermeture)
 
 /* ---------------- Instance unique ---------------- */
 if (!app.requestSingleInstanceLock()) {
@@ -49,6 +53,16 @@ function loadWindowState() {
   } catch {
     return { width: 1360, height: 860, maximized: false };
   }
+}
+
+/* Préférences de l'appli (zoom…) */
+const prefsFile = () => path.join(app.getPath('userData'), 'preferences.json');
+let prefs = { zoom: 1 };
+function loadPrefs() {
+  try { prefs = { ...prefs, ...JSON.parse(fs.readFileSync(prefsFile(), 'utf8')) }; } catch { /* valeurs par défaut */ }
+}
+function savePrefs() {
+  try { fs.writeFileSync(prefsFile(), JSON.stringify(prefs)); } catch { /* non vital */ }
 }
 
 function saveWindowState() {
@@ -162,6 +176,52 @@ function sendNavState() {
   });
 }
 
+/* ---------------- Zoom ---------------- */
+const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+
+function sendZoomState() {
+  if (!titlebar || titlebar.webContents.isDestroyed()) return;
+  titlebar.webContents.send('zoom-state', { factor: prefs.zoom });
+}
+
+function applyZoom() {
+  if (!content || content.webContents.isDestroyed()) return;
+  content.webContents.setZoomFactor(prefs.zoom);
+  sendZoomState();
+}
+
+function setZoom(action) {
+  const current = prefs.zoom;
+  let next = 1;
+  if (action === 'in') next = ZOOM_STEPS.find((z) => z > current + 0.001) || ZOOM_STEPS[ZOOM_STEPS.length - 1];
+  else if (action === 'out') next = [...ZOOM_STEPS].reverse().find((z) => z < current - 0.001) || ZOOM_STEPS[0];
+  prefs.zoom = next;
+  savePrefs();
+  applyZoom();
+}
+
+/* ---------------- Thème et recherche ---------------- */
+let themeState = { theme: 'light', mode: 'auto' };
+
+function sendThemeState() {
+  if (!titlebar || titlebar.webContents.isDestroyed()) return;
+  titlebar.webContents.send('theme-state', themeState);
+}
+
+function setThemeMode(mode) {
+  if (!content || !['light', 'dark', 'auto'].includes(mode)) return;
+  const wc = content.webContents;
+  wc.executeJavaScript(`window.dkTheme && window.dkTheme.set(${JSON.stringify(mode)})`)
+    .then(() => wc.send('content:report-theme'))
+    .catch(() => {});
+}
+
+function openSearch() {
+  if (!content) return;
+  content.webContents.focus();
+  content.webContents.executeJavaScript('window.dkOpenSearch && window.dkOpenSearch()').catch(() => {});
+}
+
 function createWindow() {
   const state = loadWindowState();
   win = new BaseWindow({
@@ -189,7 +249,12 @@ function createWindow() {
     },
   });
   content = new WebContentsView({
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: {
+      preload: path.join(__dirname, 'preload-content.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
   });
   titlebar.setBackgroundColor(COLORS.navy);
   content.setBackgroundColor(COLORS.navy);
@@ -208,6 +273,7 @@ function createWindow() {
   win.on('close', saveWindowState);
   win.on('closed', () => { win = null; app.quit(); });
   titlebar.webContents.once('did-finish-load', () => win && win.show());
+  titlebar.webContents.on('did-finish-load', () => { sendZoomState(); sendThemeState(); });
 
   const wc = content.webContents;
   // Liens externes : navigateur par défaut, jamais dans l'app
@@ -223,6 +289,9 @@ function createWindow() {
   });
   ['did-navigate', 'did-navigate-in-page', 'page-title-updated', 'did-start-loading', 'did-stop-loading']
     .forEach((evt) => wc.on(evt, sendNavState));
+  wc.on('did-finish-load', applyZoom);
+  // Ctrl + molette
+  wc.on('zoom-changed', (_event, direction) => setZoom(direction === 'in' ? 'in' : 'out'));
 
   // Raccourcis clavier
   const onKey = (event, input) => {
@@ -233,6 +302,10 @@ function createWindow() {
     else if (input.alt && key === 'ArrowLeft') { if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack(); event.preventDefault(); }
     else if (input.alt && key === 'ArrowRight') { if (wc.navigationHistory.canGoForward()) wc.navigationHistory.goForward(); event.preventDefault(); }
     else if (input.alt && key === 'Home') { if (serverPort) wc.loadURL(`http://127.0.0.1:${serverPort}/`); event.preventDefault(); }
+    else if (input.control && !input.alt && (key === '+' || key === '=' || input.code === 'NumpadAdd')) { setZoom('in'); event.preventDefault(); }
+    else if (input.control && !input.alt && (key === '-' || key === '_' || input.code === 'NumpadSubtract')) { setZoom('out'); event.preventDefault(); }
+    else if (input.control && !input.alt && (input.code === 'Digit0' || input.code === 'Numpad0' || key === '0' || key === 'à')) { setZoom('reset'); event.preventDefault(); }
+    else if (input.control && !input.alt && key.toLowerCase() === 'k' && !content.webContents.isFocused()) { openSearch(); event.preventDefault(); }
     else if (IS_DEV && input.control && input.shift && key.toLowerCase() === 'i') { wc.toggleDevTools(); event.preventDefault(); }
   };
   wc.on('before-input-event', onKey);
@@ -249,11 +322,112 @@ ipcMain.on('titlebar:nav', (_event, action) => {
   else if (action === 'home' && serverPort) wc.loadURL(`http://127.0.0.1:${serverPort}/`);
 });
 
+ipcMain.on('titlebar:zoom', (_event, action) => setZoom(action));
+ipcMain.on('titlebar:theme', (_event, mode) => setThemeMode(mode));
+ipcMain.on('titlebar:search', openSearch);
+ipcMain.on('content:theme', (event, state) => {
+  if (!content || event.sender !== content.webContents) return;
+  themeState = {
+    theme: state && state.theme === 'dark' ? 'dark' : 'light',
+    mode: state && ['light', 'dark'].includes(state.mode) ? state.mode : 'auto',
+  };
+  sendThemeState();
+});
+
 ipcMain.on('titlebar:toggle-maximize', () => {
   if (!win) return;
   if (win.isMaximized()) win.unmaximize();
   else win.maximize();
 });
+
+/* ---------------- Icône de la zone de notification ---------------- */
+function showWindow() {
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+  if (content) content.webContents.focus();
+}
+
+function openPage(pagePath) {
+  if (!content || !serverPort) return;
+  content.webContents.loadURL(`http://127.0.0.1:${serverPort}${pagePath}`);
+  showWindow();
+}
+
+function createTray() {
+  try {
+    tray = new Tray(path.join(__dirname, 'build', 'icon.ico'));
+  } catch {
+    tray = null;
+    return;
+  }
+  tray.setToolTip('DKmon');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Ouvrir DKmon', click: showWindow },
+    { type: 'separator' },
+    { label: 'Accueil', click: () => openPage('/') },
+    { label: 'Pokédex', click: () => openPage('/pokedex') },
+    { label: 'Défi du jour', click: () => openPage('/mini-jeux#daily') },
+    { label: 'Mini-jeux', click: () => openPage('/mini-jeux') },
+    { label: 'Mes favoris', click: () => openPage('/favoris') },
+    { type: 'separator' },
+    { label: 'Rechercher…', click: () => { showWindow(); openSearch(); } },
+    { type: 'separator' },
+    { label: 'Quitter DKmon', click: () => app.quit() },
+  ]));
+  tray.on('click', showWindow);
+}
+
+/* ---------------- Rappel du défi du jour ---------------- */
+const localDate = () => new Date().toLocaleDateString('sv'); // AAAA-MM-JJ, heure locale
+
+async function dailyStatus() {
+  if (!content || content.webContents.isDestroyed()) return null;
+  const today = localDate();
+  try {
+    return await content.webContents.executeJavaScript(`(() => {
+      try {
+        const all = JSON.parse(localStorage.getItem('dk_daily') || '{}');
+        const entry = all[${JSON.stringify(today)}];
+        return entry ? entry.status || 'playing' : 'none';
+      } catch (e) { return 'none'; }
+    })()`);
+  } catch {
+    return null;
+  }
+}
+
+async function checkDaily(force = false) {
+  const today = localDate();
+  if (!force && prefs.lastDailyNotice === today) return { shown: false, reason: 'déjà prévenu' };
+  const status = await dailyStatus();
+  if (status === null) return { shown: false, reason: 'page indisponible' };
+  if (status === 'won' || status === 'lost') return { shown: false, reason: `défi ${status}` };
+  if (!Notification.isSupported()) return { shown: false, reason: 'notifications non prises en charge' };
+
+  const notice = new Notification({
+    title: 'Défi du jour',
+    body: 'Un nouveau Pokémon mystère t\'attend. Garde ta série en vie !',
+    icon: path.join(__dirname, 'build', 'icon.ico'),
+    silent: false,
+  });
+  notice.on('click', () => openPage('/mini-jeux#daily'));
+  notice.on('close', () => { if (activeNotice === notice) activeNotice = null; });
+  if (activeNotice) activeNotice.close();
+  activeNotice = notice;
+  notice.show();
+  prefs.lastDailyNotice = today;
+  savePrefs();
+  return { shown: true, status };
+}
+
+function scheduleDailyReminder() {
+  clearInterval(dailyTimer);
+  // Premier rappel peu après le démarrage, puis vérification toutes les 30 min (changement de jour)
+  setTimeout(() => checkDaily().catch(() => {}), 20000);
+  dailyTimer = setInterval(() => checkDaily().catch(() => {}), 30 * 60 * 1000);
+}
 
 /* ---------------- Test automatique (DKMON_SMOKE=1) ---------------- */
 async function smokeCapture() {
@@ -267,6 +441,10 @@ async function smokeCapture() {
     url: content.webContents.getURL(),
     title: content.webContents.getTitle(),
     bounds: win.getBounds(),
+    tray: Boolean(tray),
+    notifications: Notification.isSupported(),
+    daily: await dailyStatus(),
+    dailyNotice: process.env.DKMON_SMOKE_NOTIFY === '1' ? await checkDaily(true) : null,
   }, null, 2));
   app.quit();
 }
@@ -274,13 +452,17 @@ async function smokeCapture() {
 /* ---------------- Cycle de vie ---------------- */
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
+  app.setAppUserModelId(APP_ID);
+  loadPrefs();
   createWindow();
+  createTray();
   try {
     serverPort = await choosePort();
     startServer(serverPort);
     if (!(await waitForServer(serverPort))) throw new Error("Le serveur DKmon n'a pas démarré à temps.");
     await content.webContents.loadURL(`http://127.0.0.1:${serverPort}/`);
     if (SMOKE) smokeCapture();
+    else scheduleDailyReminder();
   } catch (error) {
     if (quitting) return;
     dialog.showErrorBox('DKmon', `${error.message}\n\nJournal : ${path.join(app.getPath('logs'), 'server.log')}`);
@@ -290,6 +472,9 @@ app.whenReady().then(async () => {
 
 app.on('before-quit', () => {
   quitting = true;
+  clearInterval(dailyTimer);
+  if (activeNotice) { activeNotice.removeAllListeners(); activeNotice.close(); activeNotice = null; }
+  if (tray) { tray.destroy(); tray = null; }
   saveWindowState();
   stopServer();
 });

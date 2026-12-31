@@ -2,6 +2,7 @@
 
 import os
 import socket
+import threading
 
 
 os.environ.setdefault("DKMON_OFFLINE", "1")
@@ -20,6 +21,18 @@ if __name__ == "__main__":
 
     import dkmon
     from waitress import serve
+
+    def warm_up():
+        # Prépare le catalogue de recherche pendant que la page d'accueil se charge,
+        # pour que la première recherche (Ctrl+K) réponde tout de suite.
+        try:
+            client = dkmon.app.test_client()
+            client.get("/api/search?q=pi&scope=all")
+            client.get("/api/search?q=pi&scope=pokemon")
+        except Exception as exc:  # préchauffage facultatif
+            print(f"warm_up: {exc}", flush=True)
+
+    threading.Thread(target=warm_up, name="dkmon-warmup", daemon=True).start()
 
     print(f"DKMON_READY port={port}", flush=True)
     serve(dkmon.app, host="127.0.0.1", port=port, threads=8)

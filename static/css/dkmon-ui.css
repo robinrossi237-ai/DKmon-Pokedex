@@ -1550,3 +1550,9 @@ body.has-hero .dk-header:not(.is-solid) .dk-fav-count { box-shadow: 0 0 0 2px va
 .fav-empty h2 { font-size: 26px; }
 .fav-empty p { margin-bottom: 24px; }
 .fav-empty p i { color: #e11d48; }
+
+/* Bouton son des mini-jeux */
+.dk-sound-btn .dk-sound-btn__off { display: none; }
+.dk-sound-btn.is-muted .dk-sound-btn__on { display: none; }
+.dk-sound-btn.is-muted .dk-sound-btn__off { display: inline; }
+.dk-sound-btn.is-muted { opacity: 0.7; }

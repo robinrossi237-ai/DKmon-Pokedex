@@ -1,277 +1,175 @@
 {% extends "base.html" %}
 {% import "_ui.html" as ui %}
 {% block body_class %}has-hero{% endblock %}
-{% block title %}DKmon &mdash; Quel est ce Pok&eacute;mon ?{% endblock %}
-
+{% block title %}DKmon — Quel est ce Pokémon ?{% endblock %}
 {% block extra_head %}<link href="/static/css/tools.css" rel="stylesheet">{% endblock %}
 
 {% block content %}
-{{ ui.page_hero(title="Quel est ce <em>Pokémon</em> ?", kicker="Mini-jeu", text="Identifie la silhouette mystère grâce à des indices progressifs.", image="/static/images/Hero/Generation%207%20v2.jpeg", compact=true, crumbs=[["Mini-jeux", "/mini-jeux"], ["Quel est ce Pokémon ?", ""]]) }}
-<div class="container py-5 guess-page-shell" style="max-width:1180px">
+{{ ui.page_hero(title="Quel est ce <em>Pokémon</em> ?", kicker="Mini-jeu", text="Identifie la silhouette mystère avant la fin du chrono, avec des indices si besoin.", image="/static/images/Hero/Generation%207%20v2.jpeg", art=pokemon_art(132), compact=true, crumbs=[["Mini-jeux", "/mini-jeux"], ["Quel est ce Pokémon ?", ""]]) }}
 
-  <section id="guess-prep-shell" class="guess-prep-shell mb-4">
-    <div id="guess-step-track" class="guess-step-track">
-      <article class="guess-step-slide guess-intro-shell is-active" data-step="rules">
-        <div class="guess-intro-media">
-          {% if guess_rule_image %}
-          <img src="{{ guess_rule_image }}" alt="Illustration r&egrave;gles Quel est ce Pok&eacute;mon" class="guess-intro-image">
-          {% else %}
-          <div class="guess-intro-placeholder">
-            Ajoute une image dans <strong>static/images/Quel est ce Pokemon</strong> pour personnaliser cette page.
-          </div>
-          {% endif %}
-        </div>
-        <div class="guess-intro-copy">
-          <div class="character-page-kicker mb-2">Mini-jeu Pok&eacute;mon</div>
-          <h2 class="guess-intro-title">R&egrave;gles &agrave; suivre</h2>
-          <p class="guess-intro-text">
-            Observe la silhouette, reconnais le Pok&eacute;mon avant la fin du chrono, puis encha&icirc;ne une vraie session personnalis&eacute;e selon les r&eacute;gions que tu veux explorer.
-          </p>
-          <ul class="guess-rules-list">
-            <li>Tu choisis les r&eacute;gions, le temps par Pok&eacute;mon et le nombre de d&eacute;fis avant de commencer.</li>
-            <li>Chaque bonne r&eacute;ponse rapporte <strong>10 points</strong>.</li>
-            <li>Chaque r&eacute;ponse rat&eacute;e ou chrono expir&eacute; retire <strong>5 points</strong>.</li>
-            <li>Les indices restent disponibles pendant la partie, mais le chrono continue de tourner.</li>
-            <li>Une barre de progression te montre &agrave; tout moment combien de Pok&eacute;mon il reste.</li>
-          </ul>
-          <div class="guess-intro-actions">
-            <button class="btn btn-dk-red" type="button" onclick="openSetupStep()">
-              <i class="fa fa-arrow-right me-1"></i>Suivant
+<section class="dk-section dk-section--soft gs">
+  <div class="dk-container">
+
+    <!-- ================= PRÉPARATION ================= -->
+    <div id="guess-prep-shell" class="gs-setup">
+      <div id="guess-step-track">
+        <div class="guess-step-slide is-active" data-step="config">
+          <aside class="gs-rules">
+            <div class="gs-rules__mon" aria-hidden="true">
+              <img src="{{ pokemon_art(25) }}" alt="" onerror="this.remove()">
+              <span>?</span>
+            </div>
+            <div class="dk-kicker">Règles du jeu</div>
+            <h2>Devine avant la fin du <em>chrono</em></h2>
+            <ol class="gs-rules__list">
+              <li><b>+10</b><span>par bonne réponse, plus un bonus de combo à chaque bonne réponse d'affilée</span></li>
+              <li><b>−5</b><span>si tu te trompes ou si le chrono arrive à zéro</span></li>
+              <li><b><i class="bi bi-lightbulb"></i></b><span>4 indices par Pokémon (type, génération, initiale, longueur), mais le chrono continue</span></li>
+              <li><b><i class="bi bi-translate"></i></b><span>Réponds en français ou en anglais, sans te soucier des accents</span></li>
+            </ol>
+          </aside>
+
+          <div class="gs-config">
+            <div class="dk-kicker">Configuration</div>
+            <h2>Compose ta <em>partie</em></h2>
+
+            <div class="gs-summary">
+              <div><span>Régions</span><strong id="guess-preview-regions">Toutes les régions</strong></div>
+              <div><span>Chrono</span><strong id="guess-preview-timer">15 s</strong></div>
+              <div><span>Défis</span><strong id="guess-preview-rounds">10 Pokémon</strong></div>
+            </div>
+
+            <div class="gs-group">
+              <div class="gs-group__head">
+                <span class="gs-label">Régions à inclure</span>
+                <button class="gs-link" type="button" onclick="selectAllGuessRegions()">Tout sélectionner</button>
+              </div>
+              <div class="gs-regions">
+                {% for region in guess_regions %}
+                <button type="button" class="gs-region is-active" data-region-slug="{{ region.slug }}" data-region-name="{{ region.name }}" style="--c: {{ region.color }}" onclick="toggleGuessRegion('{{ region.slug }}')">
+                  <i class="bi bi-check-lg" aria-hidden="true"></i>
+                  <strong>{{ region.name }}</strong>
+                  <span>Génération {{ region.generation }}</span>
+                </button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="gs-row">
+              <div class="gs-group">
+                <span class="gs-label">Temps par Pokémon</span>
+                <div class="gs-seg">
+                  {% for v in [10, 15, 20] %}<button type="button" class="{% if v == 15 %}is-active{% endif %}" data-timer-value="{{ v }}" onclick="setGuessTimer({{ v }})">{{ v }} s</button>{% endfor %}
+                </div>
+              </div>
+              <div class="gs-group">
+                <span class="gs-label">Nombre de Pokémon</span>
+                <div class="gs-seg">
+                  {% for v in [5, 10, 15] %}<button type="button" class="{% if v == 10 %}is-active{% endif %}" data-rounds-value="{{ v }}" onclick="setGuessRounds({{ v }})">{{ v }}</button>{% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <div id="guess-config-error" class="gs-error" style="display:none"></div>
+
+            <button class="dk-btn gs-start" type="button" onclick="startConfiguredGame()">
+              <i class="bi bi-play-fill"></i>Lancer la partie
             </button>
           </div>
-        </div>
-      </article>
-
-      <article class="guess-step-slide guess-intro-shell" data-step="config">
-        <div class="guess-intro-media">
-          {% if guess_config_image %}
-          <div class="guess-config-media-shell">
-            <img src="{{ guess_config_image }}" alt="Illustration configuration Quel est ce Pok&eacute;mon" class="guess-intro-image">
-          </div>
-          {% else %}
-          <div class="guess-intro-placeholder">
-            Ajoute une image dans <strong>static/images/Quel est ce Pokemon</strong> pour personnaliser cette page.
-          </div>
-          {% endif %}
-        </div>
-        <div class="guess-intro-copy">
-          <div class="character-page-kicker mb-2">Configuration de partie</div>
-          <h2 class="guess-intro-title">Compose ta session</h2>
-          <p class="guess-intro-text">
-            M&eacute;lange plusieurs r&eacute;gions si tu veux, choisis ton rythme, puis lance un quiz plus cibl&eacute; et plus interactif.
-          </p>
-
-          <div class="guess-config-summary-inline">
-            <div class="guess-config-summary-item">
-              <span>R&eacute;gions</span>
-              <strong id="guess-preview-regions">Toutes les r&eacute;gions</strong>
-            </div>
-            <div class="guess-config-summary-item">
-              <span>Chrono</span>
-              <strong id="guess-preview-timer">15 s</strong>
-            </div>
-            <div class="guess-config-summary-item">
-              <span>D&eacute;fis</span>
-              <strong id="guess-preview-rounds">10 Pok&eacute;mon</strong>
-            </div>
-          </div>
-
-          <div class="guess-config-group">
-            <div class="guess-config-head">
-              <span class="filter-title mb-0">R&eacute;gions &agrave; inclure</span>
-              <button class="btn btn-link guess-config-link" type="button" onclick="selectAllGuessRegions()">Toutes les r&eacute;gions</button>
-            </div>
-            <div class="guess-choice-grid guess-region-grid">
-              {% for region in guess_regions %}
-              <button
-                type="button"
-                class="guess-choice-chip is-active"
-                data-region-slug="{{ region.slug }}"
-                data-region-name="{{ region.name }}"
-                style="--chip-accent: {{ region.color }}"
-                onclick="toggleGuessRegion('{{ region.slug }}')"
-              >
-                <span class="guess-choice-chip-title">{{ region.name }}</span>
-                <span class="guess-choice-chip-meta">G&eacute;n&eacute;ration {{ region.generation }}</span>
-              </button>
-              {% endfor %}
-            </div>
-          </div>
-
-          <div class="guess-config-group">
-            <span class="filter-title">Temps par Pok&eacute;mon</span>
-            <div class="guess-choice-row">
-              <button type="button" class="guess-choice-pill" data-timer-value="10" onclick="setGuessTimer(10)">10 s</button>
-              <button type="button" class="guess-choice-pill is-active" data-timer-value="15" onclick="setGuessTimer(15)">15 s</button>
-              <button type="button" class="guess-choice-pill" data-timer-value="20" onclick="setGuessTimer(20)">20 s</button>
-            </div>
-          </div>
-
-          <div class="guess-config-group">
-            <span class="filter-title">Nombre de Pok&eacute;mon</span>
-            <div class="guess-choice-row">
-              <button type="button" class="guess-choice-pill" data-rounds-value="5" onclick="setGuessRounds(5)">5</button>
-              <button type="button" class="guess-choice-pill is-active" data-rounds-value="10" onclick="setGuessRounds(10)">10</button>
-              <button type="button" class="guess-choice-pill" data-rounds-value="15" onclick="setGuessRounds(15)">15</button>
-            </div>
-          </div>
-
-          <div class="guess-config-note">
-            <strong>Bar&egrave;me :</strong> +10 par bonne r&eacute;ponse, -5 si tu rates ou si le chrono expire.
-          </div>
-          <div id="guess-config-error" class="guess-config-error" style="display:none"></div>
-
-          <div class="guess-intro-actions">
-            <button class="btn btn-dk-outline" type="button" onclick="backToRulesStep()">
-              <i class="fa fa-arrow-left me-1"></i>Retour
-            </button>
-            <button class="btn btn-dk-red" type="button" onclick="startConfiguredGame()">
-              <i class="fa fa-play me-1"></i>Lancer la partie
-            </button>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <div id="game-area" style="display:none">
-    <div class="guess-layout">
-      <div class="guess-panel-column">
-        <div class="guess-score-row mb-3" data-guess-block="score">
-          <div class="d-flex gap-3 flex-wrap">
-            <span class="fw-700">Score : <strong id="score-display">0</strong></span>
-            <span class="fw-700 text-muted">Combo : <strong id="streak-display">0</strong></span>
-            <span class="fw-700">Chrono : <strong id="timer-display">15</strong>s</span>
-          </div>
-          <div>
-            <span class="badge rounded-pill" id="difficulty-badge" style="background:#3d7dca;color:#fff;font-size:.8rem">Toutes les r&eacute;gions &bull; 15 s &bull; 10 Pok&eacute;mon</span>
-          </div>
-        </div>
-
-        <div class="rounded-card mb-3 guess-progress-card" data-guess-block="progress">
-          <div class="d-flex justify-content-between align-items-center mb-2 gap-2 flex-wrap">
-            <h6 class="fw-800 mb-0">Progression</h6>
-            <span id="round-progress-label" class="guess-progress-label">0 / 10</span>
-          </div>
-          <div class="guess-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <div id="guess-progress-fill" class="guess-progress-fill"></div>
-          </div>
-          <div class="guess-progress-meta">
-            <span id="remaining-display">10 Pok&eacute;mon restants</span>
-            <span id="correct-display">0 r&eacute;ussis</span>
-          </div>
-        </div>
-
-        <div class="rounded-card mb-3" data-guess-block="hints">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h6 class="fw-800 mb-0">Indices</h6>
-            <button class="btn btn-sm btn-dk-outline" onclick="revealHint()" id="hint-btn">
-              <i class="fa fa-lightbulb me-1"></i>Voir un indice
-            </button>
-          </div>
-          <div id="hints-container">
-            <span class="text-muted" style="font-size:.85rem">Le chrono continue pendant les indices.</span>
-          </div>
-        </div>
-
-        <div class="mb-3" id="answer-section" data-guess-block="answer">
-          <label class="filter-title mb-1">Ta r&eacute;ponse</label>
-          <div class="input-group">
-            <input type="text" id="answer-input" class="form-control" placeholder="Nom du Pok&eacute;mon&hellip;"
-                   onkeydown="if(event.key==='Enter') submitAnswer()" autocomplete="off">
-            <button class="btn btn-dk-red" onclick="submitAnswer()">
-              <i class="fa fa-check me-1"></i>Valider
-            </button>
-          </div>
-          <div id="answer-suggestions" class="mt-2 d-flex flex-wrap gap-1"></div>
-        </div>
-
-        <div id="result-area" style="display:none" class="rounded-card mb-3 guess-result-card">
-          <div id="result-icon" style="font-size:3rem"></div>
-          <div id="result-text" class="fw-900 fs-4 mb-2"></div>
-          <div class="d-flex flex-wrap gap-2">
-            <button id="next-round-btn" class="btn btn-dk-red" onclick="nextRound()">
-              <i class="fa fa-forward me-1"></i>Pok&eacute;mon suivant
-            </button>
-            <a id="result-detail-link" href="#" class="btn btn-dk-outline">
-              <i class="fa fa-info-circle me-1"></i>Voir la fiche
-            </a>
-          </div>
-        </div>
-
-        <div id="guess-session-summary" style="display:none" class="rounded-card mb-3 guess-summary-card">
-          <div class="character-page-kicker mb-2">Fin de session</div>
-          <h3 class="guess-summary-title">Partie termin&eacute;e</h3>
-          <p id="guess-summary-text" class="guess-summary-text"></p>
-          <div class="guess-summary-grid">
-            <div class="guess-summary-stat">
-              <span>Score final</span>
-              <strong id="guess-summary-score">0</strong>
-            </div>
-            <div class="guess-summary-stat">
-              <span>Bonnes r&eacute;ponses</span>
-              <strong id="guess-summary-correct">0</strong>
-            </div>
-            <div class="guess-summary-stat">
-              <span>Erreurs</span>
-              <strong id="guess-summary-wrong">0</strong>
-            </div>
-            <div class="guess-summary-stat">
-              <span>Chrono</span>
-              <strong id="guess-summary-timer">15 s</strong>
-            </div>
-            <div class="guess-summary-stat">
-              <span>Combo max</span>
-              <strong id="guess-summary-best-combo">0</strong>
-            </div>
-            <div class="guess-summary-stat">
-              <span>Indices utilisés</span>
-              <strong id="guess-summary-hints">0</strong>
-            </div>
-            <div class="guess-summary-stat">
-              <span>Réductions</span>
-              <strong id="guess-summary-penalties">0 pts</strong>
-            </div>
-          </div>
-          <div class="guess-intro-actions">
-            <button class="btn btn-dk-red" type="button" onclick="restartGame()">
-              <i class="fa fa-rotate-right me-1"></i>Rejouer
-            </button>
-            <button class="btn btn-dk-outline" type="button" onclick="openSetupStepFromGame()">
-              <i class="fa fa-sliders me-1"></i>Modifier les param&egrave;tres
-            </button>
-          </div>
-        </div>
-
-        <div class="guess-quit-row">
-          <button class="btn btn-link text-muted px-0" onclick="quitGame()">Quitter la partie</button>
         </div>
       </div>
+    </div>
 
-      <div class="guess-visual-column">
-        <div class="silhouette-container mb-3">
-          <img id="silhouette-img" src="" alt="???" class="silhouette-img">
+    <!-- ================= PARTIE ================= -->
+    <div id="game-area" class="gs-game" style="display:none">
+      <div class="gs-stage">
+        <div class="gs-stage__top">
+          <span class="gs-pill" id="difficulty-badge">Toutes les régions · 15 s · 10 Pokémon</span>
+          <div class="gs-timer"><i class="bi bi-stopwatch"></i><b id="timer-display">15</b><span>s</span></div>
+        </div>
+        <div class="silhouette-container">
+          <img id="silhouette-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Pokémon mystère" class="silhouette-img" draggable="false">
           <div id="guess-reveal-meta" class="guess-reveal-meta" style="display:none">
             <div id="guess-generation-burst" class="guess-generation-burst">
-              <img id="guess-generation-logo" src="" alt="" class="guess-generation-logo">
+              <img id="guess-generation-logo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" class="guess-generation-logo">
             </div>
             <div id="guess-reveal-number" class="guess-reveal-number"></div>
             <div class="guess-reveal-title-row">
               <div id="guess-reveal-name" class="guess-reveal-name"></div>
-              <button id="guess-mega-trigger" class="guess-mega-trigger" type="button" style="display:none" aria-label="Declencher la Mega-Evolution" title="Declencher la Mega-Evolution">
+              <button id="guess-mega-trigger" class="guess-mega-trigger" type="button" style="display:none" aria-label="Déclencher la Méga-Évolution" title="Déclencher la Méga-Évolution">
                 <img src="/static/mega-evolution-emblem.png" alt="">
               </button>
             </div>
             <div id="guess-reveal-types" class="guess-reveal-types"></div>
           </div>
-          <div class="mt-3 fw-700 text-muted guess-reveal-status" id="reveal-status">
-            Devine ce Pok&eacute;mon !
+          <div class="guess-reveal-status" id="reveal-status">Devine ce Pokémon !</div>
+        </div>
+      </div>
+
+      <div class="gs-panel">
+        <div class="gs-hud">
+          <div class="is-score"><span>Score</span><strong id="score-display">0</strong></div>
+          <div><span>Combo</span><strong id="streak-display">0</strong></div>
+          <div class="gs-hud__progress">
+            <div class="gs-hud__line"><span>Progression</span><b id="round-progress-label">0 / 10</b></div>
+            <div class="guess-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="guess-progress-fill"></div></div>
+            <div class="gs-hud__meta"><span id="remaining-display">10 Pokémon restants</span><span id="correct-display">0 réussi</span></div>
           </div>
         </div>
+
+        <div class="gs-card" id="answer-section">
+          <label class="gs-label" for="answer-input">Ta réponse</label>
+          <div class="gs-answer">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="text" id="answer-input" placeholder="Nom du Pokémon…" onkeydown="if(event.key==='Enter') submitAnswer()" autocomplete="off">
+            <button class="dk-btn" type="button" onclick="submitAnswer()">Valider <i class="bi bi-arrow-right dk-arrow"></i></button>
+          </div>
+          <div id="answer-suggestions" class="gs-suggest"></div>
+        </div>
+
+        <div id="result-area" class="gs-card gs-result" style="display:none">
+          <div class="gs-result__head">
+            <div id="result-icon" class="gs-result__icon"></div>
+            <div id="result-text" class="gs-result__text"></div>
+          </div>
+          <div class="gs-actions">
+            <button id="next-round-btn" class="dk-btn" type="button" onclick="nextRound()">Pokémon suivant <i class="bi bi-arrow-right dk-arrow"></i></button>
+            <a id="result-detail-link" href="#" class="gs-btn-line"><i class="bi bi-journal-text"></i>Voir la fiche</a>
+          </div>
+        </div>
+
+        <div class="gs-card" id="gs-hints-card">
+          <div class="gs-card__head">
+            <span class="gs-label">Indices</span>
+            <button class="gs-btn-line" type="button" onclick="revealHint()" id="hint-btn"><i class="bi bi-lightbulb"></i>Voir un indice</button>
+          </div>
+          <div id="hints-container" class="gs-hints"><span class="gs-muted">Le chrono continue pendant les indices.</span></div>
+        </div>
+
+        <div id="guess-session-summary" class="gs-card gs-end" style="display:none">
+          <div class="dk-kicker">Fin de partie</div>
+          <h3>Partie terminée</h3>
+          <p id="guess-summary-text"></p>
+          <div class="gs-end__grid">
+            <div class="is-main"><span>Score final</span><strong id="guess-summary-score">0</strong></div>
+            <div><span>Bonnes réponses</span><strong id="guess-summary-correct">0</strong></div>
+            <div><span>Erreurs</span><strong id="guess-summary-wrong">0</strong></div>
+            <div><span>Combo max</span><strong id="guess-summary-best-combo">0</strong></div>
+            <div><span>Indices utilisés</span><strong id="guess-summary-hints">0</strong></div>
+            <div><span>Points perdus</span><strong id="guess-summary-penalties">0 pts</strong></div>
+            <div hidden><span>Chrono</span><strong id="guess-summary-timer">15 s</strong></div>
+          </div>
+          <div class="gs-actions">
+            <button class="dk-btn" type="button" onclick="restartGame()"><i class="bi bi-arrow-counterclockwise"></i>Rejouer</button>
+            <button class="gs-btn-line" type="button" onclick="openSetupStepFromGame()"><i class="bi bi-sliders"></i>Modifier les réglages</button>
+          </div>
+        </div>
+
+        <button class="gs-quit" type="button" onclick="quitGame()"><i class="bi bi-box-arrow-left"></i>Quitter la partie</button>
       </div>
     </div>
   </div>
-</div>
+</section>
 {% endblock %}
 
 {% block extra_scripts %}

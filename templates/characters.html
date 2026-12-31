@@ -2,97 +2,68 @@
 {% import "_ui.html" as ui %}
 {% block body_class %}has-hero{% endblock %}
 
-{% block title %}DKmon - Personnages{% endblock %}
+{% block title %}DKmon — Personnages{% endblock %}
 
 {% block extra_head %}
 <link href="/static/css/pokedex-clone.css" rel="stylesheet">
 <link href="/static/css/characters.css" rel="stylesheet">
+<link href="/static/css/tools.css" rel="stylesheet">
 {% endblock %}
 
 {% block content %}
 {{ ui.page_hero(title="Les <em>personnages</em>", kicker="Dresseurs & figures", text="Champions, Maîtres, rivaux, professeurs et vilains, avec leurs équipes signatures.", image="/static/images/Hero/Generation%206.jpeg", art=pokemon_art(448), crumbs=[["Encyclopédie", ""], ["Personnages", ""]]) }}
-<section class="search-section">
-  <div class="container-xl">
-    <div class="row align-items-center mb-3">
-      <div class="col-lg-7 mb-2 mb-lg-0">
-        <div class="search-box">
-          <span class="search-icon"><i class="bi bi-search"></i></span>
-          <input id="character-search-input" type="text" placeholder="Rechercher un personnage, un role, un alias..." autocomplete="off">
-        </div>
-      </div>
-      <div class="col-lg-5">
-        <div class="d-flex gap-2 align-items-center">
-          <select id="character-sort-select" class="filter-btn character-filter-select flex-grow-1">
-            <option value="name">Trier par Nom</option>
-            <option value="teams">Trier par Equipes</option>
-            <option value="role">Trier par Role</option>
+{% set role_fr = {"Maitre de Ligue": "Maître de Ligue", "Champion d'Arene": "Champion d'Arène", "Cerveau Frontiere": "Cerveau Frontière", "Capitaine d'Epreuve": "Capitaine d'Épreuve"} %}
+<section class="dk-section dk-section--soft ch">
+  <div class="dk-container">
+    <div class="ch-toolbar">
+      <div class="ch-toolbar__row">
+        <label class="ch-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input id="character-search-input" type="text" placeholder="Rechercher un personnage, un rôle, un alias…" autocomplete="off" aria-label="Rechercher un personnage">
+        </label>
+        <label class="ch-sort">
+          <i class="bi bi-sort-down" aria-hidden="true"></i>
+          <select id="character-sort-select" aria-label="Trier">
+            <option value="name">Trier par nom</option>
+            <option value="teams">Trier par équipe</option>
+            <option value="role">Trier par rôle</option>
           </select>
+        </label>
+        <div class="ch-count"><strong id="character-count-label">{{ initial_payload.total }}</strong><span>personnages</span></div>
+      </div>
+
+      <div class="ch-filters">
+        <span class="ch-filters__label">Rôle</span>
+        <div class="ch-chips">
+          {% for role in role_filters %}
+          <button class="ch-chip" data-character-role-btn data-role-slug="{{ role.slug }}" onclick="setCharacterRole('{{ role.slug }}')">
+            {{ role_fr.get(role.name, role.name) }} <span>{{ role.total }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="ch-filters">
+        <span class="ch-filters__label">Média</span>
+        <div class="ch-chips">
+          {% for media in media_filters %}
+          <button class="ch-chip" data-character-media-btn data-media-slug="{{ media.slug }}" onclick="setCharacterMedia('{{ media.slug }}')">{{ media.name }}</button>
+          {% endfor %}
+          <button class="ch-chip" id="character-team-toggle" onclick="toggleCharacterTeamsOnly()"><i class="bi bi-people"></i>Avec équipe</button>
         </div>
       </div>
     </div>
 
-    <div class="mb-3">
-      <div class="character-filter-label">Roles</div>
-      <div class="d-flex gap-2 flex-wrap">
-        {% for role in role_filters %}
-        <button class="filter-btn" data-character-role-btn data-role-slug="{{ role.slug }}" onclick="setCharacterRole('{{ role.slug }}')">
-          {{ role.name }} <span class="character-filter-count">{{ role.total }}</span>
-        </button>
-        {% endfor %}
-      </div>
-    </div>
-
-    <div class="d-flex gap-2 flex-wrap align-items-center">
-      <div class="character-filter-label" style="margin-bottom:0">Media</div>
-      {% for media in media_filters %}
-      <button class="filter-btn" data-character-media-btn data-media-slug="{{ media.slug }}" onclick="setCharacterMedia('{{ media.slug }}')">{{ media.name }}</button>
+    <nav class="character-region-nav ch-regions" id="character-region-nav" aria-label="Aller à une région">
+      {% for region in region_filters %}
+      <button type="button" class="character-region-chip" data-region-jump="{{ region.slug }}">
+        {{ region.name }} <span class="character-region-chip-count">{{ region.total }}</span>
+      </button>
       {% endfor %}
-      <button class="filter-btn" id="character-team-toggle" onclick="toggleCharacterTeamsOnly()">Avec equipes</button>
-    </div>
+    </nav>
+
+    <div id="character-regions"></div>
   </div>
 </section>
-
-<div class="container-xl py-4">
-  <section class="detail-section character-catalog-hero mb-4">
-    <div class="row g-4 align-items-center">
-      <div class="col-lg-7">
-        <div class="character-page-kicker">Catalogue</div>
-        <h1 class="character-page-title">Champions, maitres, professeurs et dresseurs marquants</h1>
-        <p class="special-support-copy character-catalog-copy mb-0">
-          Une presentation alignee sur le Pokedex: artworks officiels, badges lisibles,
-          signatures Pokemon et cartes guidees par leurs types.
-        </p>
-      </div>
-      <div class="col-lg-5">
-        <div class="character-catalog-metrics">
-          <div class="quick-stat-box character-catalog-stat" data-quick-accent="exp">
-            <div class="qs-label">Total</div>
-            <div class="qs-value" id="character-count-label">{{ initial_payload.total }}</div>
-          </div>
-          <div class="quick-stat-box character-catalog-stat">
-            <div class="qs-label">Roles</div>
-            <div class="qs-value">{{ role_filters|length }}</div>
-          </div>
-          <div class="quick-stat-box character-catalog-stat" data-quick-accent="height">
-            <div class="qs-label">Regions</div>
-            <div class="qs-value">{{ region_filters|length }}</div>
-          </div>
-          
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <nav class="character-region-nav" id="character-region-nav" aria-label="Aller a une region">
-  {% for region in region_filters %}
-  <button type="button" class="character-region-chip" data-region-jump="{{ region.slug }}">
-    {{ region.name }} <span class="character-region-chip-count">{{ region.total }}</span>
-  </button>
-  {% endfor %}
-</nav>
-
-<div id="character-regions"></div>
-</div>
 {% endblock %}
 
 {% block extra_scripts %}

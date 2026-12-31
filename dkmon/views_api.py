@@ -544,6 +544,30 @@ def api_quiz_questions():
 
     sample = random.sample(basic, min(count * 4, len(basic)))
     questions = []
+    catalog = get_pokemon_card_catalog(include_forms=False)
+    # Noms français pour les réponses (le catalogue est en cache)
+    fr_names = {
+        card.get('name'): card.get('display_name') or card.get('name', '').capitalize()
+        for card in catalog
+        if card.get('name')
+    }
+    if category == 'legendary':
+        # Moitié de légendaires/mythiques, sinon la réponse serait presque toujours « non »
+        rare = [{'name': c['name']} for c in catalog if c.get('name') and (c.get('is_legendary') or c.get('is_mythical'))]
+        if rare:
+            rare_names = {c['name'] for c in rare}
+            half = count // 2
+            picked = random.sample(rare, min(half, len(rare)))
+            regular = [b for b in sample if b['name'] not in rare_names]
+            head = picked + regular[:count - len(picked)]
+            random.shuffle(head)
+            sample = head + regular[count - len(picked):]
+
+    def fr_name(slug):
+        return fr_names.get(slug) or str(slug or '').replace('-', ' ').capitalize()
+
+    def type_label(slug):
+        return FR_TYPE_NAMES.get(slug, str(slug).capitalize())
 
     for item in sample:
         if len(questions) >= count:
@@ -557,7 +581,8 @@ def api_quiz_questions():
         sprite = (data.get('sprites', {}).get('other', {})
                       .get('official-artwork', {}).get('front_default')
                   or data.get('sprites', {}).get('front_default'))
-        name = data.get('name', '').capitalize()
+        name = fr_name(data.get('name', ''))
+        before = len(questions)
 
         if category == 'types' and types:
             wrong_types = [t for t in TYPE_COLORS.keys() if t not in types]
@@ -567,18 +592,22 @@ def api_quiz_questions():
             questions.append({
                 'question': f'Quel est le type principal de {name} ?',
                 'sprite': sprite,
-                'answers': [a.capitalize() for a in answers],
-                'correct': types[0].capitalize(),
+                'answers': [type_label(a) for a in answers],
+                'correct': type_label(types[0]),
                 'hint': name
             })
 
         elif category == 'stats':
             hp = stats.get('hp', 0)
-            distractors = [max(1, hp + random.randint(-40, 40)) for _ in range(3)]
+            distractors = set()
+            while len(distractors) < 3:
+                value = max(1, hp + random.choice([-1, 1]) * random.randint(5, 40))
+                if value != hp:
+                    distractors.add(value)
             answers = [str(hp)] + [str(d) for d in distractors]
             random.shuffle(answers)
             questions.append({
-                'question': f'Quel est le HP de base de {name} ?',
+                'question': f'Combien de PV de base a {name} ?',
                 'sprite': sprite,
                 'answers': answers,
                 'correct': str(hp),
@@ -587,10 +616,10 @@ def api_quiz_questions():
 
         elif category == 'legendary':
             is_rare = sd.get('is_legendary', False) or sd.get('is_mythical', False)
-            label = 'Légendaire/Mythique' if is_rare else 'Normal'
-            answers = ['Légendaire/Mythique', 'Normal']
+            label = 'Oui, légendaire ou mythique' if is_rare else 'Non, Pokémon classique'
+            answers = ['Oui, légendaire ou mythique', 'Non, Pokémon classique']
             questions.append({
-                'question': f'{name} est-il Légendaire ou Normal ?',
+                'question': f'{name} est-il légendaire ou mythique ?',
                 'sprite': sprite,
                 'answers': answers,
                 'correct': label,
@@ -598,8 +627,8 @@ def api_quiz_questions():
             })
 
         else:
-            all_names = [b['name'].capitalize() for b in random.sample(basic, 3) if b['name'] != data['name']]
-            answers = [name] + all_names[:3]
+            others = [b['name'] for b in random.sample(basic, 4) if b['name'] != data['name']]
+            answers = [name] + [fr_name(o) for o in others[:3]]
             random.shuffle(answers)
             questions.append({
                 'question': f'Quel est ce Pokémon ?',
@@ -608,6 +637,9 @@ def api_quiz_questions():
                 'correct': name,
                 'hint': None
             })
+
+        if len(questions) > before:
+            questions[-1]['cry'] = local_cry_path(data.get('id'))
 
     return jsonify(normalize_payload(questions))
 

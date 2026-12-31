@@ -12,7 +12,8 @@
       try {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('dk-reduced');
         var savedTheme = null; try { savedTheme = localStorage.getItem('dk-theme'); } catch (e) {}
-        root.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
+        var sysDark = false; try { sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+        root.setAttribute('data-theme', savedTheme === 'dark' || (savedTheme !== 'light' && sysDark) ? 'dark' : 'light');
         if (sessionStorage.getItem('dk-visited') || /[?&]nopreload\b/.test(location.search)) root.classList.add('dk-no-preload');
         if (sessionStorage.getItem('dk-transition')) {
           root.classList.add('dk-arriving');
@@ -115,6 +116,11 @@
       <button class="dk-icon-btn dk-theme-btn" type="button" data-theme-toggle aria-label="Activer le mode sombre" title="Mode sombre / clair">
         <i class="bi bi-moon-stars-fill dk-theme-btn__moon"></i><i class="bi bi-sun-fill dk-theme-btn__sun"></i>
       </button>
+      {% if is_games %}
+      <button class="dk-icon-btn dk-sound-btn" type="button" data-sound-toggle aria-label="Couper le son" title="Son activé (cris des Pokémon)">
+        <i class="bi bi-volume-up-fill dk-sound-btn__on"></i><i class="bi bi-volume-mute-fill dk-sound-btn__off"></i>
+      </button>
+      {% endif %}
       <button class="dk-icon-btn" type="button" data-search-open aria-label="Rechercher (touche /)">
         <i class="bi bi-search"></i>
       </button>
@@ -150,7 +156,7 @@
     <a href="/favoris" class="{% if p == '/favoris' %}is-active{% endif %}"><span>12</span>Mes favoris <em class="dk-fav-count" data-fav-count hidden>0</em></a>
   </nav>
   <div class="dk-drawer__legendary" id="nav-drawer-legendary" aria-hidden="true">
-    <img id="nav-drawer-legendary-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" loading="lazy">
+    <img id="nav-drawer-legendary-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" loading="lazy">
   </div>
   <div class="dk-drawer__foot">
     <button class="dk-btn dk-btn--block" type="button" data-search-open><i class="bi bi-search"></i> Rechercher</button>

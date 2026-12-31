@@ -15,7 +15,7 @@
   <div class="dk-container dc-grid">
     <div class="dc-stage">
       <div class="dc-stage__halo" aria-hidden="true"></div>
-      <img id="dc-img" class="dc-img is-hidden" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Pokémon mystère du jour" draggable="false">
+      <img id="dc-img" class="dc-img is-hidden" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Pokémon mystère du jour" draggable="false">
       <span class="dc-qmark" id="dc-qmark" aria-hidden="true">?</span>
     </div>
     <div class="dc-panel">
@@ -49,39 +49,26 @@
         <h2>Choisis ton <em>défi</em></h2>
       </div>
     </div>
-    <div class="row g-4 mini-hub" data-stagger="0.08">
-      <div class="col-md-6 col-lg-3">
-        <a href="/guess" class="game-card h-100">
-          <div class="game-icon">🕵️</div>
-          <div class="game-title">Quel est ce Pokémon ?</div>
-          <div class="game-desc mb-3">Identifie la silhouette mystère grâce à des indices progressifs. Plus c'est rapide, plus le score est élevé !</div>
-          <span class="badge bg-success">Facile → Difficile</span>
-        </a>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <a href="/quiz" class="game-card h-100">
-          <div class="game-icon">🧠</div>
-          <div class="game-title">PokéQuiz</div>
-          <div class="game-desc mb-3">Types, stats, évolutions : plusieurs catégories, dont un quiz spécial Légendaires.</div>
-          <span class="badge bg-primary">10 questions</span>
-        </a>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <a href="/battle" class="game-card h-100">
-          <div class="game-icon">⚡</div>
-          <div class="game-title">Combat</div>
-          <div class="game-desc mb-3">Affronte des boss légendaires en combat tour par tour avec un vrai calcul de dégâts.</div>
-          <span class="badge bg-danger">Mode Boss</span>
-        </a>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <a href="/quiz?category=legendary" class="game-card h-100">
-          <div class="game-icon">🌟</div>
-          <div class="game-title">Quiz Légendaires</div>
-          <div class="game-desc mb-3">Questions exclusives sur les Pokémon légendaires et mythiques. Le plus difficile des quiz !</div>
-          <span class="badge" style="background:#c026d3">Ultra Rare</span>
-        </a>
-      </div>
+    <div class="mg-grid" data-stagger="0.08">
+      {% for href, mon, icon, title, text, tag, tone in [
+        ('/guess', 132, 'bi-eye', 'Quel est ce Pokémon ?', "Reconnais la silhouette avant la fin du chrono. Indices, combos et réglages par région.", 'Chrono', '#3b82f6'),
+        ('/quiz', 65, 'bi-patch-question', 'PokéQuiz', 'Dix questions sur les types, les stats et les évolutions, en quatre catégories.', '10 questions', '#8b5cf6'),
+        ('/battle', 384, 'bi-lightning-charge', 'Combat', 'Choisis ton champion et affronte trois boss légendaires au tour par tour.', 'Mode boss', '#e8204d'),
+        ('/quiz?category=legendary', 150, 'bi-stars', 'Quiz Légendaires', 'Le quiz le plus difficile : mythes, raretés et créatures légendaires.', 'Expert', '#f59e0b'),
+      ] %}
+      <a href="{{ href }}" class="mg-card" style="--c: {{ tone }}">
+        <div class="mg-card__art">
+          <img src="{{ pokemon_art(mon) }}" alt="" loading="lazy" onerror="this.remove()">
+          <span class="mg-card__icon"><i class="bi {{ icon }}"></i></span>
+        </div>
+        <div class="mg-card__body">
+          <span class="mg-card__tag">{{ tag }}</span>
+          <strong>{{ title }}</strong>
+          <p>{{ text }}</p>
+          <span class="mg-card__go">Jouer <i class="bi bi-arrow-right dk-arrow"></i></span>
+        </div>
+      </a>
+      {% endfor %}
     </div>
   </div>
 </section>
