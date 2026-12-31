@@ -43,6 +43,10 @@ if (-not (Test-Path "$root\dist\dkmon-server\dkmon-server.exe")) {
 Get-ChildItem "$root\dist\dkmon-server\_internal\data" -Filter "dkmon.db*" -ErrorAction SilentlyContinue |
     ForEach-Object { Write-Host "Retrait de $($_.Name) (base de test)"; Remove-Item $_.FullName }
 
+Write-Host "Images en WebP (copie du build uniquement)..."
+# Python système : il faut Pillow avec WebP (pip install pillow)
+Invoke-Step "Conversion WebP" { python "$root\scripts\webp_for_build.py" "$root\dist\dkmon-server\_internal\static" }
+
 Write-Host "3/3 Installateur (electron-builder)..."
 Push-Location "$root\desktop"
 try { Invoke-Step "electron-builder" { npm run dist } }

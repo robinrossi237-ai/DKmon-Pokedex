@@ -433,20 +433,32 @@ function scheduleDailyReminder() {
 async function smokeCapture() {
   const out = process.env.DKMON_SMOKE_OUT || path.join(app.getPath('temp'), 'dkmon-smoke');
   fs.mkdirSync(out, { recursive: true });
-  await new Promise((r) => setTimeout(r, 6000));
-  fs.writeFileSync(path.join(out, 'titlebar.png'), (await titlebar.webContents.capturePage()).toPNG());
-  fs.writeFileSync(path.join(out, 'content.png'), (await content.webContents.capturePage()).toPNG());
-  fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({
-    port: serverPort,
-    url: content.webContents.getURL(),
-    title: content.webContents.getTitle(),
-    bounds: win.getBounds(),
-    tray: Boolean(tray),
-    notifications: Notification.isSupported(),
-    daily: await dailyStatus(),
-    dailyNotice: process.env.DKMON_SMOKE_NOTIFY === '1' ? await checkDaily(true) : null,
-  }, null, 2));
-  app.quit();
+  // Capture tolérante : Chromium renvoie parfois UnknownVizError, on réessaie
+  const capture = async (view, file) => {
+    for (let i = 0; i < 5; i++) {
+      try { fs.writeFileSync(path.join(out, file), (await view.webContents.capturePage()).toPNG()); return true; } catch { await new Promise((r) => setTimeout(r, 500)); }
+    }
+    return false;
+  };
+  try {
+    await new Promise((r) => setTimeout(r, 6000));
+    const shots = { titlebar: await capture(titlebar, 'titlebar.png'), content: await capture(content, 'content.png') };
+    fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify({
+      port: serverPort,
+      url: content.webContents.getURL(),
+      title: content.webContents.getTitle(),
+      bounds: win.getBounds(),
+      shots,
+      tray: Boolean(tray),
+      notifications: Notification.isSupported(),
+      daily: await dailyStatus(),
+      dailyNotice: process.env.DKMON_SMOKE_NOTIFY === '1' ? await checkDaily(true) : null,
+    }, null, 2));
+  } catch (error) {
+    fs.writeFileSync(path.join(out, 'error.txt'), String(error && error.stack || error));
+  } finally {
+    app.quit();
+  }
 }
 
 /* ---------------- Cycle de vie ---------------- */

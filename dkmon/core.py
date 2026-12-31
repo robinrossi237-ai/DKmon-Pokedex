@@ -47,6 +47,35 @@ app = Flask(
 )
 CORS(app)
 
+# Build de bureau : les images PNG/JPG sont converties en WebP (scripts/webp_for_build.py).
+# Les chemins en base, dans le JS et les templates gardent leur extension d'origine :
+# si le fichier demandé manque, on sert sa version .webp.
+WEBP_FALLBACK_EXTENSIONS = (".png", ".jpg", ".jpeg")
+
+
+def with_webp_fallback(disk_path):
+    """Chemin disque existant : le fichier lui-même, sinon sa version .webp, sinon le chemin d'origine."""
+    if not disk_path or os.path.isfile(disk_path):
+        return disk_path
+    stem, ext = os.path.splitext(disk_path)
+    if ext.lower() in WEBP_FALLBACK_EXTENSIONS and os.path.isfile(stem + ".webp"):
+        return stem + ".webp"
+    return disk_path
+
+
+_send_static_file = app.send_static_file
+
+
+def _send_static_file_with_webp(filename):
+    if app.static_folder and not os.path.isfile(os.path.join(app.static_folder, filename)):
+        stem, ext = os.path.splitext(filename)
+        if ext.lower() in WEBP_FALLBACK_EXTENSIONS and os.path.isfile(os.path.join(app.static_folder, stem + ".webp")):
+            filename = stem + ".webp"
+    return _send_static_file(filename)
+
+
+app.send_static_file = _send_static_file_with_webp
+
 
 @app.before_request
 def block_desktop_admin_routes():
@@ -225,7 +254,7 @@ def static_web_path_to_disk_path(web_path):
     if not candidate.startswith('/static/'):
         return ''
     relative = candidate[len('/static/'):].replace('/', os.sep)
-    return os.path.join(APP_DIR, 'static', relative)
+    return with_webp_fallback(os.path.join(APP_DIR, 'static', relative))
 
 
 def static_asset_exists(web_path):

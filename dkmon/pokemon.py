@@ -45,6 +45,7 @@ from .core import (
     http_get,
     humanize_resource_name,
     localize_simple_slug,
+    with_webp_fallback,
 )
 from .constants import (
     ALL_TYPES,
@@ -322,7 +323,7 @@ def get_generation_logo_path(generation_number):
     if not file_name:
         return ''
 
-    asset_path = os.path.join(APP_DIR, "static", file_name)
+    asset_path = with_webp_fallback(os.path.join(APP_DIR, "static", file_name))
     if not os.path.exists(asset_path):
         return ''
 
