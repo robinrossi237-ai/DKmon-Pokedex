@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DKmon — l'encyclopédie Pokémon hors ligne pour Windows</title>
+  <meta name="description" content="DKmon est une application gratuite pour Windows : Pokédex national, fiches complètes, régions, personnages, Team Builder, mini-jeux et mode combat. Tout fonctionne hors ligne.">
+  <meta property="og:title" content="DKmon — l'encyclopédie Pokémon hors ligne">
+  <meta property="og:description" content="Pokédex, régions, personnages, mini-jeux et combat : tout l'univers Pokémon dans une appli Windows gratuite.">
+  <meta property="og:image" content="img/accueil.webp">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>try{var t=localStorage.getItem('dk-site-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <header class="hd" id="hd">
+    <div class="wrap hd__in">
+      <a class="hd__logo" href="#top" aria-label="DKmon, retour en haut"><img src="img/logo.webp" alt="DKmon" width="132" height="52"></a>
+      <nav class="hd__nav" aria-label="Navigation principale">
+        <a href="#fonctions">Fonctions</a>
+        <a href="#apercu">Aperçu</a>
+        <a href="#du-jour">Pokémon du jour</a>
+        <a href="#pokedex">Pokédex</a>
+        <a href="#faq">FAQ</a>
+        <a class="hd__nav-dl" href="#telecharger">Télécharger</a>
+      </nav>
+      <div class="hd__actions">
+        <button class="ic-btn" id="btn-search" aria-label="Rechercher un Pokémon (Ctrl+K)" title="Rechercher (Ctrl+K)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="ic-btn" id="btn-theme" aria-label="Changer de thème">
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="btn btn--y btn--sm" href="#telecharger">Télécharger <span class="arr">→</span></a>
+        <button class="ic-btn hd__burger" id="btn-menu" aria-label="Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="wrap hero__in">
+        <div class="hero__txt">
+          <p class="kicker rv">Appli gratuite pour Windows</p>
+          <h1 class="hero__title rv">Tout l'univers <span class="hl">Pokémon</span>,<br>même hors ligne.</h1>
+          <p class="hero__lead rv">DKmon réunit le Pokédex national, les fiches complètes, les régions, les personnages, un Team Builder, des mini-jeux et un mode combat. Dans une appli de bureau rapide, qui marche sans Internet.</p>
+          <div class="hero__cta rv">
+            <a class="btn btn--y btn--lg" href="#telecharger" data-download>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+              Télécharger pour Windows
+            </a>
+            <a class="btn btn--ghost btn--lg" href="#pokedex">Explorer le Pokédex <span class="arr">→</span></a>
+          </div>
+          <p class="hero__meta rv"><span>Windows 10 / 11</span><span>v<b data-version>1.0.0</b></span><span><b data-size>236</b> Mo</span><span>Gratuit, sans pub</span></p>
+        </div>
+        <div class="hero__vis rv" aria-hidden="true">
+          <div class="win win--tilt">
+            <div class="win__bar"><img src="img/logo.webp" alt=""><span>DKmon</span><i></i><i></i><i></i></div>
+            <img class="win__shot" src="img/accueil.webp" alt="" width="1280" height="672">
+          </div>
+          <img class="hero__mon" id="hero-mon" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="" width="300" height="300">
+          <span class="chip-float chip-float--a t-electric">Électrik</span>
+          <span class="chip-float chip-float--b">Hors ligne ✓</span>
+        </div>
+      </div>
+      <div class="wrap stats rv">
+        <div><b data-count="1025">1025</b><span>Pokémon</span></div>
+        <div><b data-count="9">9</b><span>régions</span></div>
+        <div><b data-count="18">18</b><span>types</span></div>
+        <div><b>100 %</b><span>hors ligne</span></div>
+      </div>
+    </section>
+
+    <!-- ============ C'EST QUOI ============ -->
+    <section class="sec" id="quoi">
+      <div class="wrap about">
+        <div class="about__txt">
+          <p class="kicker rv">Qu'est-ce que DKmon ?</p>
+          <h2 class="h2 rv">Une encyclopédie Pokémon <span class="hl">qui tient dans ta poche</span> de bureau.</h2>
+        </div>
+        <div class="about__body rv">
+          <p>DKmon est un projet de fan, en français. L'idée est simple : réunir au même endroit tout ce qu'on cherche d'habitude sur dix sites différents, avec une interface propre et rapide.</p>
+          <p>Une fois installée, l'appli embarque ses données et ses images : tu peux parcourir le Pokédex dans le train, sans connexion. Elle se range dans la zone de notification et te signale le Pokémon du jour.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FONCTIONS ============ -->
+    <section class="sec sec--soft" id="fonctions">
+      <div class="wrap">
+        <div class="sec__head">
+          <p class="kicker rv">Fonctions</p>
+          <h2 class="h2 rv">Tout ce qu'il faut, <span class="hl">rien de trop</span>.</h2>
+        </div>
+        <div class="feats">
+          <article class="feat rv" style="--c:#2f3fb0">
+            <div class="feat__ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+            <h3>Pokédex national</h3>
+            <p>Toutes les générations, les formes Méga, Gigamax et régionales. Filtres par type, région, légendaires et mythiques.</p>
+          </article>
+          <article class="feat rv" style="--c:#7a4a00">
+            <div class="feat__ic"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg></div>
+            <h3>Fiches complètes</h3>
+            <p>Statistiques, talents, évolutions, attaques, version chromatique et cri de chaque Pokémon.</p>
+          </article>
+          <article class="feat rv" style="--c:#16664a">
+            <div class="feat__ic"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div>
+            <h3>Régions et personnages</h3>
+            <p>De Kanto à Paldea : starters, champions d'arène, rivaux et professeurs, avec leurs équipes.</p>
+          </article>
+          <article class="feat rv" style="--c:#1d1876">
+            <div class="feat__ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="12" cy="16" r="3"/></svg></div>
+            <h3>Team Builder et outils</h3>
+            <p>Compose ton équipe, compare deux Pokémon et consulte la table des types en un coup d'œil.</p>
+          </article>
+          <article class="feat rv" style="--c:#4c1d7a">
+            <div class="feat__ic"><svg viewBox="0 0 24 24"><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="17" cy="13" r="1"/><rect x="2" y="6" width="20" height="12" rx="5"/></svg></div>
+            <h3>Mini-jeux et combat</h3>
+            <p>« Qui est-ce ? », quiz, défi du jour, badges, et un mode combat contre trois boss légendaires.</p>
+          </article>
+          <article class="feat rv" style="--c:#0a0838">
+            <div class="feat__ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+            <h3>Vraie appli de bureau</h3>
+            <p>Hors ligne, mode sombre, recherche Ctrl+K, zoom, notification du Pokémon du jour et icône dans la barre des tâches.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APERCU ============ -->
+    <section class="sec" id="apercu">
+      <div class="wrap">
+        <div class="sec__head">
+          <p class="kicker rv">Aperçu</p>
+          <h2 class="h2 rv">Une interface <span class="hl">soignée</span>, page après page.</h2>
+        </div>
+        <div class="gal rv" id="gal">
+          <div class="gal__tabs" role="tablist" aria-label="Captures de l'application">
+            <button role="tab" aria-selected="true" data-shot="accueil" data-cap="L'accueil : recherche, Pokémon du jour et accès rapide à toutes les rubriques.">Accueil</button>
+            <button role="tab" aria-selected="false" data-shot="pokedex" data-cap="Le Pokédex national avec ses filtres par type, forme et région.">Pokédex</button>
+            <button role="tab" aria-selected="false" data-shot="fiche" data-cap="Une fiche : artwork, chromatique, cri, statistiques et description.">Fiche</button>
+            <button role="tab" aria-selected="false" data-shot="regions" data-cap="Le carnet de voyage : chaque région et ses trois starters.">Régions</button>
+            <button role="tab" aria-selected="false" data-shot="combat" data-cap="Le mode combat : choisis ton champion et affronte trois légendaires.">Combat</button>
+            <button role="tab" aria-selected="false" data-shot="mini-jeux" data-cap="Les mini-jeux : défi du jour, séries et badges à collectionner.">Mini-jeux</button>
+          </div>
+          <div class="win win--big">
+            <div class="win__bar"><img src="img/logo.webp" alt=""><span>DKmon</span><i></i><i></i><i></i></div>
+            <div class="gal__stage">
+              <img class="gal__img is-on" src="img/accueil.webp" alt="Capture de l'accueil de DKmon" width="1280" height="672">
+            </div>
+            <div class="gal__prog" aria-hidden="true"><span></span></div>
+          </div>
+          <p class="gal__cap" id="gal-cap" aria-live="polite">L'accueil : recherche, Pokémon du jour et accès rapide à toutes les rubriques.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ POKEMON DU JOUR ============ -->
+    <section class="sec sec--soft" id="du-jour">
+      <div class="wrap">
+        <div class="sec__head sec__head--row">
+          <div>
+            <p class="kicker rv">Chaque jour, un nouveau</p>
+            <h2 class="h2 rv">Le Pokémon <span class="hl">du jour</span></h2>
+          </div>
+          <p class="sec__aside rv">Le même que dans l'appli : il change à minuit.</p>
+        </div>
+        <div class="days" id="days">
+          <button class="day day--past rv" id="day-past" type="button" aria-label="Voir le Pokémon d'hier">
+            <span class="day__lbl">Hier</span>
+            <span class="day__media"><span class="sk sk--circle"></span></span>
+            <span class="day__name">…</span>
+            <span class="day__num"></span>
+          </button>
+          <div class="day day--today rv" id="day-today">
+            <span class="day__lbl">Aujourd'hui</span>
+            <div class="day__media"><span class="sk sk--circle sk--big"></span></div>
+            <h3 class="day__title">Chargement…</h3>
+          </div>
+          <div class="day day--next rv">
+            <span class="day__lbl">Demain</span>
+            <span class="day__mystery" aria-hidden="true">?</span>
+            <span class="day__soon">Révélé dans</span>
+            <span class="day__count" id="day-count">--:--:--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MINI POKEDEX ============ -->
+    <section class="sec" id="pokedex">
+      <div class="wrap">
+        <div class="sec__head sec__head--row">
+          <div>
+            <p class="kicker rv">Un avant-goût</p>
+            <h2 class="h2 rv">Le <span class="hl">Pokédex</span>, en ligne</h2>
+          </div>
+          <p class="sec__aside rv">Clique sur un Pokémon pour ouvrir sa fiche. L'appli en montre bien plus.</p>
+        </div>
+        <div class="dex-tools rv">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="dex-q" placeholder="Nom ou numéro : Dracaufeu, 150…" autocomplete="off" aria-label="Rechercher un Pokémon">
+            <kbd>Ctrl K</kbd>
+          </label>
+          <div class="gens" id="dex-gens" role="group" aria-label="Génération"></div>
+          <div class="types" id="dex-types" role="group" aria-label="Type"></div>
+        </div>
+        <p class="dex-count" id="dex-count" aria-live="polite"></p>
+        <div class="dex" id="dex"></div>
+        <div class="dex-more"><button class="btn btn--ghost" id="dex-more" type="button">Afficher plus</button></div>
+      </div>
+    </section>
+
+    <!-- ============ TELECHARGER ============ -->
+    <section class="sec dl" id="telecharger">
+      <div class="dl__bg" aria-hidden="true"></div>
+      <div class="wrap dl__in">
+        <div class="dl__card rv">
+          <img class="dl__logo" src="img/logo.webp" alt="DKmon" width="180" height="70">
+          <h2 class="h2">Prêt à attraper <span class="hl">tout ce petit monde</span> ?</h2>
+          <p class="dl__lead">Gratuit, sans compte, sans publicité. Une installation, et c'est parti.</p>
+          <a class="btn btn--y btn--xl" id="dl-btn" data-download href="https://github.com/robinrossi237-ai/DKmon-Pokedex/releases/latest/download/DKmon-Setup.exe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+            Télécharger DKmon
+          </a>
+          <p class="dl__meta">DKmon-Setup.exe · <b data-size>236</b> Mo · version <b data-version>1.0.0</b> · Windows 10 / 11 (64 bits)</p>
+          <a class="dl__notes" href="https://github.com/robinrossi237-ai/DKmon-Pokedex/releases/latest">Notes de version et empreinte SHA-256 →</a>
+        </div>
+        <ol class="steps">
+          <li class="rv"><b>1</b><div><h3>Télécharge</h3><p>Clique sur le bouton : le fichier <code>DKmon-Setup.exe</code> arrive dans tes Téléchargements.</p></div></li>
+          <li class="rv"><b>2</b><div><h3>Lance l'installateur</h3><p>Si Windows affiche « Windows a protégé votre PC », clique sur <em>Informations complémentaires</em> puis <em>Exécuter quand même</em>.</p></div></li>
+          <li class="rv"><b>3</b><div><h3>Explore</h3><p>Un raccourci DKmon apparaît sur ton Bureau. La première ouverture prend quelques secondes.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="sec" id="faq">
+      <div class="wrap faq">
+        <div class="sec__head">
+          <p class="kicker rv">Questions fréquentes</p>
+          <h2 class="h2 rv">Bon à <span class="hl">savoir</span></h2>
+        </div>
+        <div class="faq__list">
+          <details class="rv"><summary>DKmon est-il gratuit ?</summary><p>Oui, entièrement. Pas de compte, pas de publicité, pas d'achat dans l'appli.</p></details>
+          <details class="rv"><summary>Pourquoi Windows affiche-t-il un avertissement ?</summary><p>L'installateur n'est pas signé avec un certificat payant, alors SmartScreen se méfie par défaut. Clique sur « Informations complémentaires » puis « Exécuter quand même ». Tu peux aussi vérifier l'empreinte SHA-256 indiquée dans les notes de version.</p></details>
+          <details class="rv"><summary>Faut-il une connexion Internet ?</summary><p>Non : les données et les images sont dans l'appli. Internet sert seulement à compléter certaines fiches rares la première fois.</p></details>
+          <details class="rv"><summary>Où sont mes favoris et mon équipe ?</summary><p>Sur ton ordinateur, dans l'appli. Rien n'est envoyé ailleurs.</p></details>
+          <details class="rv"><summary>Ça marche sur Mac, Linux ou téléphone ?</summary><p>Pour l'instant, DKmon est disponible uniquement pour Windows 10 et 11 (64 bits).</p></details>
+          <details class="rv"><summary>Comment désinstaller DKmon ?</summary><p>Paramètres Windows → Applications → DKmon → Désinstaller, comme n'importe quel programme.</p></details>
+          <details class="rv"><summary>DKmon est-il officiel ?</summary><p>Non. C'est un projet de fan, non officiel et non commercial, sans lien avec Nintendo, Game Freak, Creatures ou The Pokémon Company.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ft">
+    <div class="wrap ft__in">
+      <img src="img/logo.webp" alt="DKmon" width="110" height="43">
+      <p>Projet de fan non officiel et non commercial. Pokémon et les noms associés sont des marques de Nintendo, Game Freak, Creatures et The Pokémon Company. Données et images du mini Pokédex : <a href="https://pokeapi.co">PokeAPI</a>.</p>
+      <a class="ft__gh" href="https://github.com/robinrossi237-ai/DKmon-Pokedex">Code source sur GitHub</a>
+    </div>
+  </footer>
+
+  <!-- Fiche Pokémon -->
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
+    <div class="sheet__in" id="sheet-in"></div>
+  </dialog>
+
+  <!-- Recherche rapide -->
+  <dialog class="qs" id="qs" aria-label="Recherche rapide">
+    <label class="qs__field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="qs-q" placeholder="Rechercher un Pokémon…" autocomplete="off">
+      <kbd>Échap</kbd>
+    </label>
+    <ul class="qs__res" id="qs-res" role="listbox"></ul>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
