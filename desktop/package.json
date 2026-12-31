@@ -29,13 +29,16 @@
       "titlebar.html",
       "splash.html",
       "assets/**",
-      "build/icon.ico",
       "package.json"
     ],
     "extraResources": [
       {
         "from": "../dist/dkmon-server",
         "to": "server"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
       }
     ],
     "asar": true,

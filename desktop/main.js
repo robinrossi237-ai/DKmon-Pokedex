@@ -14,6 +14,10 @@ const COLORS = { navy: '#0a0838', yellow: '#ffcb05' };
 const IS_DEV = !app.isPackaged;
 const SMOKE = process.env.DKMON_SMOKE === '1'; // test automatique : capture puis quitte
 const APP_ID = 'com.dkmon.app'; // identique à build.appId (notifications Windows)
+// electron-builder n'embarque pas le dossier build/ : l'icône est copiée à côté de l'app (extraResources)
+const ICON_PATH = app.isPackaged
+  ? path.join(process.resourcesPath, 'icon.ico')
+  : path.join(__dirname, 'build', 'icon.ico');
 
 let win = null;
 let titlebar = null;
@@ -57,7 +61,7 @@ function loadWindowState() {
 
 /* Préférences de l'appli (zoom…) */
 const prefsFile = () => path.join(app.getPath('userData'), 'preferences.json');
-let prefs = { zoom: 1 };
+let prefs = { zoom: 1, closeToTray: true };
 function loadPrefs() {
   try { prefs = { ...prefs, ...JSON.parse(fs.readFileSync(prefsFile(), 'utf8')) }; } catch { /* valeurs par défaut */ }
 }
@@ -232,7 +236,7 @@ function createWindow() {
     minWidth: 1024,
     minHeight: 640,
     title: 'DKmon',
-    icon: path.join(__dirname, 'build', 'icon.ico'),
+    icon: ICON_PATH,
     backgroundColor: COLORS.navy,
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: COLORS.navy, symbolColor: '#ffffff', height: TITLEBAR_HEIGHT },
@@ -270,7 +274,16 @@ function createWindow() {
   win.on('unmaximize', layout);
   win.on('enter-full-screen', layout);
   win.on('leave-full-screen', layout);
-  win.on('close', saveWindowState);
+  win.on('close', (event) => {
+    saveWindowState();
+    // Fermer la fenêtre la range dans la zone de notification (sauf « Quitter » ou arrêt de Windows)
+    if (!quitting && !SMOKE && tray && prefs.closeToTray) {
+      event.preventDefault();
+      win.hide();
+      showTrayHintOnce();
+    }
+  });
+  win.on('session-end', () => { quitting = true; }); // arrêt / déconnexion de Windows : ne rien bloquer
   win.on('closed', () => { win = null; app.quit(); });
   titlebar.webContents.once('did-finish-load', () => win && win.show());
   titlebar.webContents.on('did-finish-load', () => { sendZoomState(); sendThemeState(); });
@@ -355,15 +368,30 @@ function openPage(pagePath) {
   showWindow();
 }
 
-function createTray() {
-  try {
-    tray = new Tray(path.join(__dirname, 'build', 'icon.ico'));
-  } catch {
-    tray = null;
-    return;
-  }
-  tray.setToolTip('DKmon');
-  tray.setContextMenu(Menu.buildFromTemplate([
+function showNotice(options, onClick) {
+  if (!Notification.isSupported()) return null;
+  const notice = new Notification({ icon: ICON_PATH, ...options });
+  if (onClick) notice.on('click', onClick);
+  notice.on('close', () => { if (activeNotice === notice) activeNotice = null; });
+  if (activeNotice) activeNotice.close();
+  activeNotice = notice;
+  notice.show();
+  return notice;
+}
+
+function showTrayHintOnce() {
+  if (prefs.trayHintShown) return;
+  prefs.trayHintShown = true;
+  savePrefs();
+  showNotice({
+    title: 'DKmon reste ouvert',
+    body: 'DKmon continue dans la zone de notification. Clic droit sur son icône pour le quitter.',
+    silent: true,
+  }, showWindow);
+}
+
+function buildTrayMenu() {
+  return Menu.buildFromTemplate([
     { label: 'Ouvrir DKmon', click: showWindow },
     { type: 'separator' },
     { label: 'Accueil', click: () => openPage('/') },
@@ -374,8 +402,25 @@ function createTray() {
     { type: 'separator' },
     { label: 'Rechercher…', click: () => { showWindow(); openSearch(); } },
     { type: 'separator' },
+    {
+      label: 'Rester en arrière-plan à la fermeture',
+      type: 'checkbox',
+      checked: prefs.closeToTray !== false,
+      click: (item) => { prefs.closeToTray = item.checked; savePrefs(); },
+    },
     { label: 'Quitter DKmon', click: () => app.quit() },
-  ]));
+  ]);
+}
+
+function createTray() {
+  try {
+    tray = new Tray(ICON_PATH);
+  } catch {
+    tray = null;
+    return;
+  }
+  tray.setToolTip('DKmon');
+  tray.setContextMenu(buildTrayMenu());
   tray.on('click', showWindow);
 }
 
@@ -406,17 +451,11 @@ async function checkDaily(force = false) {
   if (status === 'won' || status === 'lost') return { shown: false, reason: `défi ${status}` };
   if (!Notification.isSupported()) return { shown: false, reason: 'notifications non prises en charge' };
 
-  const notice = new Notification({
+  showNotice({
     title: 'Défi du jour',
     body: 'Un nouveau Pokémon mystère t\'attend. Garde ta série en vie !',
-    icon: path.join(__dirname, 'build', 'icon.ico'),
     silent: false,
-  });
-  notice.on('click', () => openPage('/mini-jeux#daily'));
-  notice.on('close', () => { if (activeNotice === notice) activeNotice = null; });
-  if (activeNotice) activeNotice.close();
-  activeNotice = notice;
-  notice.show();
+  }, () => openPage('/mini-jeux#daily'));
   prefs.lastDailyNotice = today;
   savePrefs();
   return { shown: true, status };
