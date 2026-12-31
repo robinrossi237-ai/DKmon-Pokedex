@@ -318,16 +318,21 @@ def generation_number_from_name(generation_name):
     return GENERATION_NUMBERS.get(generation_name or '')
 
 
+_GENERATION_LOGO_PATHS = {}
+
+
 def get_generation_logo_path(generation_number):
+    # Appelée pour chaque carte du catalogue (~2 000) : on ne vérifie le disque qu'une fois par génération.
+    cached = _GENERATION_LOGO_PATHS.get(generation_number)
+    if cached is not None:
+        return cached
+
     file_name = GENERATION_LOGO_FILENAMES.get(generation_number)
-    if not file_name:
-        return ''
-
-    asset_path = with_webp_fallback(os.path.join(APP_DIR, "static", file_name))
-    if not os.path.exists(asset_path):
-        return ''
-
-    return f"/static/{quote(file_name)}"
+    logo_path = ''
+    if file_name and os.path.exists(with_webp_fallback(os.path.join(APP_DIR, "static", file_name))):
+        logo_path = f"/static/{quote(file_name)}"
+    _GENERATION_LOGO_PATHS[generation_number] = logo_path
+    return logo_path
 
 
 def get_type_attack_multiplier(attack_type, defense_types):

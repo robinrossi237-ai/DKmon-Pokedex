@@ -24,7 +24,21 @@ app = core.app
 MODULES = (core, constants, pokemon, characters, regions, anime, games, admin, home, search,
            views_pages, views_api)
 
-# Préchargements en arrière-plan : attaques/talents/formes/objets, puis fiches région
-threading.Thread(target=pokemon.warm_local_caches, name="dkmon-warm-caches", daemon=True).start()
-threading.Thread(target=regions.warm_region_payloads, name="dkmon-warm-regions", daemon=True).start()
-threading.Thread(target=pokemon.get_learnset_index, name="dkmon-warm-learnsets", daemon=True).start()
+# Attente maximale du premier affichage de l'accueil avant de lancer les préchauffages lourds.
+HOME_FIRST_WAIT_SECONDS = 15
+
+
+def _warm_in_background():
+    """Préchargements en arrière-plan, l'un après l'autre : attaques/talents/formes/objets
+    tout de suite (rapide), puis fiches région et learnsets une fois l'accueil affiché,
+    pour ne pas disputer le processeur à la première page."""
+    pokemon.warm_local_caches()
+    core.first_home_served.wait(HOME_FIRST_WAIT_SECONDS)
+    regions.warm_region_payloads()
+    try:
+        pokemon.get_learnset_index()
+    except Exception as exc:  # préchauffage facultatif
+        print(f"warm learnsets warning: {exc}")
+
+
+threading.Thread(target=_warm_in_background, name="dkmon-warm", daemon=True).start()

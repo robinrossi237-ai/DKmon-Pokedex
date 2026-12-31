@@ -1,6 +1,8 @@
 """Accueil : images du hero, articles éditoriaux du jour, mini-jeu « Quel est ce Pokémon »."""
 import os
 import random
+import threading
+import time
 from urllib.parse import quote
 from database import (
     get_cached_pokemon,
@@ -104,8 +106,32 @@ def get_guess_region_options():
     return options
 
 
+# Le catalogue (~2 000 cartes) est désérialisé du cache à chaque lecture, et l'accueil
+# le consulte une dizaine de fois : on en garde une copie en lecture seule, indexée par nom.
+HOME_CATALOG_TTL_SECONDS = 60 * 30
+_HOME_CATALOG = {"expires": 0.0, "cards": [], "by_name": {}}
+_HOME_CATALOG_LOCK = threading.Lock()
+
+
+def _home_catalog_snapshot():
+    with _HOME_CATALOG_LOCK:
+        if _HOME_CATALOG["cards"] and time.monotonic() < _HOME_CATALOG["expires"]:
+            return _HOME_CATALOG
+        cards = get_pokemon_card_catalog(include_forms=True)
+        _HOME_CATALOG["cards"] = cards
+        _HOME_CATALOG["by_name"] = {
+            str(card.get('name') or '').strip().lower(): card
+            for card in cards
+            if card.get('name')
+        }
+        # Catalogue vide (base indisponible) : on réessaiera à la prochaine requête.
+        _HOME_CATALOG["expires"] = time.monotonic() + (HOME_CATALOG_TTL_SECONDS if cards else 0)
+        return _HOME_CATALOG
+
+
 def get_home_feature_catalog():
-    return get_pokemon_card_catalog(include_forms=True)
+    """Cartes du catalogue, en lecture seule : copier une carte avant de la modifier."""
+    return _home_catalog_snapshot()["cards"]
 
 
 def build_home_spotlight_pokemon(slug):
@@ -113,14 +139,10 @@ def build_home_spotlight_pokemon(slug):
     if not pokemon_slug:
         return None
 
-    card_lookup = {
-        str(card.get('name') or '').strip().lower(): dict(card)
-        for card in get_home_feature_catalog()
-        if card.get('name')
-    }
-    card = card_lookup.get(pokemon_slug)
+    card = _home_catalog_snapshot()["by_name"].get(pokemon_slug)
     if not card:
         return None
+    card = dict(card)
 
     card["image"] = card.get("artwork_url") or card.get("sprite_url") or card.get("sprite") or ""
     card["link"] = f"/pokemon/{card.get('name')}"
@@ -142,11 +164,7 @@ def build_home_editorial_candidates(source_config):
         cached = cache_fetch(cache_key)
         if isinstance(cached, list) and cached:
             return cached
-        catalog_names = {
-            str(card.get('name') or '').strip().lower()
-            for card in get_home_feature_catalog()
-            if card.get('name')
-        }
+        catalog_names = _home_catalog_snapshot()["by_name"]
         filtered = [
             str(item).strip().lower()
             for item in raw_items

@@ -23,8 +23,9 @@ if __name__ == "__main__":
     from waitress import serve
 
     def warm_up():
-        # Prépare le catalogue de recherche pendant que la page d'accueil se charge,
+        # Prépare le catalogue de recherche juste après le premier affichage de l'accueil,
         # pour que la première recherche (Ctrl+K) réponde tout de suite.
+        dkmon.core.first_home_served.wait(dkmon.HOME_FIRST_WAIT_SECONDS)
         try:
             client = dkmon.app.test_client()
             client.get("/api/search?q=pi&scope=all")

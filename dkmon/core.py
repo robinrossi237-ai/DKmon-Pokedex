@@ -89,6 +89,18 @@ def block_desktop_admin_routes():
         abort(404)
 
 
+# Signalé dès que la page d'accueil a été servie une fois : les préchauffages lourds
+# (fiches région, learnsets, recherche) attendent ce signal pour ne pas ralentir le premier affichage.
+first_home_served = threading.Event()
+
+
+@app.after_request
+def mark_first_home_served(response):
+    if not first_home_served.is_set() and request.path == "/":
+        first_home_served.set()
+    return response
+
+
 app.config['CACHE_TYPE'] = 'SimpleCache'
 app.config['CACHE_DEFAULT_TIMEOUT'] = 3600
 cache = Cache(app)
